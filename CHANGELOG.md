@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.60.0] — 2026-11-28
+
+No schema change.
+
+### Changed
+
+- **The site is set in DM Sans again**, reversing the typeface half of 1.58.0. The two variable `.woff2` files and the card's static cut in `fonts/og/` come back byte-for-byte as 1.56.0 shipped them, and the Inter files are gone. `--font-sans`, both `@font-face` rules, the `templates/base.php` preload, `fonts/OFL.txt` and the docs all name DM Sans.
+- **The OG card is set in DM Sans too.** `OgImage::DESIGN_VERSION` is **22** — moved forward rather than back to 20 — so the next full build redraws every card.
+- The rest of 1.58.0 stays: the measure is still 780px, and `.site-header__inner` still follows `var(--max-content)`.
+
+---
+
 ## [1.59.2] — 2026-11-22
 
 No schema change. **Server settings to change with it** — see below.
