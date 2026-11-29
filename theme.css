@@ -57,9 +57,9 @@
     --color-muted:      #6B6B6B;
     --color-border:     #D6D6D6;
     --color-border-hover: #BDBDBD;
-    /* The page is a pale grey and an article card is a white sheet resting on
+    /* The page is a near-white and an article card is a white sheet resting on
        it, so the two need separate tokens. */
-    --color-bg:         #F8F8F8;
+    --color-bg:         #FCFCFC;
     --color-surface:    #FFFFFF;
     --color-chrome-bg:  var(--color-bg);
     --color-code-bg:    #EEEEEE;
@@ -75,14 +75,14 @@
     /* Pure black at these alphas lands heavier than the old warm shadow did;
        a dark grey keeps the same weight. */
     --shadow-rgb:       40, 40, 40;
-    --max-content:      780px;
+    --max-content:      740px;
     --max-wide:         780px;
     /* Corner radius for every rounded box on the page — cards, images, embeds,
        pills, form controls, and, since 1.47.1, the small chrome that used to
        hold out at 3px: the two header icon buttons and the nav dropdown. One
        knob, one corner. The avatar is the only exception left, and the reason
        is written above .site-header__avatar: a face is not a panel. */
-    --radius:           6px;
+    --radius:           8px;
 
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
@@ -291,6 +291,7 @@ audio { width: 100%; }
     background: var(--color-header-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
+    box-shadow: 0 2px 10px rgba(var(--shadow-rgb), .15);
     min-width: 12rem;
     z-index: 100;
     opacity: 0;
@@ -322,14 +323,13 @@ audio { width: 100%; }
 
 .site-nav__sub a:hover { color: var(--color-text); background: var(--color-code-bg); }
 
-/* Right-hand side of header: nav + theme toggle grouped together */
+/* Right-hand side of header: nav, search and the menu button grouped together */
 .site-header__right {
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
-.theme-toggle,
 .nav-toggle {
     background: none;
     border: none;
@@ -344,20 +344,28 @@ audio { width: 100%; }
     line-height: 0;
 }
 
-.theme-toggle:hover,
 .nav-toggle:hover { color: var(--color-text); }
-.theme-toggle svg { width: 1rem; height: 1rem; }
 
-/* Three-way toggle icon: light (sun), dark (moon), system (monitor).
+/* Theme toggle, retired in 1.60.1: the site follows the system appearance,
+   and the prefers-color-scheme block at the top of this file does that alone.
+   The button and its scripts are commented out in templates/base.php and
+   theme.js. To bring it back, restore those, uncomment these rules, and add
+   .theme-toggle to the .nav-toggle selectors above, which it shared.
+
+   Three-way toggle icon: light (sun), dark (moon), system (monitor).
    All three glyphs are in the markup and CSS reveals the one matching the
    preference the head script stamps on <html>, so the button is painted
    correctly on first paint. Injecting the SVG from deferred theme.js instead
    left the button visibly empty until the script ran. System is the default,
-   so it also shows when JS is off and no preference attribute exists. */
+   so it also shows when JS is off and no preference attribute exists.
+
+.theme-toggle:hover { color: var(--color-text); }
+.theme-toggle svg { width: 1rem; height: 1rem; }
 .theme-toggle__glyph { display: none; }
 :root[data-theme-pref="light"] .theme-toggle__glyph--light,
 :root[data-theme-pref="dark"] .theme-toggle__glyph--dark,
 :root:not([data-theme-pref="light"]):not([data-theme-pref="dark"]) .theme-toggle__glyph--system { display: inline; }
+*/
 
 /* ── Mobile nav toggle (hamburger) ───────────────────────────────────────── */
 .nav-toggle {
@@ -697,7 +705,7 @@ audio { width: 100%; }
     border: none;
     border-top: 1px solid var(--color-border);
     margin: 3.5em 0;
-    max-width: 100px;
+    max-width: 100%;
 }
 
 .prose strong { font-weight: 700; }
@@ -1496,6 +1504,7 @@ audio { width: 100%; }
         transition: none;
         background: transparent;
         border: none;
+        box-shadow: none;
         padding: 0;
         min-width: 0;
     }

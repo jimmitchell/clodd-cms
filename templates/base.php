@@ -151,10 +151,19 @@ if (!function_exists('_e')) {
     <link rel="indieauth-metadata" href="<?= _e($siteUrl . '/indieauth-metadata.php') ?>">
     <link rel="authorization_endpoint" href="<?= _e($siteUrl . '/indieauth.php') ?>">
     <link rel="token_endpoint" href="<?= _e($siteUrl . '/token.php') ?>">
+    <?php /* Theme toggle, retired in 1.60.1: the site follows the system
+             appearance, which theme.css's prefers-color-scheme block does on its
+             own. With no data-theme on <html> that block applies, and it tracks a
+             live OS switch with no script at all. This head script and the button
+             in the header are kept here, commented out, along with the toggle
+             half of theme.js and its rules in theme.css. To bring the toggle
+             back, restore all four.
+
     <!-- Anti-FOUC: apply saved/system theme before CSS renders to avoid flash.
          data-theme-pref carries the three-way preference so CSS can pick the
          toggle's icon on first paint, without waiting for deferred theme.js. -->
     <script>(function(){var d=document.documentElement;var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light'){t='system';}d.setAttribute('data-theme-pref',t);var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme:dark)').matches);d.setAttribute('data-theme',dark?'dark':'light');})();</script>
+    */ ?>
     <?php /* Nginx serves these four with `expires 7d, must-revalidate`, and inside
              that window a browser does not even ask whether they changed — so an
              edit took up to a week to reach a returning reader, on a deploy that
@@ -235,6 +244,7 @@ if (!function_exists('_e')) {
                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
             </a>
+            <?php /* Theme toggle, retired in 1.60.1 — see the note in <head>.
             <!-- All three glyphs ship in the markup; CSS shows the one matching
                  data-theme-pref. theme.js only refines the aria-label. -->
             <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
@@ -257,6 +267,7 @@ if (!function_exists('_e')) {
                     </g>
                 </svg>
             </button>
+            */ ?>
         </div>
     </div>
 </header>

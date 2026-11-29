@@ -252,6 +252,11 @@
         });
     }
 
+    /* Theme toggle, retired in 1.60.1. The site follows the system appearance
+       through theme.css's prefers-color-scheme block alone, so none of this runs.
+       Kept for a return, together with the head script and button in
+       templates/base.php and the toggle rules in theme.css.
+
     // ── Theme toggle (three-way: light → dark → system → light) ─────────────
     // The three glyphs ship in the page markup and the head script stamps
     // data-theme-pref on <html> before first paint, so CSS shows the right one
@@ -312,6 +317,7 @@
             _applyTheme(next[_storedTheme()] || 'light');
         });
     }
+    */
 
 }());
 

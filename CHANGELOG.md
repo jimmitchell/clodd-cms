@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.60.1] — 2026-11-29
+
+No schema change.
+
+### Changed
+
+- **The site follows the system appearance, and the theme toggle is gone.** The header button, the head script that applied a saved choice before first paint, and the toggle half of `theme.js` are commented out rather than deleted. None of them ship in the page. With no `data-theme` on `<html>`, the `prefers-color-scheme` block in `theme.css` does the work in CSS alone, including a live switch in the OS. A choice a reader saved under the old toggle is still in their `localStorage`, but nothing reads it, so everyone now gets their system's appearance. The toggle's rules in `theme.css` are commented out alongside; the `[data-theme="dark"]` token block stays, because `testTheOgCardUsesTheThemesDarkPalette()` reads the card palette from it.
+- **Light mode's page is `#FCFCFC`**, up from `#F8F8F8`. Cards are still `#FFFFFF`, so their border and shadow now do nearly all the work of separating them from the page. Dark mode is unchanged, and so is the OG card.
+- **`--radius` is 8px**, up from 6px, which applies to every rounded box but the avatar.
+- **The measure is 740px**, down from 780px (`--max-content`). `--max-wide` stays at 780px.
+- **The nav dropdown casts a shadow** (`0 2px 10px`, at 15% of `--shadow-rgb`). The mobile menu, where the submenu sits inline, turns it off.
+- **A horizontal rule in a post spans the measure** instead of stopping at 100px.
+
+---
+
 ## [1.60.0] — 2026-11-28
 
 No schema change.
