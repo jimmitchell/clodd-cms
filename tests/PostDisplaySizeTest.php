@@ -74,4 +74,47 @@ final class PostDisplaySizeTest extends TempSiteTestCase
             @rmdir($dir);
         }
     }
+
+    public function testThreeOrFewerPhotosShareOneRow(): void
+    {
+        $this->assertSame([], ImageTag::photoRows([]));
+        $this->assertSame([[0]], ImageTag::photoRows([0.75]));
+        $this->assertSame([[0, 1, 2]], ImageTag::photoRows([1.5, 0.75, 1.3333]));
+    }
+
+    /**
+     * The post that prompted this: four landscapes and a portrait fourth. Three
+     * then two would put the portrait beside one landscape, in a row almost
+     * twice as tall as the first; two then three shares its height across three.
+     */
+    public function testAPortraitIsPlacedWhereItEvensTheRows(): void
+    {
+        $this->assertSame(
+            [[0, 1], [2, 3, 4]],
+            ImageTag::photoRows([1.3333, 1.3333, 1.3333, 0.75, 1.3333])
+        );
+    }
+
+    public function testMorePhotosBreakIntoRowsOfTwoOrThreeInOrder(): void
+    {
+        $this->assertSame([[0, 1], [2, 3]], ImageTag::photoRows(array_fill(0, 4, 1.5)));
+        $this->assertSame([[0, 1, 2], [3, 4, 5]], ImageTag::photoRows(array_fill(0, 6, 1.5)));
+
+        foreach (range(4, 12) as $n) {
+            $rows = ImageTag::photoRows(array_fill(0, $n, 1.3333));
+            $this->assertSame(range(0, $n - 1), array_merge(...$rows), "$n photos keep their order, each once");
+            $this->assertCount((int) ceil($n / 3), $rows, "$n photos make ceil(n/3) rows");
+            foreach ($rows as $row) {
+                $this->assertContains(count($row), [2, 3], "$n photos: no row of one, none past three");
+            }
+        }
+    }
+
+    public function testAPhotoOfUnknownShapeCountsAsSquare(): void
+    {
+        $this->assertSame(
+            ImageTag::photoRows([1.0, 1.0, 1.0, 1.0, 1.0]),
+            ImageTag::photoRows([null, 1.0, null, 1.0, null])
+        );
+    }
 }

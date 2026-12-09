@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.63.1] — 2026-12-09
+
+No schema change.
+
+### Fixed
+
+- **Four or more photos on a photo post's page now line up.** They used to fall into a two-column grid where each picture kept its own height, so a portrait among landscapes left a hole beside it and an odd count left one picture alone at the bottom. They are now broken into rows of two or three, in order, each row at one shared height with nothing cropped — the treatment one to three photos already had. `ImageTag::photoRows()` picks the row breaks at build time, choosing the split that brings the rows closest to the same height. On a phone the photos still stack in one column.
+
+---
+
 ## [1.63.0] — 2026-12-09
 
 No schema change. **Every share card redraws** on the next full build (`OgImage::DESIGN_VERSION` 24).

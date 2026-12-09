@@ -157,9 +157,23 @@ ob_start();
              JS. Attached photos are shown at the column width, and a reader who
              came for the pictures should be able to open them — the same
              affordance an image written into the body has. */ ?>
-    <div class="post__photos" data-count="<?= count($post->photos) ?>">
-        <?php foreach ($post->photos as $photoIndex => $photo): ?>
+    <?php
+        /* Each picture's shape, so a row shares one height with none of them
+           cropped, and the rows themselves — see ImageTag::photoRows() and
+           .post__photos in theme.css. */
+        $photoList   = array_values($post->photos);
+        $photoRatios = array_map(
+            static fn (array $photo): ?float => CMS\ImageTag::aspectRatio($mediaDir, $photo['url']),
+            $photoList
+        );
+    ?>
+    <div class="post__photos" data-count="<?= count($photoList) ?>">
+        <?php foreach (CMS\ImageTag::photoRows($photoRatios) as $photoRow): ?>
+        <div class="post__photo-row">
+        <?php foreach ($photoRow as $photoIndex): ?>
         <?php
+            $photo      = $photoList[$photoIndex];
+            $photoRatio = $photoRatios[$photoIndex];
             /* On a photo post's own page the first picture is the Largest
                Contentful Paint element, so it must not be lazy-loaded. The
                rest of the set stays deferred. */
@@ -178,9 +192,6 @@ ob_start();
                  Without a usable href there is nothing to link to, so the figure
                  renders the picture alone rather than an anchor to nowhere. */ ?>
         <?php $photoHref = Helpers::safeUrl($photo['url']); ?>
-        <?php /* Its shape, so a row of pictures shares one height with none of
-                 them cropped — see .post__photos in theme.css. */ ?>
-        <?php $photoRatio = CMS\ImageTag::aspectRatio($mediaDir, $photo['url']); ?>
         <figure class="post__photo"<?= $photoRatio !== null ? ' style="--ar: ' . $photoRatio . '"' : '' ?>>
             <?php if ($photoHref !== ''): ?>
             <a href="<?= Helpers::e($photoHref) ?>" class="post__photo-link" data-gallery-item>
@@ -190,6 +201,8 @@ ob_start();
             <?= CMS\ImageTag::render($mediaDir, $photo['url'], $photo['alt'], $imgAttrs) ?>
             <?php endif; ?>
         </figure>
+        <?php endforeach; ?>
+        </div>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>

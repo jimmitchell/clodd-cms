@@ -110,6 +110,93 @@ final class ImageTag
         return round($size[0] / $size[1], 4);
     }
 
+    /**
+     * Split a photo post's pictures into rows for its own page, in order.
+     *
+     * Each row shares one height and nothing in it is cropped (see
+     * .post__photos in theme.css), so a row's height is the column width over
+     * the sum of its pictures' ratios. Three or fewer pictures are one row. Past
+     * that, a single row would make each picture too small to see, so they are
+     * broken into ceil(n / 3) rows of two or three. Of the ways to do that
+     * without reordering anything, this picks the one whose rows come out
+     * closest to the same height. A portrait among landscapes then lands in a
+     * row of three, where its height is shared, rather than beside one other
+     * picture, where it would make that row twice as tall as the rest.
+     *
+     * The two-column grid this replaced put each picture in a cell of its own
+     * height, so a portrait left a hole beside it and an odd count left one
+     * alone at the bottom.
+     *
+     * @param list<?float> $ratios width over height per picture, null if unknown
+     * @return list<list<int>> rows of indexes into $ratios
+     */
+    public static function photoRows(array $ratios): array
+    {
+        $n = count($ratios);
+        if ($n <= 3) {
+            return $n === 0 ? [] : [range(0, $n - 1)];
+        }
+
+        // An unknown shape is treated as square, as the stylesheet does.
+        $ar   = array_map(static fn (?float $r): float => ($r !== null && $r > 0) ? $r : 1.0, $ratios);
+        $rows = (int) ceil($n / 3);
+
+        $best = null;
+        $bestCost = INF;
+        foreach (self::rowSizes($n, $rows) as $sizes) {
+            $heights = [];
+            $start   = 0;
+            foreach ($sizes as $size) {
+                $heights[] = 1 / array_sum(array_slice($ar, $start, $size));
+                $start    += $size;
+            }
+            $mean = array_sum($heights) / $rows;
+            $cost = 0.0;
+            foreach ($heights as $h) {
+                $cost += ($h - $mean) ** 2;
+            }
+            // Strictly less: on a tie the first found wins, and rowSizes()
+            // yields the fuller rows first, so the bigger rows lead.
+            if ($cost < $bestCost) {
+                $bestCost = $cost;
+                $best     = $sizes;
+            }
+        }
+
+        $out   = [];
+        $start = 0;
+        foreach ($best ?? [] as $size) {
+            $out[] = range($start, $start + $size - 1);
+            $start += $size;
+        }
+        return $out;
+    }
+
+    /**
+     * Every way to write $n as $rows ordered parts of two or three, fuller rows
+     * first. A caller with n >= 4 and rows = ceil(n / 3) always gets at least
+     * one: 2 * rows <= n <= 3 * rows holds for every such n.
+     *
+     * @return \Generator<int, list<int>>
+     */
+    private static function rowSizes(int $n, int $rows): \Generator
+    {
+        if ($rows === 1) {
+            if ($n >= 2 && $n <= 3) {
+                yield [$n];
+            }
+            return;
+        }
+        foreach ([3, 2] as $size) {
+            $rest = $n - $size;
+            if ($rest >= 2 * ($rows - 1) && $rest <= 3 * ($rows - 1)) {
+                foreach (self::rowSizes($rest, $rows - 1) as $tail) {
+                    yield [$size, ...$tail];
+                }
+            }
+        }
+    }
+
     /** <picture> with a WebP <source>, plus a narrow variant when one exists. */
     private static function picture(string $webpPath, string $webpUrl, array $img, string $sizes): string
     {

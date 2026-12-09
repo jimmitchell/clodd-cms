@@ -681,24 +681,28 @@ audio { width: 100%; }
    them shares one height and each takes width in proportion to its own shape —
    `--ar`, its width over height, which the template writes on the figure from
    the file's stored dimensions (ImageTag::aspectRatio()). A figure with no
-   ratio to hand is treated as square. Four or more fall back to two columns,
-   where a single row would make each picture too small to see. */
+   ratio to hand is treated as square.
+
+   Three or fewer are one row. Four or more are broken into rows of two or
+   three by the build (ImageTag::photoRows()), which picks the breaks that make
+   the rows closest to one height without reordering anything — CSS cannot
+   weigh one picture's shape against another's. Each row is the same flex. */
 .post__photos {
     display: flex;
+    flex-direction: column;
     gap: 3px;
     margin-bottom: 2rem;
+}
+
+.post__photo-row {
+    display: flex;
+    gap: 3px;
 }
 
 .post__photo {
     margin: 0;
     flex: var(--ar, 1) 1 0;
     min-width: 0;
-}
-
-.post__photos:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
 }
 
 /* Micropub video and audio (u-video, u-audio) — after the photos, above the
@@ -1709,7 +1713,8 @@ audio { width: 100%; }
     .post--note > .post__terms + .post__syndication,
     .post--note > .post__terms + .wm-submit__checkbox + .post__syndication { margin-top: .9rem; padding-top: 0; border-top: 0; }
     .post--note .post__content { font-size: 1.2rem; }
-    .post--photo > .post__photos { margin: -1.4rem -1.25rem 1.4rem; flex-direction: column; }
+    .post--photo > .post__photos { margin: -1.4rem -1.25rem 1.4rem; }
+    .post__photo-row { flex-direction: column; }
     .post__meta .post__terms { margin-left: 0; }
 
     /* Show hamburger, hide inline nav links */
@@ -1804,7 +1809,6 @@ audio { width: 100%; }
 
     /* A 3-up crop is unreadable at this width — stack every gallery in one column. */
     .post-card__gallery { grid-template-columns: 1fr !important; }
-    .post__photos:not([data-count="1"]) { grid-template-columns: 1fr; }
     .post-card__gallery[data-count="3"] img:first-child { grid-row: auto; }
     .post-card__gallery img {
         aspect-ratio: auto;
