@@ -1,17 +1,23 @@
 /* ── Clodd CMS — Public Theme ─────────────────────────────────────────────── */
 
-/* ── DM Sans — self-hosted variable font (Google Fonts, OFL license) ─────────
+/* ── Mona Sans, as "Clodd Sans" — self-hosted variable font (OFL license) ────
    Sets everything on the site: UI, prose, and headings, and the OG card the
-   server draws is set in the static cut of the same family — a shared link and
+   server draws is set in a static cut of the same family — a shared link and
    the page it opens are the one typeface.
 
-   Self-hosted rather than linked from fonts.googleapis.com: every CSP in the
-   repo is `font-src 'self'`, so the CDN would mean loosening the policy in
-   three nginx configs and putting a third-party request in front of first
-   paint. The files are built from the upstream OFL sources, subset to latin +
-   latin-ext, with the weight axis clamped to 200–800 and the optical-size axis
-   pinned at 14 — carrying opsz live cost 29 KB on the preloaded critical path
-   for an adjustment nothing on the page is large enough to show.
+   Mona Sans is GitHub's grotesque. Its license reserves the name "Mona", and a
+   subset is a modified version that may not carry it, so the files and this
+   family are called Clodd Sans. The letterforms are Mona Sans unchanged.
+   `fonts/og/build-fonts.py` builds all four files from upstream and says
+   exactly what it cuts.
+
+   Self-hosted rather than linked from a CDN: every CSP in the repo is
+   `font-src 'self'`, so a CDN would mean loosening the policy in three nginx
+   configs and putting a third-party request in front of first paint. The files
+   are subset to the Latin set DM Sans covered before it, with the weight axis
+   clamped to 200–800 and the width axis pinned at 100 — nothing on the page
+   asks for another width, and carrying it live costs bytes on the preloaded
+   critical path.
 
    Two things follow from the swap back off the system stack, and both are
    load-bearing:
@@ -29,16 +35,16 @@
      for 500 here and you will get 500 — so only ask deliberately. */
 
 @font-face {
-    font-family: 'DM Sans';
-    src: url('/fonts/DMSans-Variable.woff2') format('woff2');
+    font-family: 'Clodd Sans';
+    src: url('/fonts/CloddSans-Variable.woff2') format('woff2');
     font-weight: 200 800;
     font-style:  normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: 'DM Sans';
-    src: url('/fonts/DMSans-Variable-Italic.woff2') format('woff2');
+    font-family: 'Clodd Sans';
+    src: url('/fonts/CloddSans-Variable-Italic.woff2') format('woff2');
     font-weight: 200 800;
     font-style:  italic;
     font-display: swap;
@@ -115,8 +121,8 @@
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
        for it to drift. Mono sets the site's labels — dates, kinds, the nav —
-       as well as code; DM Sans sets everything a person wrote. */
-    --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       as well as code; Clodd Sans sets everything a person wrote. */
+    --font-sans: 'Clodd Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
@@ -174,10 +180,9 @@ html { font-size: 18px; scroll-behavior: smooth; overflow-y: scroll; }
 
 
 /* 30px on the 18px root. Leading is set against the x-height rather than the
-   em, and DM Sans sets a tall one — .504em, within a hair of the system faces
-   it replaces and a world away from Walsheim's .461, which is the face the
-   short-lived 1.5556 was tuned for. Inter's .546 was taller again and the
-   leading held for it; coming back down does not want less. Keep it a whole
+   em, and Mona Sans sets a tall one — .517em, between DM Sans's .504 and
+   Inter's .546, both of which this leading held for, and a world away from
+   Walsheim's .461, which is the face the short-lived 1.5556 was tuned for. Keep it a whole
    pixel at the root size: 1.6667 is 30/18. */
 body {
     font-family: var(--font-sans);
@@ -195,8 +200,8 @@ body {
 
 /* .site-main { flex: 1; width: 100%; } */
 
-/* Headings run tighter than body copy — DM Sans sets a little loose above body
-   size. Uppercase micro-labels (.webmentions__title and friends) set their own
+/* Headings run tighter than body copy — a text face sets a little loose above
+   body size. Uppercase micro-labels (.webmentions__title and friends) set their own
    positive tracking and keep it, since class beats element. */
 h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; }
 

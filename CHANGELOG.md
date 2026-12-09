@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.63.0] — 2026-12-09
+
+No schema change. **Every share card redraws** on the next full build (`OgImage::DESIGN_VERSION` 24).
+
+### Changed
+
+- **The site is set in Mona Sans**, GitHub's grotesque, on the pages and on the OG card, replacing DM Sans. The pages load two variable `.woff2` files (roman 57 KB, italic 59 KB, up from 42 and 47 KB): subset to the same Latin set DM Sans covered, weight axis clamped to 200–800, width axis pinned at 100. The card gets static 400 and 700 cuts in `fonts/og/`.
+- **The files and the CSS family are named "Clodd Sans".** Mona Sans's OFL license reserves the name "Mona", and a subset or a static instance is a modified version that may not use it. The letterforms are Mona Sans unchanged.
+- A handful of rare characters DM Sans had and Mona Sans lacks (µ, †, ‡, ə, Ŏ, Ǽ) now come from the system face.
+
+### Added
+
+- `fonts/og/build-fonts.py` rebuilds all four font files from the upstream Mona Sans variable fonts, reproducibly. It lives in `fonts/og/`, which nginx already denies.
+
+---
+
 ## [1.62.1] — 2026-12-09
 
 No schema change.

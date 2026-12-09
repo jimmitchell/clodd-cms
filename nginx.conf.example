@@ -181,10 +181,11 @@ server {
     }
 
     # ── Web fonts ─────────────────────────────────────────────────────────────
-    # The two DM Sans .woff2 files theme.css asks for. `fonts/og` stays in the
-    # denied regex above — the card's static cut is drawn server-side and has no
-    # business being downloadable — and a regex location wins over this prefix
-    # one, so that deny still applies inside this directory.
+    # The two Clodd Sans (Mona Sans) .woff2 files theme.css asks for.
+    # `fonts/og` stays in the denied regex above — the card's static cut is
+    # drawn server-side and has no business being downloadable — and a regex
+    # location wins over this prefix one, so that deny still applies inside
+    # this directory.
     #
     # Immutable for a year: the filenames are not fingerprinted, so a
     # *replacement* face ships under a new name rather than by waiting this out.
