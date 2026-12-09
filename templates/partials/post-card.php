@@ -14,9 +14,13 @@
  *                     whose photo is the Largest Contentful Paint element
  *
  * The three kinds differ structurally, not decoratively:
- *   aside  — tinted, compact, body in full, no footer
- *   photo  — image bleeds to the card edge, caption block beneath
- *   article— title, excerpt, and a footer rule carrying date + reading time
+ *   aside  — a dark panel, body in full, under a mono label row (date, kind)
+ *   photo  — image bleeds to the card edge, caption and date beneath
+ *   article— a solid block: label row (date, reading time), then the title,
+ *            sized by its length, and the excerpt
+ *
+ * Articles and photo posts with two or more pictures carry `post-card--wide`,
+ * which spans them two columns of the home grid.
  */
 
 use CMS\Helpers;
@@ -24,16 +28,21 @@ use CMS\Post;
 
 $cardUrl  = rtrim($siteUrl, '/') . '/' . Post::datePath($post->published_at, $post->slug, $settings['timezone'] ?? '') . '/';
 $cardIso  = $post->published_at ? date('Y-m-d\TH:i:s\Z', strtotime($post->published_at)) : '';
+/* Set as data in the mono label row, so the date is an ISO date in every
+   locale: no locale is passed, which is what keeps formatDate() from swapping
+   the pattern for IntlDateFormatter's long form. The timezone still applies. */
 $cardDate = $post->published_at
-    ? Helpers::formatDate($post->published_at, 'l, F j, Y', $settings['locale'] ?? '', $settings['timezone'] ?? '')
+    ? Helpers::formatDate($post->published_at, 'Y-m-d', '', $settings['timezone'] ?? '')
     : '';
 $isPhoto  = $post->isPhoto();
 $isNote   = $post->isNote();
+$isWide   = !$isNote || ($isPhoto && count($post->photos) > 1);
 
 $cardClass = 'post-card h-entry post-card--'
-    . ($isPhoto ? 'photo' : ($post->isAside() ? 'note' : 'article'));
+    . ($isPhoto ? 'photo' : ($post->isAside() ? 'note' : 'article'))
+    . ($isWide ? ' post-card--wide' : '');
 ?>
-<article class="<?= $cardClass ?>">
+<article class="<?= $cardClass ?>"<?= $isNote ? '' : ' data-title-size="' . $post->titleSize() . '"' ?>>
 
     <?php if ($isPhoto && !empty($post->photos)): ?>
     <?php /* The photo is the post: it leads, full-bleed to the card's edge. */ ?>
@@ -47,8 +56,9 @@ $cardClass = 'post-card h-entry post-card--'
                card's first photo opts out and asks to be fetched early. */
             $imgAttrs = [
                 'class' => 'u-photo',
-                // Cards run full-bleed to the card edge, which is the feed column.
-                'sizes' => '(max-width: 44rem) 100vw, 44rem',
+                // Full-bleed to the card edge. A wide card is two columns of the
+                // 1180px grid, a single photo one; one column below 640px.
+                'sizes' => $isWide ? '(max-width: 60rem) 100vw, 780px' : '(max-width: 40rem) 100vw, (max-width: 60rem) 50vw, 380px',
             ];
             if (!empty($isLeadCard) && $i === 0) {
                 $imgAttrs['loading']       = 'eager';
@@ -63,19 +73,25 @@ $cardClass = 'post-card h-entry post-card--'
 
     <div class="post-card__inner">
 
-        <?php if (!$isNote && $post->title !== ''): ?>
-        <h2 class="post-card__title">
-            <a href="<?= Helpers::e($cardUrl) ?>" class="u-url p-name"><?= Helpers::e($post->title) ?></a>
-        </h2>
-        <?php endif; ?>
-
-        <?php if ($isNote && !$isPhoto && $cardDate !== ''): ?>
-        <?php /* Notes have no title, so the date carries the permalink. On a
-                 photo post the date moves below the picture instead — see the
-                 matching block at the end of this card. */ ?>
-        <time class="post-card__date dt-published" datetime="<?= $cardIso ?>">
-            <a class="u-url" href="<?= Helpers::e($cardUrl) ?>"><?= $cardDate ?></a>
-        </time>
+        <?php if (!$isNote): ?>
+        <?php /* The article's label row: when, and how far there is to go. The
+                 title below is the permalink, so the date here is plain. */ ?>
+        <div class="post-card__label">
+            <?php if ($cardDate !== ''): ?>
+            <time class="dt-published" datetime="<?= $cardIso ?>"><?= $cardDate ?></time>
+            <?php endif; ?>
+            <span class="post-card__readtime"><?= Helpers::readingTime($post->content) ?> min read</span>
+        </div>
+        <?php elseif (!$isPhoto && $cardDate !== ''): ?>
+        <?php /* Notes have no title, so the date carries the permalink, and the
+                 kind sits opposite it. On a photo post the date moves below the
+                 picture instead — see the matching block at the end of this card. */ ?>
+        <div class="post-card__label">
+            <time class="post-card__date dt-published" datetime="<?= $cardIso ?>">
+                <a class="u-url" href="<?= Helpers::e($cardUrl) ?>"><?= $cardDate ?></a>
+            </time>
+            <span class="post-card__kind"><?= Helpers::e($post->micropubType()) ?></span>
+        </div>
         <?php endif; ?>
 
         <?php if (!empty($post->contexts)): ?>
@@ -126,9 +142,9 @@ $cardClass = 'post-card h-entry post-card--'
                    the browser picks a candidate for a box eight times too small
                    and the card looks soft on a retina screen.
 
-                   740px measure less the 1.5rem main padding and the 1.5rem
-                   card padding, both sides. */
-                'sizes' => '(max-width: 44rem) 100vw, 640px',
+                   An article card is two columns of the 1180px grid, about
+                   780px, less its padding both sides. */
+                'sizes' => '(max-width: 60rem) 100vw, 710px',
             ]) ?>
         </figure>
         <?php endif; ?>
@@ -145,25 +161,26 @@ $cardClass = 'post-card h-entry post-card--'
                  whatever precedes it — so on photo posts the date goes last in
                  both cases, reading as a credit line under the picture. */ ?>
         <?php if ($isPhoto && $cardDate !== ''): ?>
-        <time class="post-card__date post-card__date--after dt-published" datetime="<?= $cardIso ?>">
-            <a class="u-url" href="<?= Helpers::e($cardUrl) ?>"><?= $cardDate ?></a>
-        </time>
+        <div class="post-card__label post-card__label--after">
+            <time class="post-card__date dt-published" datetime="<?= $cardIso ?>">
+                <a class="u-url" href="<?= Helpers::e($cardUrl) ?>"><?= $cardDate ?></a>
+            </time>
+        </div>
         <?php endif; ?>
 
         <?php else: ?>
+        <?php /* The title sits low in the block, with the excerpt under it, so
+                 a long one grows upward into the empty space rather than
+                 pushing the excerpt out of the card. */ ?>
+        <?php if ($post->title !== ''): ?>
+        <h2 class="post-card__title">
+            <a href="<?= Helpers::e($cardUrl) ?>" class="u-url p-name"><?= Helpers::e($post->title) ?></a>
+        </h2>
+        <?php endif; ?>
         <?php $cardExcerpt = $post->effectiveExcerpt(); ?>
         <?php if ($cardExcerpt !== null): ?>
         <p class="post-card__excerpt p-summary"><?= Helpers::e(strip_tags($cardExcerpt)) ?></p>
         <?php endif; ?>
-
-        <?php /* The footer rule is the article's tell: only a long-form post has
-                 further to go, so only a long-form post advertises how far. */ ?>
-        <footer class="post-card__meta">
-            <?php if ($cardDate !== ''): ?>
-            <time class="dt-published" datetime="<?= $cardIso ?>"><?= $cardDate ?></time>
-            <?php endif; ?>
-            <span class="post-card__readtime"><?= Helpers::readingTime($post->content) ?> min read →</span>
-        </footer>
         <?php endif; ?>
 
     </div>

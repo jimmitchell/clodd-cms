@@ -423,7 +423,6 @@ class Builder
     {
         $posts   = Post::findAll($this->db, 'published');
         $siteUrl = rtrim($this->settings['site_url'] ?? '', '/');
-        $locale  = $this->settings['locale']   ?? '';
         $tz      = $this->settings['timezone'] ?? '';
 
         $data = [];
@@ -433,13 +432,20 @@ class Builder
                 'title'   => $post->title,
                 'url'     => $siteUrl . '/' . Post::datePath($post->published_at ?? date('Y-m-d H:i:s'), $post->slug, $this->settings['timezone'] ?? '') . '/',
                 'excerpt' => $excerpt !== null ? strip_tags($excerpt) : '',
+                // An ISO date, matching the mono label on every card, so no
+                // locale: with one, formatDate() drops the pattern for the long form.
                 'date'    => $post->published_at
-                    ? Helpers::formatDate($post->published_at, 'M j, Y', $locale, $tz)
+                    ? Helpers::formatDate($post->published_at, 'Y-m-d', '', $tz)
                     : '',
                 // 'standard' | 'aside' | 'photo' — the search page branches on
                 // this the same way the list templates do.
                 'kind'    => $post->post_kind,
             ];
+            if (!$post->isNote()) {
+                // The step theme.css sizes an article card's title at — the
+                // same data-title-size the server-rendered cards carry.
+                $entry['title_size'] = $post->titleSize();
+            }
             if ($post->isNote()) {
                 // noteText() rather than the raw body: a photo post's content is
                 // only the picture, which strips to nothing, so it would be

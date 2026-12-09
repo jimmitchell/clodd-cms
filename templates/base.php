@@ -151,13 +151,13 @@ if (!function_exists('_e')) {
     <link rel="indieauth-metadata" href="<?= _e($siteUrl . '/indieauth-metadata.php') ?>">
     <link rel="authorization_endpoint" href="<?= _e($siteUrl . '/indieauth.php') ?>">
     <link rel="token_endpoint" href="<?= _e($siteUrl . '/token.php') ?>">
-    <?php /* Theme toggle, retired in 1.60.1: the site follows the system
-             appearance, which theme.css's prefers-color-scheme block does on its
-             own. With no data-theme on <html> that block applies, and it tracks a
-             live OS switch with no script at all. This head script and the button
-             in the header are kept here, commented out, along with the toggle
-             half of theme.js and its rules in theme.css. To bring the toggle
-             back, restore all four.
+    <?php /* Theme toggle, retired in 1.60.1, when the site began following the
+             system appearance. Since 1.61.0 there is only one scheme — the site
+             is always dark, from a single :root token block in theme.css — so
+             there is nothing left to choose between. This head script and the
+             button in the header are kept here, commented out, along with the
+             toggle half of theme.js. Bringing the toggle back now also means
+             writing a light token block, which no longer exists.
 
     <!-- Anti-FOUC: apply saved/system theme before CSS renders to avoid flash.
          data-theme-pref carries the three-way preference so CSS can pick the
@@ -237,12 +237,15 @@ if (!function_exists('_e')) {
                 <?php endforeach; ?>
             </nav>
             <?php endif; ?>
-            <a href="<?= _e($siteUrl . '/search/') ?>" class="search-toggle" id="search-toggle" aria-label="Search">
+            <?php /* A labeled button since 1.61.0, not a bare glyph: the word is
+                     what names it now, so there is no aria-label to drift from it. */ ?>
+            <a href="<?= _e($siteUrl . '/search/') ?>" class="search-toggle" id="search-toggle">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round"
                      stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                 </svg>
+                <span>Search</span>
             </a>
             <?php /* Theme toggle, retired in 1.60.1 — see the note in <head>.
             <!-- All three glyphs ship in the markup; CSS shows the one matching

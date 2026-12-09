@@ -80,6 +80,36 @@ final class ImageTag
         return self::picture($webpPath, $webpUrl, $img, $sizes);
     }
 
+    /**
+     * Width over height for a picture in the media library, or null when it
+     * cannot be read (a remote URL, a missing file, not an image).
+     *
+     * A photo post's own page lines its pictures up in a row at one shared
+     * height without cropping any of them, and that only works if each takes
+     * width in proportion to its shape. CSS cannot read an <img>'s width and
+     * height attributes into a flex ratio everywhere yet, so the template
+     * writes this as `--ar` on the figure. Shares the getimagesize() cache with
+     * render(), so asking costs nothing the build was not already paying.
+     */
+    public static function aspectRatio(string $mediaDir, string $url): ?float
+    {
+        if (!str_starts_with($url, '/media/')) {
+            return null;
+        }
+
+        $path = rtrim($mediaDir, '/\\') . '/' . basename(rawurldecode($url));
+        if (!is_file($path)) {
+            return null;
+        }
+
+        $size = self::dimensions($path);
+        if ($size === null || $size[1] === 0) {
+            return null;
+        }
+
+        return round($size[0] / $size[1], 4);
+    }
+
     /** <picture> with a WebP <source>, plus a narrow variant when one exists. */
     private static function picture(string $webpPath, string $webpUrl, array $img, string $sizes): string
     {

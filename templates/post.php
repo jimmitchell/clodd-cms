@@ -43,47 +43,72 @@ $jsonLd = json_encode($jsonLdData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 // Reading time estimate.
 $readingTime = Helpers::readingTime($html);
 
+// Categories and tags, intermingled: categories first, each group A–Z. An
+// article shows them in its header's meta row; a note has no header to speak
+// of, so they follow its body instead.
+$terms = [];
+foreach ($post->categories as $cat) {
+    $terms[] = ['url' => '/category/' . rawurlencode($cat['slug']) . '/', 'label' => $cat['name'], 'type' => 'category'];
+}
+foreach ($post->tags as $tag) {
+    $terms[] = ['url' => '/tag/' . rawurlencode($tag['slug']) . '/', 'label' => $tag['name'], 'type' => 'tag'];
+}
+usort($terms, fn($a, $b) =>
+    ($a['type'] === $b['type'])
+        ? strcmp($a['label'], $b['label'])
+        : ($a['type'] === 'category' ? -1 : 1)
+);
+$termsHtml = '';
+if (!empty($terms)) {
+    $termsHtml = '<ul class="post__terms">';
+    foreach ($terms as $term) {
+        $termsHtml .= '<li><a href="' . htmlspecialchars($term['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"'
+            . ' class="term term--' . $term['type'] . ' p-category">'
+            . htmlspecialchars($term['label'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</a></li>';
+    }
+    $termsHtml .= '</ul>';
+}
+
+// The mono label dates. No locale on purpose: with one, formatDate() hands the
+// pattern to IntlDateFormatter's long form and the ISO date is lost.
+$tz        = $settings['timezone'] ?? '';
+$isoDate   = $post->published_at ? Helpers::formatDate($post->published_at, 'Y-m-d', '', $tz) : '';
+$isoMinute = $post->published_at ? Helpers::formatDate($post->published_at, 'Y-m-d g:i a', '', $tz) : '';
+
 ob_start();
 ?>
-<article class="post<?= $isNote ? ' post--note' : '' ?><?= $post->isPhoto() ? ' post--photo' : '' ?> h-entry">
-    <header class="post__header">
+<article class="post<?= $isNote ? ' post--note' : '' ?><?= $post->isPhoto() ? ' post--photo' : '' ?> h-entry"<?= $isNote ? ' data-note-size="' . CMS\Post::noteSize($html) . '"' : '' ?>>
+    <?php /* An article opens on a full-width block holding its title, sized by
+             the title's length (data-title-size, see Post::titleSize()), over
+             one mono meta row. A note has no title: its header is only the
+             label row — when, and what kind — and the note itself is the card
+             the whole article becomes. */ ?>
+    <header class="post__header"<?= $isNote ? '' : ' data-title-size="' . $post->titleSize() . '"' ?>>
         <?php if (!$isNote): ?>
+        <p class="post__kind"><?= Helpers::e($post->micropubType()) ?></p>
         <h1 class="post__title p-name"><?= htmlspecialchars($post->title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
-        <a class="post__author p-author h-card" href="<?= htmlspecialchars($siteUrl . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" rel="author"><?= htmlspecialchars($authorName !== '' ? $authorName : $siteTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></a>
         <?php endif; ?>
-        <?php if ($post->published_at): ?>
-        <time class="post__date dt-published" datetime="<?= date('Y-m-d\TH:i:s\Z', strtotime($post->published_at)) ?>">
-            <a class="u-url" href="<?= htmlspecialchars($canonical, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><?= Helpers::formatDate($post->published_at, 'F j, Y', $settings['locale'] ?? '', $settings['timezone'] ?? '') ?></a>
-        </time>
-        <?php if (!$isNote): ?>
-        <span class="post__reading-time"><?= $readingTime ?> min read</span>
-        <?php endif; ?>
-        <?php if ($post->updated_at && $post->updated_at !== $post->published_at): ?>
-        <time class="u-update" datetime="<?= date('Y-m-d\TH:i:s\Z', strtotime($post->updated_at)) ?>" hidden></time>
-        <?php endif; ?>
-        <?php endif; ?>
-        <?php
-            $terms = [];
-            foreach ($post->categories as $cat) {
-                $terms[] = ['url' => '/category/' . rawurlencode($cat['slug']) . '/', 'label' => $cat['name'], 'type' => 'category'];
-            }
-            foreach ($post->tags as $tag) {
-                $terms[] = ['url' => '/tag/' . rawurlencode($tag['slug']) . '/', 'label' => $tag['name'], 'type' => 'tag'];
-            }
-            usort($terms, fn($a, $b) =>
-                ($a['type'] === $b['type'])
-                    ? strcmp($a['label'], $b['label'])
-                    : ($a['type'] === 'category' ? -1 : 1)
-            );
-        ?>
-        <?php if (!empty($terms)): ?>
-        <ul class="post__terms">
-            <?php foreach ($terms as $term): ?>
-            <li><a href="<?= htmlspecialchars($term['url'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"
-                   class="term term--<?= $term['type'] ?> p-category"><?= htmlspecialchars($term['label'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></a></li>
-            <?php endforeach; ?>
-        </ul>
-        <?php endif; ?>
+        <div class="post__meta">
+            <?php if (!$isNote): ?>
+            <a class="post__author p-author h-card" href="<?= htmlspecialchars($siteUrl . '/', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" rel="author"><?= htmlspecialchars($authorName !== '' ? $authorName : $siteTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></a>
+            <?php endif; ?>
+            <?php if ($post->published_at): ?>
+            <time class="post__date dt-published" datetime="<?= date('Y-m-d\TH:i:s\Z', strtotime($post->published_at)) ?>">
+                <a class="u-url" href="<?= htmlspecialchars($canonical, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"><?= $isNote ? $isoMinute : $isoDate ?></a>
+            </time>
+            <?php if (!$isNote): ?>
+            <span class="post__reading-time"><?= $readingTime ?> min read</span>
+            <?php endif; ?>
+            <?php if ($post->updated_at && $post->updated_at !== $post->published_at): ?>
+            <time class="u-update" datetime="<?= date('Y-m-d\TH:i:s\Z', strtotime($post->updated_at)) ?>" hidden></time>
+            <?php endif; ?>
+            <?php endif; ?>
+            <?php if ($isNote): ?>
+            <span class="post__kind"><?= Helpers::e($post->micropubType()) ?></span>
+            <?php else: ?>
+            <?= $termsHtml ?>
+            <?php endif; ?>
+        </div>
     </header>
 
     <?php /* The featured image leads a titled post: after the metadata, before
@@ -153,7 +178,10 @@ ob_start();
                  Without a usable href there is nothing to link to, so the figure
                  renders the picture alone rather than an anchor to nowhere. */ ?>
         <?php $photoHref = Helpers::safeUrl($photo['url']); ?>
-        <figure class="post__photo">
+        <?php /* Its shape, so a row of pictures shares one height with none of
+                 them cropped — see .post__photos in theme.css. */ ?>
+        <?php $photoRatio = CMS\ImageTag::aspectRatio($mediaDir, $photo['url']); ?>
+        <figure class="post__photo"<?= $photoRatio !== null ? ' style="--ar: ' . $photoRatio . '"' : '' ?>>
             <?php if ($photoHref !== ''): ?>
             <a href="<?= Helpers::e($photoHref) ?>" class="post__photo-link" data-gallery-item>
                 <?= CMS\ImageTag::render($mediaDir, $photo['url'], $photo['alt'], $imgAttrs) ?>
@@ -178,6 +206,9 @@ ob_start();
                  together, exactly as the generated feeds carry them. */ ?>
         <?= CMS\Post::photoCaptionHtml($post->post_kind, $post->excerpt, 'post__caption p-summary') ?>
     </div>
+    <?php if ($isNote && $termsHtml !== ''): ?>
+    <?= $termsHtml ?>
+    <?php endif; ?>
     <?php
     $showKudos = ($settings['tinylytics_code'] ?? '') !== ''
               && ($settings['tinylytics_kudos_emoji'] ?? '') !== '';
@@ -318,6 +349,13 @@ $legacyUrls = array_map(
 $navLabel = function (CMS\Post $p) use ($settings): string {
     if (!$p->isNote() && $p->title !== '') {
         return $p->title;
+    }
+    // A note is named by its opening words, which say far more about where
+    // the link goes than a timestamp. A note with no words — a photo with no
+    // caption — falls back to when it was posted.
+    $words = trim($p->noteText());
+    if ($words !== '') {
+        return Helpers::truncate($words, 60);
     }
     $date = CMS\Helpers::formatDate($p->published_at, 'F j, Y', $settings['locale'] ?? '', $settings['timezone'] ?? '');
     $time = CMS\Helpers::formatDate($p->published_at, 'g:i A', '', $settings['timezone'] ?? '');

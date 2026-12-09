@@ -13,8 +13,9 @@ use RuntimeException;
  * --with-freetype (standard in php:8.x-fpm Docker images with the extra
  * libfreetype6-dev apt package installed).
  *
- * The card is the site's dark scheme, not a palette of its own. Its three
- * colours are lifted verbatim from the dark-mode tokens in `theme.css`, so a
+ * The card is the site's own scheme, not a palette of its own. Its three
+ * colours are lifted verbatim from the tokens in `theme.css` — one always-dark
+ * block since 1.61.0 — so a
  * social preview — usually the first thing anyone sees of a post — looks like
  * the page it opens.
  *
@@ -50,16 +51,16 @@ class OgImage
      * Stamped into the Builder's OG hash so a design change invalidates the
      * images already written. Bump it whenever the drawing below changes.
      */
-    public const DESIGN_VERSION = 22;
+    public const DESIGN_VERSION = 23;
 
     private const WIDTH   = 1200;
     private const HEIGHT  = 630;
     private const PADDING = 80;
 
-    // Colours (R, G, B), taken from the dark-mode block of theme.css.
-    private const BG_COLOR    = [30,  30,  30];   // #1E1E1E --color-bg
-    private const TITLE_COLOR = [232, 232, 232];  // #E8E8E8 --color-text
-    private const META_COLOR  = [158, 158, 158];  // #9E9E9E --color-muted
+    // Colours (R, G, B), taken from the :root token block of theme.css.
+    private const BG_COLOR    = [11,  16,  32];   // #0B1020 --color-bg
+    private const TITLE_COLOR = [232, 238, 251];  // #E8EEFB --color-text
+    private const META_COLOR  = [133, 146, 178];  // #8592B2 --color-muted
 
     // Type scale. The title carries the card — a preview is read at thumbnail
     // size in a timeline, where it is the only line that survives — but the site

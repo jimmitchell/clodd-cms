@@ -38,7 +38,7 @@ A lightweight flat-file CMS with a PHP/SQLite admin panel and a fully static HTM
 - **Google Analytics** — optional GA4 integration; add a measurement ID in Settings to inject the tracking script
 - **Built-in analytics** — first-party page-view tracking via `navigator.sendBeacon`; no cookies or third-party services; IP addresses stored as HMAC-SHA256 hashes; data retained 90 days; dashboard shows views/day, top pages, device breakdown, referrers, and 404 errors; visit `/?ti=exclude` to opt out your own browser
 - **Custom CSS** — paste override styles directly in Settings; injected as a `<style>` block on every public page after the main stylesheet
-- **Dark / light mode** — system-preference aware with manual toggle; no flash on load
+- **Always dark** — one midnight-blue scheme, a mixed-size card grid, and article titles sized by their length
 - **Search** — client-side full-text search of posts at `/search/`; no server-side PHP required
 - **404 page** — themed Not Found page that queries the [Wayback Machine](https://archive.org/web/) availability API for the requested URL and reveals a link to the closest archived snapshot when one exists
 - **Favicon** — SVG favicon matching the site theme color
@@ -659,18 +659,24 @@ Stale pagination pages and unpublished post/page files are removed automatically
 
 ## Theme & Styling
 
-The public theme is a single file, `theme.css`, edited directly — there is no preprocessor. It uses CSS custom properties for all colors:
+The public theme is a single file, `theme.css`, edited directly — there is no preprocessor. It uses CSS custom properties for all colors, declared once in a `:root` block with `color-scheme: dark`. The site has been always dark since 1.61.0, so there is no light scheme and no toggle:
 
-| Variable | Light | Dark |
-|----------|-------|------|
-| `--color-text` | `#1a1a1a` | `#e5e7eb` |
-| `--color-muted` | `#6b7280` | `#9ca3af` |
-| `--color-border` | `#e5e7eb` | `#374151` |
-| `--color-bg` | `#ffffff` | `#181818` |
-| `--color-code-bg` | `#f3f4f6` | `#2a2a2a` |
-| `--color-link` | `#2563eb` | `#60a5fa` |
+| Variable | Value | Used for |
+|----------|-------|----------|
+| `--color-bg` | `#0B1020` | the page |
+| `--color-surface` | `#121A2D` | note cards and panels |
+| `--color-slab` | `#172A52` | article blocks, in the grid and as a post's header |
+| `--color-slab-ink` | `#CFE0FF` | text on the slab |
+| `--color-text` | `#E8EEFB` | headings and strong text |
+| `--color-text-soft` | `#C2CCE2` | running copy |
+| `--color-muted` | `#8592B2` | mono labels |
+| `--color-border` | `#22304D` | frames and rules |
+| `--color-link` | `#8DB5FF` | links |
+| `--color-accent` | `#5E8EFF` | focus ring, cursor, the intro's rule |
 
-Dark mode activates automatically when the system preference is `dark`. The toggle button in the header overrides this and persists the choice in `localStorage`. An inline script in `<head>` applies the stored preference before the stylesheet loads, preventing any flash of the wrong color scheme.
+`OgImage`'s three colors are `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together.
+
+Dates, post kinds, nav and other small labels are set in the system monospace face (`--font-mono`). Two sizes are computed at build time because CSS cannot measure them: an article's `data-title-size` (`Post::titleSize()`, four steps by character count) and a short note's `data-note-size` (`Post::noteSize()`, ≤160 characters sets as a pull quote). Photo rows get each picture's `--ar` from `ImageTag::aspectRatio()`, so a row shares one height and nothing is cropped.
 
 The site is set in **DM Sans**, self-hosted from `fonts/` as two variable `.woff2` files — roman and italic, subset to latin + latin-ext with the weight axis clamped to 200–800 — and named once as `--font-sans` in `theme.css`. Self-hosted rather than served from Google's CDN because every CSP here is `font-src 'self'`. `templates/base.php` preloads the roman only; the italic loads when something italic is first encountered. To add custom styles without editing `theme.css`, use **Settings → Custom CSS**.
 

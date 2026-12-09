@@ -34,13 +34,19 @@ $introSocial = trim(ob_get_clean());
 if ($introName !== ''):
 ?>
 <div class="home-intro h-card">
-    <p class="home-intro__text">
+    <?php /* Two blocks since 1.61.0, so the greeting can be set as a headline
+             with the bio beside it, not run on after it. Both stay inside the
+             h-card, which is all a parser needs: p-name and p-note are found
+             wherever they sit within it. */ ?>
+    <p class="home-intro__hello">
         Hey, I&rsquo;m <a class="p-name u-url u-uid" rel="me author"
-           href="<?= Helpers::e(rtrim($siteUrl, '/') . '/') ?>"><?= Helpers::e($introName) ?></a>.<?php
-        if ($introText !== ''): ?>
-        <span class="p-note"><?= Helpers::e($introText) ?></span><?php
-        endif; ?>
+           href="<?= Helpers::e(rtrim($siteUrl, '/') . '/') ?>"><?= Helpers::e($introName) ?></a>.
     </p>
+    <?php if ($introText !== '' || $introSocial !== ''): ?>
+    <div class="home-intro__about">
+        <?php if ($introText !== ''): ?>
+        <p class="home-intro__note p-note"><?= Helpers::e($introText) ?></p>
+        <?php endif; ?>
     <?php /* The same links as the footer, minus the feed — the home page already
              advertises that through <link rel="alternate">. $socialNames writes
              each network's name into the link as text rather than an aria-label;
@@ -48,8 +54,10 @@ if ($introName !== ''):
              reader still hears "Mastodon". They sit inside the h-card so their
              rel="me" is found on the representative h-card, not only down in the
              footer. */ ?>
-    <?php if ($introSocial !== ''): ?>
-    <div class="home-intro__social"><?= $introSocial ?></div>
+        <?php if ($introSocial !== ''): ?>
+        <div class="home-intro__social"><?= $introSocial ?></div>
+        <?php endif; ?>
+    </div>
     <?php endif; ?>
 </div>
 <?php endif; ?>

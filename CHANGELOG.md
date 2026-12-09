@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.61.0] — 2026-12-08
+
+No schema change. **Every share card redraws** on the next full build.
+
+### Changed
+
+- **The public site is always dark**, in one midnight-blue scheme: page `#0B1020`, panels `#121A2D`, article blocks `#172A52` with `#CFE0FF` type, links `#8DB5FF`, accent `#5E8EFF`. This reverses 1.60.1's follow-the-system behavior. `theme.css` now has a single `:root` token block with `color-scheme: dark`. The light tokens, the `prefers-color-scheme` block and the `[data-theme="dark"]` copy are gone. The admin is unchanged.
+- **Crisp and flat.** No shadows on cards, the nav dropdown or the featured image. `--radius` is 2px.
+- **The home page is a mixed-size grid**: three columns at 1180px, two on a tablet, one on a phone. Articles and multi-photo posts span two columns; notes and single photos take one. The grid is `dense`, so a note can back-fill a gap and land a card or two out of strict date order. Cards in a row stretch to the tallest.
+- **Articles are solid blocks.** In the grid, an article is a slab with its title set low over the excerpt. On its own page the same slab runs full width as the header, carrying the kind, title, byline, date, reading time and tags.
+- **Article titles are sized by length.** `Post::titleSize()` sorts a title into one of four steps by character count (≤12, 13–28, 29–50, longer). The template writes the step as `data-title-size`, and the card and page header each scale from it. The cut points come from the site's 121 titles.
+- **A note's page is its card, scaled up.** A note of 160 characters or fewer is set larger, as a pull quote (`Post::noteSize()` → `data-note-size="short"`). Photos sit edge to edge at the top of the card. Each row shares one height and nothing is cropped: the template writes each picture's `--ar` from `ImageTag::aspectRatio()`.
+- **Mono labels.** Dates (now ISO, `2026-12-08`), post kinds, nav, tags, pagination, the syndication row and the footer use the system monospace face. Tags are bordered lowercase pills. Syndication links drop their pills and become a row of plain links; the webmention toggle and kudos button match.
+- **The home intro is a headline**, "Hey, I'm Jim Mitchell.", with the bio beside it on an accent rule. The h-feed's hidden `p-name` no longer takes a grid cell.
+- **The header search button is labeled "search"** instead of being an icon alone, and the nav items are mono lowercase.
+- **The search overlay is a framed panel** on the card surface, with an outline that turns link blue while the field has focus, over a denser scrim (84%, up from 55%). The bare underlined field it replaces got lost over an article's slab and its poster-sized title. The hint is set in mono.
+- **Newer/older navigation names a note by its opening words** instead of its timestamp, and falls back to the date only for an uncaptioned photo.
+- **Related posts** are three panels with ISO dates. **Search results** render as the same cards as the grid: `search.json` now carries ISO dates and a `title_size` for each article.
+
+### OG card
+
+- **The card follows the new palette**: `BG_COLOR` `#0B1020`, `TITLE_COLOR` `#E8EEFB`, `META_COLOR` `#8592B2`. `DESIGN_VERSION` is **23**, so the next full build redraws every card. `testTheOgCardUsesTheThemesDarkPalette()` now reads the `:root` block.
+
+---
+
 ## [1.60.1] — 2026-11-29
 
 No schema change.

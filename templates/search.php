@@ -68,9 +68,11 @@ ob_start();
                 return;
             }
 
-            // Mirrors templates/partials/post-card.php. Results have no photo
-            // rows in the index, so a photo post renders as its caption — it
-            // still reads as the same card family.
+            // Mirrors templates/partials/post-card.php: a mono label row on
+            // every card, articles as two-column blocks with the title stepped
+            // by length (title_size, from Post::titleSize()). Results have no
+            // photo rows in the index, so a photo post renders as its caption —
+            // it still reads as the same card family.
             resultEl.innerHTML = results.map(function (item) {
                 // 'aside' maps to the --note modifier, matching the server's
                 // class names exactly; a mismatch silently drops the styling.
@@ -78,20 +80,22 @@ ob_start();
                              : item.kind === 'photo' ? 'photo'
                              : 'article';
                 if (modifier !== 'article') {
-                    return '<article class="post-card post-card--' + modifier + '">'
+                    return '<article class="post-card post-card--note">'
                         + '<div class="post-card__inner">'
                         + (item.date
-                            ? '<time class="post-card__date"><a href="' + escHtml(item.url) + '">' + escHtml(item.date) + '</a></time>'
+                            ? '<div class="post-card__label"><time class="post-card__date"><a href="' + escHtml(item.url) + '">'
+                              + escHtml(item.date) + '</a></time><span class="post-card__kind">' + modifier + '</span></div>'
                             : '')
                         + '<p class="post-card__body">' + escHtml(item.body_text || '') + '</p>'
                         + '</div></article>';
                 }
-                return '<article class="post-card post-card--article">'
+                var size = /^(xl|l|m|s)$/.test(item.title_size || '') ? item.title_size : 'l';
+                return '<article class="post-card post-card--article post-card--wide" data-title-size="' + size + '">'
                     + '<div class="post-card__inner">'
+                    + (item.date ? '<div class="post-card__label"><time>' + escHtml(item.date) + '</time></div>' : '')
                     + '<h2 class="post-card__title"><a href="' + escHtml(item.url) + '">'
                     + escHtml(item.title) + '</a></h2>'
                     + (item.excerpt ? '<p class="post-card__excerpt">' + escHtml(item.excerpt) + '</p>' : '')
-                    + (item.date ? '<footer class="post-card__meta"><time>' + escHtml(item.date) + '</time></footer>' : '')
                     + '</div></article>';
             }).join('');
         })

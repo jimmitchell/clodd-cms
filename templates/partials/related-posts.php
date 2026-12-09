@@ -60,7 +60,9 @@ use CMS\Post;
             <a class="related-posts__link" href="<?= Helpers::e($relatedUrl) ?>"><?= Helpers::e($relatedPost->title) ?></a>
             <?php if ($relatedPost->published_at): ?>
             <time class="related-posts__date" datetime="<?= date('Y-m-d\TH:i:s\Z', strtotime($relatedPost->published_at)) ?>"><?=
-                Helpers::formatDate($relatedPost->published_at, 'F j, Y', $settings['locale'] ?? '', $settings['timezone'] ?? '')
+                /* ISO, like every mono date label; no locale, or formatDate()
+                   swaps the pattern for the long form. */
+                Helpers::formatDate($relatedPost->published_at, 'Y-m-d', '', $settings['timezone'] ?? '')
             ?></time>
             <?php endif; ?>
         </li>

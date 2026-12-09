@@ -2289,6 +2289,48 @@ class Post
     }
 
     /**
+     * The step a title is set at, by length: `xl`, `l`, `m` or `s`.
+     *
+     * An article's title is the poster on its card and on its own page, and a
+     * size that suits "Valley" puts a 90-character title on five lines. CSS
+     * cannot measure text, so the build stamps the step as `data-title-size`
+     * and theme.css sizes each one. Characters rather than words, because the
+     * width a title takes is what is being chosen for.
+     *
+     * The cut points came from the 121 titled posts on the site in December
+     * 2026: median 25 characters, 90th percentile 44, longest 90. So `l` is the
+     * common case, `m` a sentence, and `s` the long tail; `xl` is for a word or
+     * two, where the poster treatment is the point.
+     */
+    public function titleSize(): string
+    {
+        $length = mb_strlen(trim($this->title));
+
+        return match (true) {
+            $length <= 12 => 'xl',
+            $length <= 28 => 'l',
+            $length <= 50 => 'm',
+            default       => 's',
+        };
+    }
+
+    /**
+     * Whether a note's body is short enough to set as a pull quote on its own
+     * page: `short` at about a sentence (160 characters of text), '' otherwise.
+     *
+     * A note has no title, so on its permalink the words are the headline. A
+     * one-liner can take that literally; two paragraphs set the same size would
+     * read as shouting. Static, and fed the rendered HTML, because the page
+     * builds from `$html` and the text is what is measured, not the Markdown.
+     */
+    public static function noteSize(string $html): string
+    {
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+
+        return $text !== '' && mb_strlen($text) <= 160 ? 'short' : '';
+    }
+
+    /**
      * The plain-text words of a note, for syndication and the search index.
      *
      * A photo post written in the admin keeps its words in the excerpt — the

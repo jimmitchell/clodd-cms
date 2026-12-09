@@ -693,24 +693,30 @@ PHP);
     }
 
     /**
-     * The OG card is the site's dark scheme, not a palette of its own.
+     * The OG card is the site's own scheme, not a palette of its own.
      *
      * A social preview is the first thing most readers see of a post, so a card
      * drawn in colours that no longer match the site is a brand mismatch nobody
      * notices — it renders on someone else's timeline, never on a page anyone
-     * here looks at. The three constants in OgImage are the dark-mode
-     * `--color-bg`, `--color-text` and `--color-muted` from theme.css, and this
-     * pins them to the values still declared there.
+     * here looks at. The three constants in OgImage are `--color-bg`,
+     * `--color-text` and `--color-muted` from theme.css's token block — the only
+     * one since 1.61.0 made the site always dark — and this pins them to the
+     * values still declared there.
      */
     public function testTheOgCardUsesTheThemesDarkPalette(): void
     {
         $css = file_get_contents(dirname(__DIR__) . '/theme.css');
         $this->assertNotFalse($css);
 
-        // The [data-theme="dark"] block is the manual-toggle copy of the tokens;
-        // the prefers-color-scheme block above it declares the same values.
-        $start = strpos($css, '[data-theme="dark"]');
-        $this->assertNotFalse($start, 'precondition: theme.css declares a dark token block');
+        // The :root block that declares `color-scheme: dark` is the site's one
+        // set of colour tokens.
+        $start = strpos($css, ':root {');
+        $this->assertNotFalse($start, 'precondition: theme.css declares a :root token block');
+        $this->assertStringContainsString(
+            'color-scheme: dark',
+            substr($css, $start, (int) strpos($css, '}', $start) - $start),
+            'precondition: the token block is the dark one'
+        );
         $block = substr($css, $start, (int) strpos($css, '}', $start) - $start);
 
         $expected = [];
@@ -718,7 +724,7 @@ PHP);
             $this->assertSame(
                 1,
                 preg_match('/--color-' . $token . ':\s*(#[0-9A-Fa-f]{6})/', $block, $m),
-                "precondition: --color-$token is declared in the dark block"
+                "precondition: --color-$token is declared in the token block"
             );
             $expected[$token] = strtoupper($m[1]);
         }
