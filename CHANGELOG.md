@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.62.0] — 2026-12-09
+
+No schema change. Share cards are unchanged and do not redraw.
+
+### Added
+
+- **A light scheme for the midnight design**, used when the reader's system appearance is set to light. Dark stays the default, including for browsers that state no preference. There is still no toggle. Light: page `#F2F5FB`, panels `#FFFFFF`, text `#0E1730`, running copy `#34405C`, labels `#5B6785`, borders `#D3DBEC` (hover `#9FB0D6`), inline code `#E6ECF7`, links `#2450C4`, accent `#2F5FE8`. Every text color clears WCAG AA on the page, the panels and the inline-code fill.
+- **The article slab does not change between schemes.** It stays navy `#172A52` with `#CFE0FF` type, so an article looks the same in both; on the light page it is the darkest surface instead of the lightest.
+
+### Changed
+
+- Highlighted code blocks take a new `--color-syntax-bg` token instead of `--color-code-bg`, so they stay dark in light mode while inline code and table heads go pale. The copy button's hover on those blocks uses fixed dark values for the same reason.
+- The 404 page's number is set in the slab navy in light mode; the pale slab ink would vanish on the light page.
+- The OG card keeps the dark palette. `BuilderOutputTest` still reads the first `:root` block, which is the dark one.
+
+---
+
 ## [1.61.0] — 2026-12-08
 
 No schema change. **Every share card redraws** on the next full build.

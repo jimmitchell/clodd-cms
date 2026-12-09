@@ -48,11 +48,12 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    /* Always dark since 1.61.0. There is no light scheme to fall back to and no
-       prefers-color-scheme block: the site is set at night on purpose, so a
-       reader's system setting does not change it. `color-scheme` still matters —
-       it is what makes the browser paint its own UI (scrollbars on an
-       overflowing code block, form controls, the autofill tint) dark to match.
+    /* Dark is the default scheme, and the light one below overrides it only
+       when the reader's system asks for light (1.62.0; 1.61.0 was dark-only).
+       A browser that states no preference gets the night, which is what the
+       design was drawn as. `color-scheme` matters in both — it is what makes
+       the browser paint its own UI (scrollbars on an overflowing code block,
+       form controls, the autofill tint) to match.
 
        Midnight: a blue-black page, panels one step up, and every accent a blue.
        The one loud surface is --color-slab, the block an article opens on —
@@ -75,6 +76,10 @@
     --color-surface:    #121A2D;
     --color-chrome-bg:  var(--color-bg);
     --color-code-bg:    #18223A;
+    /* The highlighted code block's ground. Its own token, not --color-code-bg,
+       because the xcode-dark token colors below need a dark fill in either
+       scheme — inline code and table heads go pale in light, this does not. */
+    --color-syntax-bg:  #18223A;
     --color-link:       #8DB5FF;
     /* The small spark: the header cursor, the rule beside the intro, a link
        under the pointer, the focus ring. Deeper and more saturated than the
@@ -113,6 +118,35 @@
        as well as code; DM Sans sets everything a person wrote. */
     --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
+}
+
+/* Midnight by day. The same blues on a cool paper: ink is the night color,
+   panels are white one step up from the page, and the link and accent are the
+   dark scheme's blues taken deep enough to read on white.
+
+   The article block does not change. It stays the navy slab with pale type in
+   both schemes, so an article is the same object morning or night; on paper it
+   is simply the darkest thing on the page instead of the lightest, which is
+   the job it already had.
+
+   Only colors live here. Sizes, widths and type stay in the block above, and
+   the OG card keeps the dark palette — it is one image, drawn once. */
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+
+        --color-text:         #0E1730;
+        --color-text-soft:    #34405C;
+        --color-muted:        #5B6785;
+        --color-border:       #D3DBEC;
+        --color-border-hover: #9FB0D6;
+        --color-bg:           #F2F5FB;
+        --color-surface:      #FFFFFF;
+        --color-code-bg:      #E6ECF7;
+        --color-link:         #2450C4;
+        --color-accent:       #2F5FE8;
+        --shadow-rgb:         14, 23, 48;
+    }
 }
 
 html { font-size: 18px; scroll-behavior: smooth; overflow-y: scroll; }
@@ -1991,12 +2025,14 @@ audio { width: 100%; }
     color-scheme: dark;
 }
 
-/* One scheme since 1.61.0, so one ground: the code fill, a step off the page. */
-.prose pre.syntax-hl { background: var(--color-code-bg); }
+/* Dark in both schemes: the token colors below are drawn for a night ground. */
+.prose pre.syntax-hl { background: var(--color-syntax-bg); }
 
 /* Copy button adjustments for dark code blocks */
 .code-block--dark .code-copy          { color: #6c7986; }
-.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: var(--color-border-hover); background: var(--color-surface); }
+/* Fixed dark values, not the page's tokens: in light mode those are white and
+   pale, and the button sits on the dark code block either way. */
+.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: #36497A; background: #121A2D; }
 .code-block--dark .code-copy--copied,
 .code-block--dark .code-copy--copied:hover { color: #fff; background: #4C7A2E; border-color: #4C7A2E; opacity: 1; }
 
@@ -2592,6 +2628,11 @@ audio { width: 100%; }
     letter-spacing: -0.06em;
     color: var(--color-slab-ink);
     margin: 0 0 1.5rem;
+}
+
+/* The pale slab ink vanishes on paper; by day the number takes the slab itself. */
+@media (prefers-color-scheme: light) {
+    .error-page__code { color: var(--color-slab); }
 }
 
 .error-page__message {

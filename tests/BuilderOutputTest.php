@@ -708,8 +708,9 @@ PHP);
         $css = file_get_contents(dirname(__DIR__) . '/theme.css');
         $this->assertNotFalse($css);
 
-        // The :root block that declares `color-scheme: dark` is the site's one
-        // set of colour tokens.
+        // The first :root block, which declares `color-scheme: dark`, is the
+        // default scheme. The light override sits in a media query after it
+        // and the card does not follow it: the card is one image.
         $start = strpos($css, ':root {');
         $this->assertNotFalse($start, 'precondition: theme.css declares a :root token block');
         $this->assertStringContainsString(

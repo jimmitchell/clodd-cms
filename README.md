@@ -38,7 +38,7 @@ A lightweight flat-file CMS with a PHP/SQLite admin panel and a fully static HTM
 - **Google Analytics** — optional GA4 integration; add a measurement ID in Settings to inject the tracking script
 - **Built-in analytics** — first-party page-view tracking via `navigator.sendBeacon`; no cookies or third-party services; IP addresses stored as HMAC-SHA256 hashes; data retained 90 days; dashboard shows views/day, top pages, device breakdown, referrers, and 404 errors; visit `/?ti=exclude` to opt out your own browser
 - **Custom CSS** — paste override styles directly in Settings; injected as a `<style>` block on every public page after the main stylesheet
-- **Always dark** — one midnight-blue scheme, a mixed-size card grid, and article titles sized by their length
+- **Midnight blue, day or night** — dark by default, light when the reader's system asks for it, a mixed-size card grid, and article titles sized by their length
 - **Search** — client-side full-text search of posts at `/search/`; no server-side PHP required
 - **404 page** — themed Not Found page that queries the [Wayback Machine](https://archive.org/web/) availability API for the requested URL and reveals a link to the closest archived snapshot when one exists
 - **Favicon** — SVG favicon matching the site theme color
@@ -659,22 +659,24 @@ Stale pagination pages and unpublished post/page files are removed automatically
 
 ## Theme & Styling
 
-The public theme is a single file, `theme.css`, edited directly — there is no preprocessor. It uses CSS custom properties for all colors, declared once in a `:root` block with `color-scheme: dark`. The site has been always dark since 1.61.0, so there is no light scheme and no toggle:
+The public theme is a single file, `theme.css`, edited directly — there is no preprocessor. It uses CSS custom properties for all colors, declared in a `:root` block with `color-scheme: dark`. A `prefers-color-scheme: light` block right after it overrides the colors for readers whose system is set to light; a browser with no preference gets dark. There is no toggle:
 
-| Variable | Value | Used for |
-|----------|-------|----------|
-| `--color-bg` | `#0B1020` | the page |
-| `--color-surface` | `#121A2D` | note cards and panels |
-| `--color-slab` | `#172A52` | article blocks, in the grid and as a post's header |
-| `--color-slab-ink` | `#CFE0FF` | text on the slab |
-| `--color-text` | `#E8EEFB` | headings and strong text |
-| `--color-text-soft` | `#C2CCE2` | running copy |
-| `--color-muted` | `#8592B2` | mono labels |
-| `--color-border` | `#22304D` | frames and rules |
-| `--color-link` | `#8DB5FF` | links |
-| `--color-accent` | `#5E8EFF` | focus ring, cursor, the intro's rule |
+| Variable | Dark | Light | Used for |
+|----------|------|-------|----------|
+| `--color-bg` | `#0B1020` | `#F2F5FB` | the page |
+| `--color-surface` | `#121A2D` | `#FFFFFF` | note cards and panels |
+| `--color-slab` | `#172A52` | same | article blocks, in the grid and as a post's header |
+| `--color-slab-ink` | `#CFE0FF` | same | text on the slab |
+| `--color-text` | `#E8EEFB` | `#0E1730` | headings and strong text |
+| `--color-text-soft` | `#C2CCE2` | `#34405C` | running copy |
+| `--color-muted` | `#8592B2` | `#5B6785` | mono labels |
+| `--color-border` | `#22304D` | `#D3DBEC` | frames and rules |
+| `--color-link` | `#8DB5FF` | `#2450C4` | links |
+| `--color-accent` | `#5E8EFF` | `#2F5FE8` | focus ring, cursor, the intro's rule |
 
-`OgImage`'s three colors are `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together.
+The article slab is the same navy in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
+
+`OgImage`'s three colors are the *dark* `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together. The card does not follow the light scheme.
 
 Dates, post kinds, nav and other small labels are set in the system monospace face (`--font-mono`). Two sizes are computed at build time because CSS cannot measure them: an article's `data-title-size` (`Post::titleSize()`, four steps by character count) and a short note's `data-note-size` (`Post::noteSize()`, ≤160 characters sets as a pull quote). Photo rows get each picture's `--ar` from `ImageTag::aspectRatio()`, so a row shares one height and nothing is cropped.
 

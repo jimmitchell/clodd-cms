@@ -152,12 +152,13 @@ if (!function_exists('_e')) {
     <link rel="authorization_endpoint" href="<?= _e($siteUrl . '/indieauth.php') ?>">
     <link rel="token_endpoint" href="<?= _e($siteUrl . '/token.php') ?>">
     <?php /* Theme toggle, retired in 1.60.1, when the site began following the
-             system appearance. Since 1.61.0 there is only one scheme — the site
-             is always dark, from a single :root token block in theme.css — so
-             there is nothing left to choose between. This head script and the
+             system appearance. 1.61.0 made the site always dark; 1.62.0 added
+             a light scheme back, still chosen by the system alone, through a
+             prefers-color-scheme block in theme.css. This head script and the
              button in the header are kept here, commented out, along with the
-             toggle half of theme.js. Bringing the toggle back now also means
-             writing a light token block, which no longer exists.
+             toggle half of theme.js. Bringing the toggle back also means keying
+             the light block on [data-theme] as well as the media query, since
+             the script below sets an attribute and the CSS no longer reads one.
 
     <!-- Anti-FOUC: apply saved/system theme before CSS renders to avoid flash.
          data-theme-pref carries the three-way preference so CSS can pick the
