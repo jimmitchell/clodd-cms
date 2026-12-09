@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.62.1] — 2026-12-09
+
+No schema change.
+
+### Fixed
+
+- **An empty newer/older box no longer draws a frame under the pointer.** At the first or last post, one side of the post navigation is a blank space with no frame, but hovering it brought the blue frame back: the hover rule outranked the one that clears the frame (`:hover` counts as two classes, `:not(:has(a))` as one class and one element). The hover now applies only to a box that holds a link.
+
+---
+
 ## [1.62.0] — 2026-12-09
 
 No schema change. Share cards are unchanged and do not redraw.

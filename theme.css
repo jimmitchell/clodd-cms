@@ -2582,8 +2582,12 @@ audio { width: 100%; }
 
 .post-nav__next { text-align: right; }
 
-.post-nav__prev:hover,
-.post-nav__next:hover { border-color: var(--color-link); }
+/* Only a box with a link lights up. Scoping the hover with :has(a), rather than
+   relying on the transparent rule below to win, matters: `:not(:has(a))` counts
+   as one class and one element, which loses to `:hover`'s two classes, so an
+   empty end box drew its frame back in under the pointer. */
+.post-nav__prev:has(a):hover,
+.post-nav__next:has(a):hover { border-color: var(--color-link); }
 
 /* An end of the archive has nothing on that side: the box stays as a space so
    the other one keeps its column, but drops its frame. */
