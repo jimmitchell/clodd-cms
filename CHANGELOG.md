@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.64.1] — 2026-12-12
+
+No schema change. **Dependencies changed:** run `composer install` before the rebuild.
+
+### Security
+
+- **league/commonmark 2.10.3 → 2.10.12**, closing three advisories where crafted Markdown could tie up the parser (GHSA-jj45-w5cj-2hc8, GHSA-h4px-59g8-q37c, GHSA-8q9g-2c37-97xp).
+- **spomky-labs/otphp 11.5.0 → 11.6.0**, closing three advisories about malformed provisioning URIs and labels (GHSA-526c-px8p-72x8, GHSA-4v5c-4hwq-6f6m, GHSA-h38w-h2gf-6qv2). Two-factor codes and existing secrets work as before.
+
+### Fixed
+
+- **Inch marks get the right curly quote.** `27"` renders as 27” where it used to come out as 27“. This is commonmark's own fix; the Markdown of a post is unchanged.
+
+---
+
 ## [1.64.0] — 2026-12-12
 
 No schema change. Needs a full rebuild: the article template changed, so `--css` is not enough.
