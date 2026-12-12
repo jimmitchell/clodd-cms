@@ -351,6 +351,28 @@ class Auth
         return $totp->getSecret();
     }
 
+    /**
+     * The otpauth:// address an authenticator app reads from the setup QR code.
+     *
+     * The format separates issuer from account with a colon, so neither may hold
+     * one, and the library throws on that and on an empty value. Both come from
+     * the site's own settings, where "Notes: a blog" is an ordinary title. The
+     * names only label the entry in the app, so they are tidied, not refused.
+     */
+    public function totpProvisioningUri(string $secret, string $account, string $issuer): string
+    {
+        $label = static function (string $value, string $fallback): string {
+            $value = trim((string) preg_replace('/\s*(?::|%3a)\s*/i', ' ', $value));
+            return $value !== '' ? $value : $fallback;
+        };
+
+        $totp = \OTPHP\TOTP::createFromSecret($secret);
+        $totp->setLabel($label($account, 'admin'));
+        $totp->setIssuer($label($issuer, 'My CMS'));
+
+        return $totp->getProvisioningUri();
+    }
+
     public function verifyTotp(string $code): bool
     {
         $secret = $this->db->getSetting('totp_secret', '');

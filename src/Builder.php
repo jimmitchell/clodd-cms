@@ -563,78 +563,98 @@ class Builder
     /**
      * Rebuild the CSS bundles without re-rendering the site.
      *
-     * theme.min.css is linked, so it takes effect on its own. The critical
-     * subset is inlined into each page's <head> at render time, which is why a
-     * theme change normally needs a full rebuild — so when that subset changes,
-     * swap the old <style> block for the new one directly in the generated HTML.
+     * A page carries two things that go stale: the critical subset, inlined into
+     * its <head>, and the `?v=` stamp on the stylesheet it links. Browsers hold a
+     * stamped address for a week without asking about it, so a page left on the
+     * old stamp goes on showing the old stylesheet. Both are patched in place.
      *
-     * @return array{changed:bool, updated:int, current:int, linked:int}
+     * Every page is checked on every run, rather than only when the critical
+     * subset changed. The stamp moves without it, and the file on disk says
+     * nothing about the pages: the admin rewrites it too, and patches none.
+     *
+     * @return array{updated:int, current:int}
      */
     public function rebuildCss(): array
     {
-        $critFile = $this->outputDir . '/theme.critical.css';
-        $before   = is_file($critFile) ? (string) file_get_contents($critFile) : '';
-
         $this->buildCss();
 
-        $after = is_file($critFile) ? (string) file_get_contents($critFile) : '';
-
-        if ($before === $after) {
-            return ['changed' => false, 'updated' => 0, 'current' => 0, 'linked' => 0];
-        }
-
-        return ['changed' => true] + $this->syncInlineCriticalCss($after);
+        return $this->syncPageStyles($this->criticalCss);
     }
 
     /**
-     * Replace the inlined critical CSS in every generated page.
+     * Bring the inlined critical CSS and the stylesheet stamp up to date in
+     * every generated page.
      *
-     * Identifies the block by the preload link that always follows it in
+     * Identifies the inlined block by the preload link that always follows it in
      * base.php, so the separate custom_css <style> tag is never touched and the
-     * page's own age doesn't matter. Pages that link the stylesheet instead of
-     * inlining it need no patching — they pick up theme.min.css on their own.
+     * page's own age doesn't matter. Only the <head> is looked at: a post may
+     * quote this very markup. Pages that link the stylesheet instead of inlining
+     * any of it have just the stamp to patch.
      *
-     * @return array{updated:int, current:int, linked:int}
+     * The two patterns have to match what templates/base.php writes. They did not
+     * from 1.31.2, which added the stamp, to 1.64.2, and the command reported
+     * success throughout — BuildCssTest renders the real template for that reason.
+     *
+     * @return array{updated:int, current:int}
      */
-    private function syncInlineCriticalCss(string $new): array
+    private function syncPageStyles(string $critical): array
     {
         // Either filename: base.php linked theme.min.css before 1.19.0 split the
         // stylesheet, and pages generated back then are still on disk untouched.
-        $pattern = '/(<style>)(.*?)(<\/style>\s*<link rel="preload" href="\/theme\.(?:deferred|min)\.css")/s';
+        $link   = 'href="\/theme\.(?:deferred|min)\.css';
+        $inline = '/(<style>)(.*?)(<\/style>\s*<link rel="preload" ' . $link . '(?:\?[^"]*)?")/s';
+        $stamp  = '/(' . $link . ')(?:\?[^"]*)?"/';
+        $query  = '?v=' . rawurlencode($this->assetVersion());
 
         $updated = 0;
         $current = 0;
-        $linked  = 0;
 
         foreach ($this->generatedHtmlFiles() as $file) {
             $html = (string) file_get_contents($file);
-
-            if (!preg_match($pattern, $html, $m)) {
-                $linked++;
+            $end  = strpos($html, '</head>');
+            if ($end === false) {
                 continue;
             }
 
-            if ($m[2] === $new) {
+            $head    = substr($html, 0, $end);
+            $patched = $head;
+            if ($critical !== '') {
+                $patched = preg_replace_callback(
+                    $inline,
+                    static fn(array $m): string => $m[1] . $critical . $m[3],
+                    $patched,
+                    1
+                );
+            }
+            $patched = preg_replace_callback(
+                $stamp,
+                static fn(array $m): string => $m[1] . $query . '"',
+                (string) $patched,
+                -1,
+                $links
+            );
+
+            // No link to either stylesheet: not a page this theme rendered, or
+            // a pattern that failed and returned nothing worth writing.
+            if ($links === 0 || $patched === null) {
+                continue;
+            }
+
+            if ($patched === $head) {
                 $current++;
                 continue;
             }
 
-            $patched = preg_replace_callback(
-                $pattern,
-                static fn(array $parts): string => $parts[1] . $new . $parts[3],
-                $html,
-                1
-            );
             // Through writeFile() rather than file_put_contents(), so this
             // shares the output-root guard with every other write the builder
             // makes. $file comes from generatedHtmlFiles()' own glob today, but
             // this was the one write that would not have been stopped had that
             // ever changed.
-            $this->writeFile($file, $patched);
+            $this->writeFile($file, $patched . substr($html, $end));
             $updated++;
         }
 
-        return ['updated' => $updated, 'current' => $current, 'linked' => $linked];
+        return ['updated' => $updated, 'current' => $current];
     }
 
     /**

@@ -24,6 +24,40 @@ final class AuthTest extends TempSiteTestCase
 
 
 
+    // ── Two-factor setup ──────────────────────────────────────────────────────
+
+    /**
+     * The setup QR code draws for any site title and username.
+     *
+     * The OTP library throws on a colon and on an empty issuer. The setup secret
+     * lives in the session, so one throw left the account page failing on every
+     * visit until the session ended, not just the once.
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('setupNames')]
+    public function testTheSetupUriAcceptsAnySiteTitle(string $account, string $title, string $expected): void
+    {
+        $auth   = new Auth($this->authConfig, $this->db);
+        $secret = $auth->generateTotpSecret();
+        $uri    = $auth->totpProvisioningUri($secret, $account, $title);
+
+        $this->assertSame($expected, rawurldecode((string) parse_url($uri, PHP_URL_PATH)));
+        parse_str((string) parse_url($uri, PHP_URL_QUERY), $query);
+        $this->assertSame($secret, $query['secret'] ?? null, 'tidying the names must not touch the secret');
+    }
+
+    /** @return array<string,array{string,string,string}> */
+    public static function setupNames(): array
+    {
+        return [
+            'ordinary'        => ['jim', 'Jim Mitchell', '/Jim Mitchell:jim'],
+            'colon in title'  => ['jim', 'Notes: a blog', '/Notes a blog:jim'],
+            'encoded colon'   => ['jim', 'Notes%3Aa blog', '/Notes a blog:jim'],
+            'colon in account' => ['site:jim', 'Notes', '/Notes:site jim'],
+            'empty title'     => ['jim', '', '/My CMS:jim'],
+            'only a colon'    => ['', ' : ', '/My CMS:admin'],
+        ];
+    }
+
     // ── Lockout scoping ───────────────────────────────────────────────────────
 
     public function testLockoutIsScopedToOneSurface(): void

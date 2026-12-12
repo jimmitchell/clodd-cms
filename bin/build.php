@@ -30,8 +30,9 @@ $usage = <<<TXT
 Usage: php bin/build.php [options]
 
 Options:
-  --css, --styles  Rebuild theme.min.css and theme.critical.css only, then
-                   patch the inlined critical CSS in already-generated pages.
+  --css, --styles  Rebuild the stylesheets only, then patch the inlined
+                   critical CSS and the stylesheet's version stamp in
+                   already-generated pages.
                    Skips re-rendering every post and page.
   -h, --help       Show this message.
 
@@ -64,15 +65,16 @@ if ($cssOnly) {
     echo "Rebuilding styles...\n";
     $result = $builder->rebuildCss();
 
-    echo "Wrote theme.min.css and theme.critical.css.\n";
+    echo "Wrote theme.min.css, theme.critical.css and theme.deferred.css.\n";
 
-    if (!$result['changed']) {
-        echo "Critical CSS unchanged — no pages to patch.\n";
-    } elseif ($result['updated'] > 0 || $result['current'] > 0) {
-        $inlined = $result['updated'] + $result['current'];
-        echo "Critical CSS changed — patched {$result['updated']} of {$inlined} inlining page(s).\n";
+    $pages = $result['updated'] + $result['current'];
+    if ($pages === 0) {
+        // Never silent: a site with pages on disk and none recognized means the
+        // patterns no longer match the template, and nothing was restyled.
+        echo "No generated page links the theme's stylesheet, so none were patched.\n";
+        echo "If the site has been built, run a full build instead.\n";
     } else {
-        echo "Critical CSS changed — no pages inline it, so nothing to patch.\n";
+        echo "Patched {$result['updated']} of {$pages} page(s); the rest were already current.\n";
     }
 
     echo "Done.\n";

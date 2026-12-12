@@ -208,10 +208,11 @@ $passkeys = $auth->getPasskeys();
 // Generate QR SVG when in setup mode
 $setupQrSvg = '';
 if ($setupMode) {
-    $totp = TOTP::createFromSecret($setupSecret);
-    $totp->setLabel($config['admin']['username'] ?? 'admin');
-    $totp->setIssuer($db->getSetting('site_title', 'My CMS'));
-    $provisioningUri = $totp->getProvisioningUri();
+    $provisioningUri = $auth->totpProvisioningUri(
+        $setupSecret,
+        $config['admin']['username'] ?? 'admin',
+        $db->getSetting('site_title', 'My CMS')
+    );
 
     $renderer   = new ImageRenderer(new RendererStyle(280), new SvgImageBackEnd());
     $writer     = new Writer($renderer);

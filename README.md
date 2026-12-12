@@ -698,7 +698,7 @@ After editing the theme, rebuild the stylesheets alone rather than the whole sit
 php bin/build.php --css
 ```
 
-This regenerates both files and, when the critical subset changed, patches the inlined block in every already-generated page — a sub-second operation. The admin panel does the same automatically when it notices `theme.css` is newer than `theme.min.css`, though it does not patch existing pages.
+This regenerates the stylesheets and patches every already-generated page: the inlined block, and the `?v=` stamp on the stylesheet link, which is what makes a returning browser fetch the new file. It takes seconds at most. A release that also changes a template or a script needs the full build. The admin panel does the same automatically when it notices `theme.css` is newer than `theme.min.css`, though it does not patch existing pages.
 
 ---
 

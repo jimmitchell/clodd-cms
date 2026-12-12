@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.64.2] — 2026-12-12
+
+No schema change.
+
+### Fixed
+
+- **`php bin/build.php --css` updates existing pages again.** Since 1.31.2 put a version stamp on the stylesheet link, the command matched no page, patched nothing and still reported success. It now patches the inlined critical CSS and moves the stamp too, without which a returning browser keeps the old stylesheet for up to a week. It checks every page on every run, and says so when it recognizes none.
+- **Two-factor setup works with any site title.** A title containing a colon, or an empty one, made the account settings page fail, and keep failing until the session ended. The colon is now dropped from the name shown in the authenticator app. An authenticator that is already set up is not affected.
+
+---
+
 ## [1.64.1] — 2026-12-12
 
 No schema change. **Dependencies changed:** run `composer install` before the rebuild.
