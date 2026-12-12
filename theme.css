@@ -549,8 +549,8 @@ audio { width: 100%; }
 .post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 6vw, 5rem);     line-height: .98; letter-spacing: -0.042em; max-width: 17ch; }
 .post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 4.4vw, 3.7rem); line-height: 1.04; letter-spacing: -0.032em; max-width: 22ch; }
 
-/* One mono row under a rule: who, when, how long, and the post's terms pushed
-   to the far end. On a note the same row is the card's label line. */
+/* One mono row under the title: who, when and how long. On a note the same row is
+   the card's label line. */
 .post__meta {
     display: flex;
     flex-wrap: wrap;
@@ -558,11 +558,6 @@ audio { width: 100%; }
     gap: .6rem 1.6rem;
     font-family: var(--font-mono);
     font-size: .78rem;
-}
-
-.post:not(.post--note) .post__meta {
-    border-top: 1.5px solid currentColor;
-    padding-top: 1rem;
 }
 
 .post__author,
@@ -573,8 +568,6 @@ audio { width: 100%; }
 
 .post__author:hover,
 .post__date a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-.post__meta .post__terms { margin-left: auto; }
 
 /* The opening paragraph of an article is set up a size, as a lede. */
 .post:not(.post--note) .post__content > p:first-child {
@@ -738,12 +731,15 @@ audio { width: 100%; }
    A note has no title, so its words are the headline, and it opens as the same
    card it was in the grid, scaled up: a panel at --max-note holding the label
    row, the body set large, and a foot with its terms and where else it went.
+   Centered, unlike an article's body: there is no title above it to line up
+   with, and a frame holds the middle of a wide window on its own.
 
    A grid of one column, except that the terms and the syndication row share
    the last line — terms left, the rest right. The hidden webmention checkbox
    between them is absolutely positioned, so it takes no cell. */
 .post--note {
     max-width: var(--max-note);
+    margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     padding: 2rem 2.5rem 1.75rem;
@@ -857,16 +853,185 @@ audio { width: 100%; }
     border-color: var(--color-link);
 }
 
-/* On the article block the pills take the block's ink, and fill with it. */
-.post:not(.post--note) .post__header .term {
-    color: inherit;
-    border: 1.5px solid currentColor;
+/* ── Post syndication footer ──────────────────────────────────────────────── */
+/* Where else the post went, and the ways to answer it: a row of mono links in
+   the link blue under a hairline, no pills. On a note it shares the card's last
+   line with the terms; on an article it is a list in the column beside the body
+   (.post__aside, below).
+
+   Critical, this and the webmention disclosure after it, because that column is
+   level with the article's first paragraph. Deferred, the links would restyle in
+   view and the form would stand open until the rest of the sheet arrived. */
+.post__syndication {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem 1.1rem;
+    margin-top: 2.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--color-muted);
+    text-transform: lowercase;
 }
 
-.post:not(.post--note) .post__header .term:hover {
-    background: var(--color-slab-ink);
-    color: var(--color-slab);
-    border-color: var(--color-slab-ink);
+.post__syndication a {
+    color: var(--color-link);
+    text-decoration: none;
+    transition: color .15s;
+}
+
+.post__syndication a:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
+
+.tinylytics_kudos {
+    display: inline-flex;
+    align-items: center;
+    gap: .25em;
+    background: none;
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius);
+    padding: .05rem .5rem;
+    font: inherit;
+    line-height: 1.4;
+    color: var(--color-text-soft);
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+}
+
+.tinylytics_kudos:hover,
+.tinylytics_kudos.did_select {
+    color: var(--color-text);
+    border-color: var(--color-link);
+}
+
+/* ── Manual webmention submission ─────────────────────────────────────────── */
+/* The pill lives in the syndication row and the form is a sibling after it, so
+   the drawer opens across the full width without the pill leaving the row. The
+   checkbox that ties them together sits before both — see the note in
+   templates/post.php for why it is not a <details>.
+
+   Hidden by clipping rather than display:none, which would take it out of the
+   tab order and leave the disclosure keyboard-unreachable. */
+.wm-submit__checkbox {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* Set like the links beside it, so the row reads as one set. */
+.wm-submit__toggle {
+    display: inline-block;
+    color: var(--color-link);
+    cursor: pointer;
+    transition: color .15s;
+}
+
+/* Open is the hover state held: the toggle stays lit while its drawer is
+   showing, so it is obvious which control opened the thing below it. */
+.wm-submit__toggle:hover,
+.wm-submit__checkbox:checked ~ .post__syndication .wm-submit__toggle {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* The clipped checkbox is what actually holds focus, so its ring has to be
+   forwarded to the pill or tabbing to the control shows nothing at all. Same
+   spec as the theme's global :focus-visible. */
+.wm-submit__checkbox:focus-visible ~ .post__syndication .wm-submit__toggle {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* The type is restated rather than inherited: the form used to sit inside
+   .post__syndication and took its .75rem muted scale from there. Out here it is
+   a sibling of the row, so without this the label comes back at body size and
+   shouts over the article it is attached to. */
+.wm-submit__form {
+    display: none;
+    grid-column: 1 / -1;
+    max-width: 100%;
+    margin-top: .625rem;
+    font-size: .75rem;
+    color: var(--color-muted);
+}
+
+.wm-submit__checkbox:checked ~ .wm-submit__form { display: block; }
+
+/* ── Beside an article ────────────────────────────────────────────────────────
+   What the article is filed under and the ways to answer it. After the article
+   on a narrow window; on a wide one, a column on the grid's right edge that
+   stays in view for the length of the piece.
+   The body keeps its place under the title either way.
+
+   Last of these three sections, since it restates the terms and the links as
+   column contents. */
+.post__aside {
+    display: grid;
+    gap: 2rem;
+}
+
+.post__aside-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .8rem;
+}
+
+.post__aside-label {
+    padding-bottom: .55rem;
+    border-bottom: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--color-muted);
+    text-transform: lowercase;
+}
+
+/* The pills set the row height, not the body's leading, so a second row sits as
+   close as the pills do side by side. */
+.post__aside .post__terms li { display: flex; }
+
+.post__aside .post__syndication {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+@media (min-width: 1100px) {
+    .post:not(.post--note) {
+        display: grid;
+        grid-template-columns: minmax(0, var(--max-content)) minmax(4rem, 1fr) 14rem;
+    }
+
+    .post:not(.post--note) > .post__header { grid-column: 1 / -1; }
+    .post__column { grid-column: 1; }
+
+    .post__aside {
+        grid-column: 3;
+        align-self: start;
+        position: sticky;
+        top: 2rem;
+    }
+
+    .post__aside .post__syndication {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .55rem;
+    }
+
+    /* 14rem is too narrow for the field and its button side by side. */
+    .post__aside .wm-submit__row { flex-direction: column; }
+    .post__aside .wm-submit__send { align-self: flex-start; }
+
+    /* The two columns start level, whatever the article opens on. */
+    .post__column > .post__content:first-child > :first-child,
+    .post__column > .post__featured:first-child img { margin-top: 0; }
 }
 
 /* ── Prose styles ─────────────────────────────────────────────────────────── */
@@ -1715,7 +1880,6 @@ audio { width: 100%; }
     .post--note .post__content { font-size: 1.2rem; }
     .post--photo > .post__photos { margin: -1.4rem -1.25rem 1.4rem; }
     .post__photo-row { flex-direction: column; }
-    .post__meta .post__terms { margin-left: 0; }
 
     /* Show hamburger, hide inline nav links */
     .nav-toggle { display: flex; }
@@ -2213,113 +2377,9 @@ audio { width: 100%; }
     margin-left: .25em;
 }
 
-/* ── Post syndication footer ──────────────────────────────────────────────── */
-/* Where else the post went, and the ways to answer it: a row of mono links in
-   the link blue under a hairline, no pills. On an article it closes the
-   measure; on a note it shares the card's last line with the terms. */
-.post__syndication {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .4rem 1.1rem;
-    margin-top: 2.5rem;
-    padding-top: 1.1rem;
-    border-top: 1px solid var(--color-border);
-    font-family: var(--font-mono);
-    font-size: .78rem;
-    color: var(--color-muted);
-    text-transform: lowercase;
-}
-
-.post__syndication a {
-    color: var(--color-link);
-    text-decoration: none;
-    transition: color .15s;
-}
-
-.post__syndication a:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 3px; }
-
-.tinylytics_kudos {
-    display: inline-flex;
-    align-items: center;
-    gap: .25em;
-    background: none;
-    border: 1px solid var(--color-border-hover);
-    border-radius: var(--radius);
-    padding: .05rem .5rem;
-    font: inherit;
-    line-height: 1.4;
-    color: var(--color-text-soft);
-    cursor: pointer;
-    transition: color .15s, border-color .15s;
-}
-
-.tinylytics_kudos:hover,
-.tinylytics_kudos.did_select {
-    color: var(--color-text);
-    border-color: var(--color-link);
-}
-
-/* ── Manual webmention submission ─────────────────────────────────────────── */
-/* The pill lives in the syndication row and the form is a sibling after it, so
-   the drawer opens across the measure without the pill leaving the row. The
-   checkbox that ties them together sits before both — see the note in
-   templates/post.php for why it is not a <details>.
-
-   Hidden by clipping rather than display:none, which would take it out of the
-   tab order and leave the disclosure keyboard-unreachable. */
-.wm-submit__checkbox {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    clip-path: inset(50%);
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-/* Set like the links beside it, so the row reads as one set. */
-.wm-submit__toggle {
-    display: inline-block;
-    color: var(--color-link);
-    cursor: pointer;
-    transition: color .15s;
-}
-
-/* Open is the hover state held: the toggle stays lit while its drawer is
-   showing, so it is obvious which control opened the thing below it. */
-.wm-submit__toggle:hover,
-.wm-submit__checkbox:checked ~ .post__syndication .wm-submit__toggle {
-    color: var(--color-text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-/* The clipped checkbox is what actually holds focus, so its ring has to be
-   forwarded to the pill or tabbing to the control shows nothing at all. Same
-   spec as the theme's global :focus-visible. */
-.wm-submit__checkbox:focus-visible ~ .post__syndication .wm-submit__toggle {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 2px;
-}
-
-/* The type is restated rather than inherited: the form used to sit inside
-   .post__syndication and took its .75rem muted scale from there. Out here it is
-   a sibling of the row, so without this the label comes back at body size and
-   shouts over the article it is attached to. */
-.wm-submit__form {
-    display: none;
-    grid-column: 1 / -1;
-    max-width: 100%;
-    margin-top: .625rem;
-    font-size: .75rem;
-    color: var(--color-muted);
-}
-
-.wm-submit__checkbox:checked ~ .wm-submit__form { display: block; }
-
+/* ── Manual webmention form ───────────────────────────────────────────────── */
+/* The fields only. The disclosure that hides them, and the row of links it sits
+   in, are above =END CRITICAL=: an article has both in first paint. */
 .wm-submit__label {
     display: block;
     margin-bottom: .375rem;
@@ -2576,7 +2636,7 @@ audio { width: 100%; }
 .post--note + .post-nav,
 .post--note + .webmentions:not(.webmentions--loaded) + .post-nav { margin-top: .8rem; }
 
-.post--note ~ .post-nav { max-width: var(--max-note); }
+.post--note ~ .post-nav { max-width: var(--max-note); margin-inline: auto; }
 .post--photo ~ .post-nav { max-width: 42rem; }
 .post--photo:has(.post__photos:not([data-count="1"])) ~ .post-nav { max-width: none; }
 
@@ -2935,6 +2995,12 @@ audio { width: 100%; }
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-border);
 }
+
+/* Under a note's card, centered with it and as wide. Not under two or more
+   photos, where the card fills the grid: there it keeps the measure, flush left. */
+.post--note ~ .webmentions { max-width: var(--max-note); margin-inline: auto; }
+.post--photo ~ .webmentions { max-width: 42rem; }
+.post--photo:has(.post__photos:not([data-count="1"])) ~ .webmentions { max-width: var(--max-content); margin-inline: 0; }
 
 .webmentions--loaded { display: block; }
 

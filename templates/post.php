@@ -44,8 +44,8 @@ $jsonLd = json_encode($jsonLdData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICO
 $readingTime = Helpers::readingTime($html);
 
 // Categories and tags, intermingled: categories first, each group A–Z. An
-// article shows them in its header's meta row; a note has no header to speak
-// of, so they follow its body instead.
+// article files them in the column beside its body; a note has no such column,
+// so they follow its words on the card.
 $terms = [];
 foreach ($post->categories as $cat) {
     $terms[] = ['url' => '/category/' . rawurlencode($cat['slug']) . '/', 'label' => $cat['name'], 'type' => 'category'];
@@ -105,11 +105,17 @@ ob_start();
             <?php endif; ?>
             <?php if ($isNote): ?>
             <span class="post__kind"><?= Helpers::e($post->micropubType()) ?></span>
-            <?php else: ?>
-            <?= $termsHtml ?>
             <?php endif; ?>
         </div>
     </header>
+
+    <?php /* An article is two columns under its header: the reading column here,
+             and .post__aside after it. The wrapper is what gives the aside one
+             tall grid row to stay in view along as the article scrolls. A note
+             is a single card and takes neither. */ ?>
+    <?php if (!$isNote): ?>
+    <div class="post__column">
+    <?php endif; ?>
 
     <?php /* The featured image leads a titled post: after the metadata, before
              the words, at the column width — the place the picture already sits
@@ -219,7 +225,9 @@ ob_start();
                  together, exactly as the generated feeds carry them. */ ?>
         <?= CMS\Post::photoCaptionHtml($post->post_kind, $post->excerpt, 'post__caption p-summary') ?>
     </div>
-    <?php if ($isNote && $termsHtml !== ''): ?>
+    <?php if (!$isNote): ?>
+    </div>
+    <?php elseif ($termsHtml !== ''): ?>
     <?= $termsHtml ?>
     <?php endif; ?>
     <?php
@@ -239,16 +247,36 @@ ob_start();
     <?php
     $webmentionDomain = $settings['webmention_domain'] ?? '';
     $showWebmention   = $webmentionDomain !== '';
+
+    $showReplies = $showKudos || $post->mastodon_url || $post->bluesky_url || $post->pixelfed_url || $showEmail || $showWebmention;
+    $hasAside    = !$isNote && ($termsHtml !== '' || $showReplies);
     ?>
-    <?php if ($showKudos || $post->mastodon_url || $post->bluesky_url || $post->pixelfed_url || $showEmail || $showWebmention): ?>
+    <?php /* Beside the article on a wide window, after it on a narrow one: what
+             it is filed under, and the ways to answer it. On a note the same
+             row of links closes the card, with no column and no labels. */ ?>
+    <?php if ($hasAside): ?>
+    <aside class="post__aside" aria-label="About this article">
+        <?php if ($termsHtml !== ''): ?>
+        <div class="post__aside-group">
+            <p class="post__aside-label">Filed under</p>
+            <?= $termsHtml ?>
+        </div>
+        <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($showReplies): ?>
+    <?php if ($hasAside): ?>
+        <div class="post__aside-group">
+            <p class="post__aside-label">Reply via</p>
+    <?php endif; ?>
     <?php if ($showWebmention): ?>
     <?php /* The disclosure is a checkbox and a <label> pill rather than
              <details>/<summary>, and it is the layout that decides that. A
              <details> is one box: its summary can sit in the pill row or its
-             content can span the measure, never both, so the pill dropped to a
+             content can span the row, never both, so the pill dropped to a
              line of its own the moment it opened. Split into a checkbox before
-             the row and a form after it, the pill stays put and the form still
-             lines up with the article.
+             the row and a form after it, the pill stays put and the form opens
+             across the full width of whatever holds them. All three have to stay
+             siblings: the CSS ties them together with `~`.
 
              `display: contents` on the <details> is the other way to do this and
              is a trap: where it is honoured the summary and content become
@@ -311,6 +339,12 @@ ob_start();
         <p class="wm-submit__status" role="status" aria-live="polite" hidden></p>
     </form>
     <?php endif; ?>
+    <?php if ($hasAside): ?>
+        </div>
+    <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($hasAside): ?>
+    </aside>
     <?php endif; ?>
 </article>
 

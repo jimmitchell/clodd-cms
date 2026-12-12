@@ -631,6 +631,42 @@ PHP);
     }
 
     /**
+     * The closed webmention form is hidden by the critical half of theme.css.
+     *
+     * On an article the form sits in the column beside the body, level with its
+     * first paragraph. Hidden only by the deferred sheet, it would stand open in
+     * first paint on every article and then vanish — and a page that has finished
+     * loading looks perfect, so nothing but this would say so.
+     */
+    public function testTheWebmentionFormIsHiddenInFirstPaint(): void
+    {
+        $css = file_get_contents(dirname(__DIR__) . '/theme.css');
+        $this->assertNotFalse($css);
+        $marker = strpos($css, '/* =END CRITICAL= */');
+        $this->assertNotFalse($marker, 'precondition: theme.css still has a critical marker');
+        $critical = substr($css, 0, $marker);
+
+        $this->assertMatchesRegularExpression('/^\.wm-submit__form \{\s*display: none;/m', $critical);
+        $this->assertMatchesRegularExpression('/^\.wm-submit__checkbox \{\s*position: absolute;/m', $critical);
+
+        // The disclosure is three siblings tied by `~`. Wrapping one of them
+        // leaves a toggle that does nothing.
+        $this->assertStringContainsString('.wm-submit__checkbox:checked ~ .wm-submit__form', $critical);
+        $template = file_get_contents(dirname(__DIR__) . '/templates/post.php');
+        $this->assertNotFalse($template);
+        $this->assertSame(
+            1,
+            preg_match('/class="wm-submit__checkbox">(.*?)<form class="wm-submit__form"/s', $template, $between)
+        );
+        $this->assertSame(
+            substr_count($between[1], '<footer'),
+            substr_count($between[1], '</footer>'),
+            'the form must be a sibling of the checkbox, not inside the syndication row'
+        );
+        $this->assertDoesNotMatchRegularExpression('/<\/?(div|aside)\b/', $between[1]);
+    }
+
+    /**
      * A featured image is styled by sharing the body image's rules, never by
      * restating them.
      *

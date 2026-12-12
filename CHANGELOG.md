@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.64.0] — 2026-12-12
+
+No schema change. Needs a full rebuild: the article template changed, so `--css` is not enough.
+
+### Changed
+
+- **An article has a column beside its body.** The space to the right of the text, empty since 1.61.0, now holds what the article is filed under and the ways to answer it (email, Mastodon, Bluesky, Pixelfed, webmention, kudos). It sits on the grid's right edge and stays in view as the article scrolls. The body keeps its place under the title. Below 1100px the column follows the article instead.
+- **Tags and categories left the article's title block**, whose meta row is now author, date and reading time. With nothing left to span the row, the rule above it is gone too.
+- **Notes and single-photo posts are centered on their own pages**, along with the newer/older links and any webmentions under them, which now match the card's width. Posts with two or more photos still fill the grid.
+- On a wide window an article's first paragraph or picture starts level with the column, rather than keeping a top margin of its own.
+- The syndication links and the webmention form's closed state moved into the critical CSS, since an article now has them in first paint.
+
+---
+
 ## [1.63.1] — 2026-12-09
 
 No schema change.
