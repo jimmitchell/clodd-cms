@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.66.2] — 2026-12-12
+
+No schema change. Styles only.
+
+### Changed
+
+- **The blinking cursor after the site name is sea glass in the dark scheme**, in place of sand. It stays green in the light one. It has its own color variable now, `--color-cursor`, so it can change without moving the focus ring or the rule beside the intro.
+
+---
+
 ## [1.66.1] — 2026-12-12
 
 No schema change. Styles only.

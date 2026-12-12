@@ -674,7 +674,8 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 | `--color-muted` | `#93B6C6` | `#54707C` | mono labels |
 | `--color-border` | `#1F4A6E` | `#CBDDD8` | frames and rules |
 | `--color-link` | `#85C79A` | `#1F6A7C` | links |
-| `--color-accent` | `#F2E2BC` | `#2C7A53` | focus ring, cursor, the intro's rule |
+| `--color-accent` | `#F2E2BC` | `#2C7A53` | focus ring, the intro's rule |
+| `--color-cursor` | `#85C79A` | `#2C7A53` | the blinking cursor after the site name |
 
 The photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
 

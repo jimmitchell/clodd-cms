@@ -91,10 +91,13 @@
        scheme — inline code and table heads go pale in light, this does not. */
     --color-syntax-bg:  #0C2238;
     --color-link:       #85C79A;
-    /* The small spark: the header cursor, the rule beside the intro, the
-       focus ring. Sand against the sea glass of the links, so it reads as
-       emphasis rather than as another link. */
+    /* The small spark: the rule beside the intro and the focus ring. Sand
+       against the sea glass of the links, so it reads as emphasis rather than
+       as another link. */
     --color-accent:     #F2E2BC;
+    /* The block cursor after the name in the header. Sea glass here, the
+       accent green in the light scheme. */
+    --color-cursor:     #85C79A;
     /* An article's block, on its card and as the head of its own page. The
        teal of shallow water with the title in sand: a clear step off the navy
        panels around it, and dark enough to read running text on. The light
@@ -162,6 +165,7 @@
         --color-code-bg:      #E0EDE6;
         --color-link:         #1F6A7C;
         --color-accent:       #2C7A53;
+        --color-cursor:       #2C7A53;
         --color-slab:         #1B4F6B;
         --color-slab-hover:   #16435C;
         --shadow-rgb:         12, 37, 64;
@@ -277,7 +281,7 @@ audio { width: 100%; }
     width: .55em;
     height: 1.05em;
     margin-left: .2em;
-    background: var(--color-accent);
+    background: var(--color-cursor);
     vertical-align: -.17em;
     animation: cursor-blink 1.1s steps(1) infinite;
 }
