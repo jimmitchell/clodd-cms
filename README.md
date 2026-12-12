@@ -38,7 +38,7 @@ A lightweight flat-file CMS with a PHP/SQLite admin panel and a fully static HTM
 - **Google Analytics** — optional GA4 integration; add a measurement ID in Settings to inject the tracking script
 - **Built-in analytics** — first-party page-view tracking via `navigator.sendBeacon`; no cookies or third-party services; IP addresses stored as HMAC-SHA256 hashes; data retained 90 days; dashboard shows views/day, top pages, device breakdown, referrers, and 404 errors; visit `/?ti=exclude` to opt out your own browser
 - **Custom CSS** — paste override styles directly in Settings; injected as a `<style>` block on every public page after the main stylesheet
-- **Midnight blue, day or night** — dark by default, light when the reader's system asks for it, a mixed-size card grid, and article titles sized by their length
+- **Coastline palette, day or night** — dark by default, light when the reader's system asks for it, a mixed-size card grid, and article titles sized by their length
 - **Search** — client-side full-text search of posts at `/search/`; no server-side PHP required
 - **404 page** — themed Not Found page that queries the [Wayback Machine](https://archive.org/web/) availability API for the requested URL and reveals a link to the closest archived snapshot when one exists
 - **Favicon** — SVG favicon matching the site theme color
@@ -663,18 +663,20 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 
 | Variable | Dark | Light | Used for |
 |----------|------|-------|----------|
-| `--color-bg` | `#0B1020` | `#F2F5FB` | the page |
-| `--color-surface` | `#121A2D` | `#FFFFFF` | note cards and panels |
-| `--color-slab` | `#172A52` | same | article blocks, in the grid and as a post's header |
-| `--color-slab-ink` | `#CFE0FF` | same | text on the slab |
-| `--color-text` | `#E8EEFB` | `#0E1730` | headings and strong text |
-| `--color-text-soft` | `#C2CCE2` | `#34405C` | running copy |
-| `--color-muted` | `#8592B2` | `#5B6785` | mono labels |
-| `--color-border` | `#22304D` | `#D3DBEC` | frames and rules |
-| `--color-link` | `#8DB5FF` | `#2450C4` | links |
-| `--color-accent` | `#5E8EFF` | `#2F5FE8` | focus ring, cursor, the intro's rule |
+| `--color-bg` | `#081A2B` | `#F0F6F1` | the page |
+| `--color-surface` | `#123458` | `#FFFFFF` | note cards and panels |
+| `--color-slab` | `#286473` | same | article blocks, in the grid and as a post's header |
+| `--color-slab-ink` | `#F2E2BC` | same | text on the slab |
+| `--color-photo` | `#1B4F6B` | same | the caption strip on a photo card |
+| `--color-context` | `#85C79A` | same | what a reply, like, repost or bookmark is about, on its own page |
+| `--color-text` | `#EEF5EA` | `#0C2540` | headings and strong text |
+| `--color-text-soft` | `#C9DADB` | `#2F4A60` | running copy |
+| `--color-muted` | `#93B6C6` | `#54707C` | mono labels |
+| `--color-border` | `#1F4A6E` | `#CBDDD8` | frames and rules |
+| `--color-link` | `#85C79A` | `#1F6A7C` | links |
+| `--color-accent` | `#F2E2BC` | `#2C7A53` | focus ring, cursor, the intro's rule |
 
-The article slab is the same navy in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
+The article slab, photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
 
 `OgImage`'s three colors are the *dark* `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together. The card does not follow the light scheme.
 

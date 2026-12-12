@@ -56,14 +56,18 @@
 :root {
     /* Dark is the default scheme, and the light one below overrides it only
        when the reader's system asks for light (1.62.0; 1.61.0 was dark-only).
-       A browser that states no preference gets the night, which is what the
+       A browser that states no preference gets the dark one, which is what the
        design was drawn as. `color-scheme` matters in both — it is what makes
        the browser paint its own UI (scrollbars on an overflowing code block,
        form controls, the autofill tint) to match.
 
-       Midnight: a blue-black page, panels one step up, and every accent a blue.
-       The one loud surface is --color-slab, the block an article opens on —
-       everything else stays quiet so that block is what the eye goes to.
+       The coastline: deep water for the page, and each kind of post its own
+       spot on the way in to shore. Notes are the navy a step up from the page,
+       a photo's caption strip is ocean, an article's block is the teal of the
+       shallows, and what a reply or bookmark answers is sea glass. Links are
+       sea glass too, and sand is kept for the title on a block and the small
+       spark. The color follows the kind, never the position in the grid, so a
+       post keeps its shade as newer ones push it down.
 
        OgImage's BG_COLOR, TITLE_COLOR and META_COLOR are --color-bg,
        --color-text and --color-muted below, and
@@ -71,33 +75,40 @@
        this block. Change one and the card has to follow, DESIGN_VERSION and all. */
     color-scheme: dark;
 
-    --color-text:       #E8EEFB;
+    --color-text:       #EEF5EA;
     /* Body copy in a note or an article sits a step below full strength, so a
        title or a pull quote can be the brightest thing on its card. */
-    --color-text-soft:  #C2CCE2;
-    --color-muted:      #8592B2;
-    --color-border:     #22304D;
-    --color-border-hover: #36497A;
-    --color-bg:         #0B1020;
-    --color-surface:    #121A2D;
+    --color-text-soft:  #C9DADB;
+    --color-muted:      #93B6C6;
+    --color-border:     #1F4A6E;
+    --color-border-hover: #3B6C80;
+    --color-bg:         #081A2B;
+    --color-surface:    #123458;
     --color-chrome-bg:  var(--color-bg);
-    --color-code-bg:    #18223A;
+    --color-code-bg:    #1B4268;
     /* The highlighted code block's ground. Its own token, not --color-code-bg,
        because the xcode-dark token colors below need a dark fill in either
        scheme — inline code and table heads go pale in light, this does not. */
-    --color-syntax-bg:  #18223A;
-    --color-link:       #8DB5FF;
-    /* The small spark: the header cursor, the rule beside the intro, a link
-       under the pointer, the focus ring. Deeper and more saturated than the
-       link blue, so it reads as emphasis rather than as another link. */
-    --color-accent:     #5E8EFF;
-    /* An article's block, on its card and as the head of its own page. A deep
-       navy with the title in a pale blue, rather than a bright fill — the
-       article stands out by size and by being the one solid surface, not by
-       shouting. */
-    --color-slab:       #172A52;
-    --color-slab-hover: #1F3A70;
-    --color-slab-ink:   #CFE0FF;
+    --color-syntax-bg:  #0C2238;
+    --color-link:       #85C79A;
+    /* The small spark: the header cursor, the rule beside the intro, the
+       focus ring. Sand against the sea glass of the links, so it reads as
+       emphasis rather than as another link. */
+    --color-accent:     #F2E2BC;
+    /* An article's block, on its card and as the head of its own page. The
+       teal of shallow water with the title in sand: a clear step off the navy
+       panels around it, and dark enough to read running text on. */
+    --color-slab:       #286473;
+    --color-slab-hover: #205563;
+    --color-slab-ink:   #F2E2BC;
+    /* The strip under a photo post's pictures, in the grid. */
+    --color-photo:      #1B4F6B;
+    --color-photo-ink:  #F6EEDA;
+    --color-photo-muted: #A9CBD4;
+    /* What a reply, like, repost or bookmark is about, across the top of its
+       own page. The one pale block on the site, so its ink is the dark one. */
+    --color-context:    #85C79A;
+    --color-context-ink: #0B2540;
     --color-header-bg:  var(--color-bg);
     --color-chrome-border: var(--color-border);
     /* Page tone, behind a gallery image while it loads. */
@@ -126,14 +137,13 @@
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
-/* Midnight by day. The same blues on a cool paper: ink is the night color,
-   panels are white one step up from the page, and the link and accent are the
-   dark scheme's blues taken deep enough to read on white.
+/* The same shore by day. Sea foam for the page, white panels one step up from
+   it, ink the color of deep water, and the link and accent are the dark
+   scheme's teal and green taken deep enough to read on white.
 
-   The article block does not change. It stays the navy slab with pale type in
-   both schemes, so an article is the same object morning or night; on paper it
-   is simply the darkest thing on the page instead of the lightest, which is
-   the job it already had.
+   The colored blocks do not change. The article's teal, a photo's ocean strip
+   and the sea glass over a reply are the same in both schemes, so a post is
+   the same object morning or night.
 
    Only colors live here. Sizes, widths and type stay in the block above, and
    the OG card keeps the dark palette — it is one image, drawn once. */
@@ -141,17 +151,17 @@
     :root {
         color-scheme: light;
 
-        --color-text:         #0E1730;
-        --color-text-soft:    #34405C;
-        --color-muted:        #5B6785;
-        --color-border:       #D3DBEC;
-        --color-border-hover: #9FB0D6;
-        --color-bg:           #F2F5FB;
+        --color-text:         #0C2540;
+        --color-text-soft:    #2F4A60;
+        --color-muted:        #54707C;
+        --color-border:       #CBDDD8;
+        --color-border-hover: #85B5AE;
+        --color-bg:           #F0F6F1;
         --color-surface:      #FFFFFF;
-        --color-code-bg:      #E6ECF7;
-        --color-link:         #2450C4;
-        --color-accent:       #2F5FE8;
-        --shadow-rgb:         14, 23, 48;
+        --color-code-bg:      #E0EDE6;
+        --color-link:         #1F6A7C;
+        --color-accent:       #2C7A53;
+        --shadow-rgb:         12, 37, 64;
     }
 }
 
@@ -274,7 +284,7 @@ audio { width: 100%; }
 /* The avatar lives inside the home link so the whole lockup is one target.
    Same treatment as the webmention avatars (.wm-avatar): a circle, cropped to
    fill, with the code background standing in until the image arrives. A thin
-   ring in the link blue, set off from it by a hairline of page, marks it as
+   ring in the link color, set off from it by a hairline of page, marks it as
    the site's own face.
 
    Deliberately 50% and not --radius, which it was between 1.35.0 and 1.42.0. A
@@ -295,7 +305,7 @@ audio { width: 100%; }
 }
 
 /* The nav reads as a readout: mono, lowercase, close-set, each item a small
-   target that fills with the link blue under the pointer. The page titles are
+   target that fills with the link color under the pointer. The page titles are
    written in title case; the lowercase is the theme's, not the content's. */
 .site-nav {
     display: flex;
@@ -529,7 +539,7 @@ audio { width: 100%; }
     text-transform: lowercase;
 }
 
-.post:not(.post--note) .post__kind { color: inherit; opacity: .78; }
+.post:not(.post--note) .post__kind { color: inherit; opacity: .9; }
 
 /* The title is the poster. Its size is stepped by its length, which the build
    writes as data-title-size (Post::titleSize()): a word or two is set huge, a
@@ -593,7 +603,7 @@ audio { width: 100%; }
    beneath it. Each line is one link, the whole of it clickable.
 
    On an article it is a panel at the head of the reading column, under a title
-   that already has the slab. On a note it takes the slab itself — see
+   that already has a slab. On a note it is a slab itself — see
    `.post--note > .post__contexts`. */
 .post__contexts {
     margin-bottom: 2rem;
@@ -839,27 +849,28 @@ audio { width: 100%; }
 .post--note > .post__content + .wm-submit__checkbox + .post__syndication { grid-column: 1 / -1; }
 
 /* A reply, like, repost or bookmark opens on what it answers, the way an article
-   opens on its title: the same slab, edge to edge across the top of the card and
+   opens on its title: a slab in sea glass, edge to edge across the top of the card and
    ahead of the label row, where the markup has it after. */
 .post--note > .post__contexts {
     order: -1;
     margin: -2rem -2.5rem 1.75rem;
-    background: var(--color-slab);
+    background: var(--color-context);
     border: 0;
     border-radius: 0;
 }
 
 .post--note > .post__contexts .post__context {
     padding: 1.75rem 2.5rem 1.9rem;
-    color: color-mix(in srgb, var(--color-slab-ink) 78%, var(--color-slab));
+    color: color-mix(in srgb, var(--color-context-ink) 78%, var(--color-context));
 }
 
 .post--note > .post__contexts .post__context + .post__context {
-    border-top-color: color-mix(in srgb, var(--color-slab-ink) 25%, var(--color-slab));
+    border-top-color: color-mix(in srgb, var(--color-context-ink) 25%, var(--color-context));
 }
 
-.post--note > .post__contexts a { color: var(--color-slab-ink); }
-.post--note > .post__contexts .post__context-path { color: inherit; opacity: .78; }
+.post--note > .post__contexts a { color: var(--color-context-ink); }
+/* No further fade: the label color is already as light as sea glass can carry. */
+.post--note > .post__contexts .post__context-path { color: inherit; }
 
 .post--note > .post__contexts .post__context-host {
     font-size: clamp(1.9rem, 5vw, 3rem);
@@ -939,7 +950,7 @@ audio { width: 100%; }
 
 /* ── Post syndication footer ──────────────────────────────────────────────── */
 /* Where else the post went, and the ways to answer it: a row of mono links in
-   the link blue under a hairline, no pills. On a note it shares the card's last
+   the link color under a hairline, no pills. On a note it shares the card's last
    line with the terms; on an article it is a list in the column beside the body
    (.post__aside, below).
 
@@ -1333,7 +1344,7 @@ audio { width: 100%; }
 
 /* ── Home intro (representative h-card) ───────────────────────────────────────
    The greeting set as the page's headline, with the bio beside it on a rule of
-   the accent blue. Two columns from the grid's width down to the tablet
+   the accent color. Two columns from the grid's width down to the tablet
    breakpoint, one below it. Still unframed: a sentence someone wrote, not one
    more card in the feed.
 
@@ -1359,7 +1370,7 @@ audio { width: 100%; }
     text-wrap: balance;
 }
 
-/* The name carries a thick underline in the link blue, drawn as a background
+/* The name carries a thick underline in the link color, drawn as a background
    so it sits snug under the baseline at every size. */
 .home-intro__hello .p-name {
     color: inherit;
@@ -1540,7 +1551,7 @@ audio { width: 100%; }
     gap: 0;
 }
 
-.post-card--article .post-card__label { color: inherit; opacity: .78; }
+.post-card--article .post-card__label { color: inherit; opacity: .9; }
 
 .post-card--article .post-card__title {
     margin: auto 0 1rem;
@@ -1596,6 +1607,11 @@ audio { width: 100%; }
     word-break: break-all;
 }
 
+/* On an article's block the line takes the block's ink: the page's muted and
+   link colors are drawn for a panel, and by day the link is the block's teal. */
+.post-card--article .post-card__contexts .post__context,
+.post-card--article .post-card__contexts .post__context a { color: inherit; }
+
 /* Micropub photos on list cards: notes show every photo, standard posts a
    single thumbnail figure. */
 .post-card__photos {
@@ -1634,7 +1650,19 @@ audio { width: 100%; }
    The gallery bleeds to the frame's top and sides, and the caption and the
    date share the padded strip beneath it: caption left, date right. The card's
    `overflow: hidden` clips the gallery to the frame's corner, so the gallery
-   carries none itself. */
+   carries none itself.
+
+   The strip has its own ground in both schemes, so the card re-points the
+   tokens its text reads rather than restating each rule that uses them. */
+
+.post-card--photo {
+    --color-surface:    var(--color-photo);
+    --color-border:     var(--color-photo);
+    --color-text:       var(--color-photo-ink);
+    --color-text-soft:  var(--color-photo-ink);
+    --color-muted:      var(--color-photo-muted);
+    --color-link:       var(--color-slab-ink);
+}
 
 .post-card--photo .post-card__inner {
     flex-direction: row;
@@ -2104,7 +2132,7 @@ audio { width: 100%; }
 
 /* A framed panel on the card surface, the same object as everything else on
    the site, so the field has its own ground whatever is behind the scrim. The
-   frame takes the link blue while the field has focus, which, since opening
+   frame takes the link color while the field has focus, which, since opening
    the overlay focuses it, is nearly always. */
 .search-overlay__panel {
     width: min(700px, calc(100% - 3rem));
@@ -2197,9 +2225,9 @@ audio { width: 100%; }
 }
 .search-page__form input[type="search"]:focus { border-color: var(--color-link); }
 /* color is --color-bg, not #fff, and the magnifier strokes with currentColor:
-   --color-link is a deep navy on paper but a pale sky in dark mode, where white
-   on it lands around 1.9:1. The page's own ground colour inverts with the theme
-   and clears 7:1 both ways. */
+   --color-link is a deep teal on paper but pale sea glass in dark mode, where
+   white on it lands around 2:1. The page's own ground colour inverts with the theme
+   and clears 5:1 both ways. */
 .search-page__form button {
     background: var(--color-link);
     color: var(--color-bg);
@@ -2292,7 +2320,7 @@ audio { width: 100%; }
 .code-block--dark .code-copy          { color: #6c7986; }
 /* Fixed dark values, not the page's tokens: in light mode those are white and
    pale, and the button sits on the dark code block either way. */
-.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: #36497A; background: #121A2D; }
+.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: #3B6C80; background: #123458; }
 .code-block--dark .code-copy--copied,
 .code-block--dark .code-copy--copied:hover { color: #fff; background: #4C7A2E; border-color: #4C7A2E; opacity: 1; }
 
@@ -2375,7 +2403,7 @@ audio { width: 100%; }
     background: var(--color-link);
     /* --color-bg, not #fff: this was built to match the search form's fill, and
        that button now takes the page's ground colour so its label inverts with
-       the theme instead of sitting at ~1.9:1 white-on-sky in dark mode. */
+       the theme instead of sitting at ~2:1 white-on-sea-glass in dark mode. */
     color: var(--color-bg);
     text-decoration: none;
     border: none;
@@ -2428,7 +2456,7 @@ audio { width: 100%; }
 }
 
 .pagination__prev:hover { color: var(--color-text); border-color: var(--color-link); }
-.pagination__next:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+.pagination__next:hover { background: var(--color-accent); border-color: var(--color-accent); }
 
 .pagination__prev--disabled,
 .pagination__next--disabled,
@@ -2501,10 +2529,10 @@ audio { width: 100%; }
 .wm-submit__input:focus,
 .subscribe__input:focus { border-color: var(--color-link); }
 
-/* The label is --color-bg, not #fff: --color-link is a deep navy on paper but a
-   pale sky in dark mode, where white text on it lands around 1.9:1 and is barely
+/* The label is --color-bg, not #fff: --color-link is a deep teal on paper but
+   pale sea glass in dark mode, where white text on it lands around 2:1 and is barely
    readable. Taking the page's own ground colour inverts with the theme and clears
-   7:1 both ways. .search-page__form button takes the same token for the same
+   5:1 both ways. .search-page__form button takes the same token for the same
    reason. */
 .wm-submit__send,
 .subscribe__send {
@@ -2957,7 +2985,7 @@ audio { width: 100%; }
     position: fixed;
     inset: 0;
     z-index: 1100;
-    background: rgba(6, 9, 18, .96);
+    background: rgba(5, 16, 27, .96);
     align-items: center;
     justify-content: center;
     padding: 1.5rem 4rem;

@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.66.0] — 2026-12-12
+
+No schema change. Needs a full rebuild, which redraws every link preview card.
+
+### Changed
+
+- **The site takes its colors from the coastline.** Deep water for the page in place of midnight blue, sea glass for links and buttons, and sand for article titles. Each kind of post has its own shade: notes are navy, the strip under a photo is ocean, an article's block is teal, and the block naming what a reply or bookmark is about is sea glass. The color follows the kind of post, so it does not change as newer posts push a card down the page.
+- The light scheme follows: a sea-foam page, white notes and deep teal links. The photo, article and reply colors are the same in both schemes.
+- The link preview card uses the new dark palette. `OgImage::DESIGN_VERSION` is 25.
+
+### Fixed
+
+- **The "Bookmarked" or "In reply to" line on an article's card is readable.** It used the page's gray and link color on the solid block, which was faint in dark mode and fainter in light. It now takes the title's color.
+
+---
+
 ## [1.65.1] — 2026-12-12
 
 No schema change. Styles only.

@@ -51,16 +51,16 @@ class OgImage
      * Stamped into the Builder's OG hash so a design change invalidates the
      * images already written. Bump it whenever the drawing below changes.
      */
-    public const DESIGN_VERSION = 24;
+    public const DESIGN_VERSION = 25;
 
     private const WIDTH   = 1200;
     private const HEIGHT  = 630;
     private const PADDING = 80;
 
     // Colours (R, G, B), taken from the :root token block of theme.css.
-    private const BG_COLOR    = [11,  16,  32];   // #0B1020 --color-bg
-    private const TITLE_COLOR = [232, 238, 251];  // #E8EEFB --color-text
-    private const META_COLOR  = [133, 146, 178];  // #8592B2 --color-muted
+    private const BG_COLOR    = [8,   26,  43];   // #081A2B --color-bg
+    private const TITLE_COLOR = [238, 245, 234];  // #EEF5EA --color-text
+    private const META_COLOR  = [147, 182, 198];  // #93B6C6 --color-muted
 
     // Type scale. The title carries the card — a preview is read at thumbnail
     // size in a timeline, where it is the only line that survives — but the site
