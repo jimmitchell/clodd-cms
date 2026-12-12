@@ -63,7 +63,7 @@
 
        The coastline: deep water for the page, and each kind of post its own
        spot on the way in to shore. Notes are the navy a step up from the page,
-       a photo's caption strip is ocean, an article's block is the teal of the
+       an article's block and a photo's caption strip are the teal of the
        shallows, and what a reply or bookmark answers is sea glass. Links are
        sea glass too, and sand is kept for the title on a block and the small
        spark. The color follows the kind, never the position in the grid, so a
@@ -97,14 +97,15 @@
     --color-accent:     #F2E2BC;
     /* An article's block, on its card and as the head of its own page. The
        teal of shallow water with the title in sand: a clear step off the navy
-       panels around it, and dark enough to read running text on. */
+       panels around it, and dark enough to read running text on. The light
+       scheme takes it out to ocean blue, where the panels are white. */
     --color-slab:       #286473;
     --color-slab-hover: #205563;
     --color-slab-ink:   #F2E2BC;
     /* The strip under a photo post's pictures, in the grid. */
-    --color-photo:      #1B4F6B;
+    --color-photo:      #286473;
     --color-photo-ink:  #F6EEDA;
-    --color-photo-muted: #A9CBD4;
+    --color-photo-muted: #C0DFE5;
     /* What a reply, like, repost or bookmark is about, across the top of its
        own page. The one pale block on the site, so its ink is the dark one. */
     --color-context:    #85C79A;
@@ -141,9 +142,9 @@
    it, ink the color of deep water, and the link and accent are the dark
    scheme's teal and green taken deep enough to read on white.
 
-   The colored blocks do not change. The article's teal, a photo's ocean strip
-   and the sea glass over a reply are the same in both schemes, so a post is
-   the same object morning or night.
+   A photo's teal strip and the sea glass over a reply are the same in both
+   schemes. The article's block is not: it is ocean blue here, which would sit
+   too close to the navy note cards in the dark.
 
    Only colors live here. Sizes, widths and type stay in the block above, and
    the OG card keeps the dark palette — it is one image, drawn once. */
@@ -161,6 +162,8 @@
         --color-code-bg:      #E0EDE6;
         --color-link:         #1F6A7C;
         --color-accent:       #2C7A53;
+        --color-slab:         #1B4F6B;
+        --color-slab-hover:   #16435C;
         --shadow-rgb:         12, 37, 64;
     }
 }
@@ -1608,7 +1611,7 @@ audio { width: 100%; }
 }
 
 /* On an article's block the line takes the block's ink: the page's muted and
-   link colors are drawn for a panel, and by day the link is the block's teal. */
+   link colors are drawn for a panel, and by day the link is nearly as dark as the block. */
 .post-card--article .post-card__contexts .post__context,
 .post-card--article .post-card__contexts .post__context a { color: inherit; }
 

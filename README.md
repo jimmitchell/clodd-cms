@@ -665,9 +665,9 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 |----------|------|-------|----------|
 | `--color-bg` | `#081A2B` | `#F0F6F1` | the page |
 | `--color-surface` | `#123458` | `#FFFFFF` | note cards and panels |
-| `--color-slab` | `#286473` | same | article blocks, in the grid and as a post's header |
+| `--color-slab` | `#286473` | `#1B4F6B` | article blocks, in the grid and as a post's header |
 | `--color-slab-ink` | `#F2E2BC` | same | text on the slab |
-| `--color-photo` | `#1B4F6B` | same | the caption strip on a photo card |
+| `--color-photo` | `#286473` | same | the caption strip on a photo card |
 | `--color-context` | `#85C79A` | same | what a reply, like, repost or bookmark is about, on its own page |
 | `--color-text` | `#EEF5EA` | `#0C2540` | headings and strong text |
 | `--color-text-soft` | `#C9DADB` | `#2F4A60` | running copy |
@@ -676,7 +676,7 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 | `--color-link` | `#85C79A` | `#1F6A7C` | links |
 | `--color-accent` | `#F2E2BC` | `#2C7A53` | focus ring, cursor, the intro's rule |
 
-The article slab, photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
+The photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
 
 `OgImage`'s three colors are the *dark* `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together. The card does not follow the light scheme.
 

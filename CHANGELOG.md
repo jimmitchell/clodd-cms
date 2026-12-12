@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.66.1] — 2026-12-12
+
+No schema change. Styles only.
+
+### Changed
+
+- **Articles are ocean blue in the light scheme.** They stay teal in the dark one, where the blue sat too close to the navy of the note cards.
+- **The strip under a photo is teal** in both schemes, in place of ocean. Its date is a shade lighter, to stay readable on the new color.
+
+---
+
 ## [1.66.0] — 2026-12-12
 
 No schema change. Needs a full rebuild, which redraws every link preview card.
