@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.65.0] — 2026-12-12
+
+No schema change. Needs a full rebuild.
+
+### Changed
+
+- **A reply, like, repost, bookmark or RSVP opens on what it is about.** On a note's page the target is now a slab across the top of the card, the same block an article's title sits on: the verb as a small label, the site's name set large, and the rest of the address beneath it. The whole slab is the link. It used to be one small gray line above the text. On a titled post, whose title already has the slab, the target is a panel at the head of the article.
+- The target is shown without `www.` and without a lone trailing slash, on the site and in the feeds. The link itself is unchanged.
+
+---
+
 ## [1.64.2] — 2026-12-12
 
 No schema change.

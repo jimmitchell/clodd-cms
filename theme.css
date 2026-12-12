@@ -587,24 +587,69 @@ audio { width: 100%; }
     margin: 0 0 .5rem;
 }
 
-/* Micropub context line (reply/like/repost/bookmark target) — above the body */
+/* What a reply, like, repost or bookmark is about (Post::contextsHtml()). The
+   page it names is the subject of the post, so it is set like one: the verb as
+   a mono label, the site's name at title weight, the rest of the address small
+   beneath it. Each line is one link, the whole of it clickable.
+
+   On an article it is a panel at the head of the reading column, under a title
+   that already has the slab. On a note it takes the slab itself — see
+   `.post--note > .post__contexts`. */
 .post__contexts {
-    margin-bottom: 1rem;
+    margin-bottom: 2rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
 }
 
 .post__contexts .post__context {
-    margin: 0 0 .25rem;
-    font-size: .875rem;
+    position: relative;
+    margin: 0;
+    padding: 1.1rem 1.4rem 1.2rem;
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    line-height: 1.5;
+    text-transform: lowercase;
     color: var(--color-muted);
 }
 
+.post__contexts .post__context + .post__context { border-top: 1px solid var(--color-border); }
+
 .post__contexts .post__context a {
-    word-break: break-all;
+    display: block;
+    margin-top: .35rem;
+    color: var(--color-text);
+    text-decoration: none;
+    text-transform: none;
+    overflow-wrap: anywhere;
+}
+
+.post__contexts .post__context a::after { content: ''; position: absolute; inset: 0; }
+
+.post__contexts .post__context-host {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+}
+
+.post__contexts .post__context-path {
+    display: block;
+    margin-top: .65rem;
+    color: var(--color-muted);
+}
+
+.post__contexts a:hover .post__context-host {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
 }
 
 /* The bookmark symbol is drawn (Font Awesome) where ♺, ♥ and ↩ are typed — see
    Post::CONTEXT_ICONS. Sized in em and coloured by inheritance so it tracks
-   whatever line it lands on: the post page sets .875rem, a list card .8rem.
+   whatever line it lands on: the post page sets .78rem, a list card .8rem.
    Cap height rather than em box, so it reads at the weight of the glyphs it
    stands among instead of towering over them. */
 .post__context-icon {
@@ -789,6 +834,38 @@ audio { width: 100%; }
 .post--note > .post__content + .post__syndication,
 .post--note > .post__content + .wm-submit__checkbox + .post__syndication { grid-column: 1 / -1; }
 
+/* A reply, like, repost or bookmark opens on what it answers, the way an article
+   opens on its title: the same slab, edge to edge across the top of the card and
+   ahead of the label row, where the markup has it after. */
+.post--note > .post__contexts {
+    order: -1;
+    margin: -2rem -2.5rem 1.75rem;
+    background: var(--color-slab);
+    border: 0;
+    border-radius: 0;
+}
+
+.post--note > .post__contexts .post__context {
+    padding: 1.75rem 2.5rem 1.9rem;
+    color: color-mix(in srgb, var(--color-slab-ink) 78%, var(--color-slab));
+}
+
+.post--note > .post__contexts .post__context + .post__context {
+    border-top-color: color-mix(in srgb, var(--color-slab-ink) 25%, var(--color-slab));
+}
+
+.post--note > .post__contexts a { color: var(--color-slab-ink); }
+.post--note > .post__contexts .post__context-path { color: inherit; opacity: .78; }
+
+.post--note > .post__contexts .post__context-host {
+    font-size: clamp(1.9rem, 5vw, 3rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+}
+
+/* With pictures as well, they stay on top and the slab sits against them. */
+.post--photo > .post__contexts { margin-top: -1.75rem; }
+
 /* A photo post is the note card with its pictures across the top, edge to edge:
    pulled out of the padding on three sides and moved ahead of the label row,
    where the markup has them after it. One picture keeps the card near note
@@ -797,7 +874,7 @@ audio { width: 100%; }
 .post--photo:has(.post__photos:not([data-count="1"])) { max-width: none; }
 
 .post--photo > .post__photos {
-    order: -1;
+    order: -2;
     margin: -2rem -2.5rem 1.75rem;
     background: var(--color-bg);
 }
@@ -1879,6 +1956,9 @@ audio { width: 100%; }
     .post--note > .post__terms + .wm-submit__checkbox + .post__syndication { margin-top: .9rem; padding-top: 0; border-top: 0; }
     .post--note .post__content { font-size: 1.2rem; }
     .post--photo > .post__photos { margin: -1.4rem -1.25rem 1.4rem; }
+    .post--note > .post__contexts { margin: -1.4rem -1.25rem 1.4rem; }
+    .post--photo > .post__contexts { margin-top: -1.4rem; }
+    .post--note > .post__contexts .post__context { padding: 1.25rem 1.25rem 1.35rem; }
     .post__photo-row { flex-direction: column; }
 
     /* Show hamburger, hide inline nav links */

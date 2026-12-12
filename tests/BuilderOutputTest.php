@@ -939,6 +939,26 @@ PHP);
         );
     }
 
+    /**
+     * The site's name and the rest of the address are marked apart, for the post
+     * page to set one large and the other small — and still read as one address
+     * where there is no stylesheet, which is every feed reader.
+     */
+    public function testAContextNamesItsSiteApartFromThePath(): void
+    {
+        $line = static fn(string $url): string => Post::contextsHtml([['kind' => 'in-reply-to', 'url' => $url]]);
+
+        $html = $line('https://www.example.com/posts/one?a=1&b=2');
+        $this->assertStringContainsString('<span class="post__context-host">example.com</span>', $html);
+        $this->assertStringContainsString('<span class="post__context-path">/posts/one?a=1&amp;b=2</span>', $html);
+        $this->assertStringContainsString('href="https://www.example.com/posts/one?a=1&amp;b=2"', $html, 'the link keeps the whole address');
+        $this->assertSame('↩ In reply to example.com/posts/one?a=1&amp;b=2', trim(strip_tags($html)));
+
+        // A bare slash is not a path worth a line of its own.
+        $this->assertStringNotContainsString('post__context-path', $line('https://example.com/'));
+        $this->assertStringNotContainsString('<b>', $line('https://example.com/<b>'));
+    }
+
     /** One answer, one event: a second reply target stays an ordinary reply. */
     public function testAnRsvpRelabelsOnlyTheFirstReplyTarget(): void
     {

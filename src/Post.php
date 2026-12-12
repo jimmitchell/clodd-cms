@@ -1414,16 +1414,26 @@ class Post
     {
         $html = '';
         foreach (self::sortedContexts($contexts, $rsvp) as [$symbol, $verb, $class, $url, $kind, $rsvpValue]) {
-            $text = preg_replace('#^https?://#', '', $url);
+            $text = preg_replace('#^https?://(?:www\.)?#i', '', $url);
             if (mb_strlen($text) > 60) {
                 $text = mb_substr($text, 0, 57) . '…';
             }
             if ($rsvpValue !== null) {
                 $verb = '<data class="p-rsvp" value="' . $rsvpValue . '">' . $verb . '</data>';
             }
+            // Host and path apart, for the post page to set the one large and
+            // the other small. Inline spans, so without theme.css — a feed
+            // reader — they still read as the one address they are.
+            $hostLength = strcspn($text, '/?#');
+            $host       = substr($text, 0, $hostLength);
+            $path       = substr($text, $hostLength);
+            $label      = '<span class="post__context-host">' . htmlspecialchars($host, ENT_QUOTES, 'UTF-8') . '</span>';
+            if ($path !== '' && $path !== '/') {
+                $label .= '<span class="post__context-path">' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8') . '</span>';
+            }
             $html .= '<p class="post__context">' . self::symbolHtml($kind, $symbol) . ' ' . $verb
                 . ' <a class="' . $class . '" href="' . htmlspecialchars($url, ENT_QUOTES, 'UTF-8')
-                . '" rel="nofollow">' . htmlspecialchars($text, ENT_QUOTES, 'UTF-8') . '</a></p>' . "\n";
+                . '" rel="nofollow">' . $label . '</a></p>' . "\n";
         }
         return $html;
     }
