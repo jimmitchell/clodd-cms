@@ -796,7 +796,11 @@ audio { width: 100%; }
 
 .post--note > * { grid-column: 1 / -1; }
 
-.post--note .post__header { margin-bottom: 1.6rem; }
+/* The words bring their own top margin, so the label row adds none; and the last
+   of them leaves the space below to the foot. Doubling either one leaves the
+   text sitting off-center between the two. */
+.post--note .post__header { margin-bottom: 0; }
+.post--note .post__content > :last-child { margin-bottom: 0; }
 
 .post--note .post__meta {
     justify-content: space-between;
@@ -871,6 +875,9 @@ audio { width: 100%; }
    where the markup has them after it. One picture keeps the card near note
    width; two or more widen it to the grid, as they span two columns there. */
 .post--photo { max-width: 42rem; }
+/* Its first child has no top margin (a picture or its caption leads), so here
+   the label row does keep the space. */
+.post--photo .post__header { margin-bottom: 1.6rem; }
 .post--photo:has(.post__photos:not([data-count="1"])) { max-width: none; }
 
 .post--photo > .post__photos {

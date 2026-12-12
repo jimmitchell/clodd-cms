@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.65.1] — 2026-12-12
+
+No schema change. Styles only.
+
+### Changed
+
+- **A note's text sits evenly in its card.** The space under the date row, and the space between a longer note's last line and the foot, were each two margins added together. Both are now one. Photo posts keep the space between the date row and the caption or picture.
+
+---
+
 ## [1.65.0] — 2026-12-12
 
 No schema change. Needs a full rebuild.
