@@ -1363,7 +1363,7 @@ audio { width: 100%; }
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     gap: 3rem;
-    align-items: end;
+    align-items: start;
     padding: 1.5rem 0 3rem;
 }
 

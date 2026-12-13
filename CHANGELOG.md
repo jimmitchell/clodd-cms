@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.66.3] — 2026-12-13
+
+No schema change. Styles only.
+
+### Changed
+
+- **The bio beside the home page greeting lines up with the top of it**, where it used to sit level with the bottom. Nothing changes at 960px and narrower, where the two are stacked.
+
+---
+
 ## [1.66.2] — 2026-12-12
 
 No schema change. Styles only.
