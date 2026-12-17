@@ -397,8 +397,13 @@ class Builder
             return;
         }
 
-        $html     = $this->renderBody($page->content);
-        $rendered = $this->render('page.php', ['page' => $page, 'html' => $html]);
+        // The page's sections, for the index beside it (templates/page.php).
+        $anchored = HeadingAnchors::apply($this->renderBody($page->content));
+        $rendered = $this->render('page.php', [
+            'page'     => $page,
+            'html'     => $anchored['html'],
+            'headings' => $anchored['headings'],
+        ]);
         $hash     = hash('sha256', $rendered);
 
         // See buildPost(): the stored hash can outlive the file it describes.

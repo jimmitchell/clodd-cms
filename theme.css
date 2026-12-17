@@ -1133,6 +1133,51 @@ audio { width: 100%; }
     .post__column > .post__featured:first-child img { margin-top: 0; }
 }
 
+/* ── Beside a page ────────────────────────────────────────────────────────────
+   A static page with two or more sections lists them in the same column an
+   article uses, under the same kind of label. Wide windows only: on a narrow
+   one the page is a single column with nothing beside it to fill, and an index
+   above the text would push the words a reader came for down a screen. */
+.page__index { display: none; }
+
+.page__index-list {
+    list-style: none;
+    display: grid;
+    gap: .6rem;
+    font-size: .9rem;
+    line-height: 1.35;
+}
+
+.page__index-list a {
+    color: var(--color-text-soft);
+    text-decoration: none;
+    transition: color .15s;
+}
+
+.page__index-list a:hover {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* A section reached from the index lands with room above its heading, not
+   flush against the window's top edge. */
+.page .prose h2[id] { scroll-margin-top: 1.5rem; }
+
+@media (min-width: 1100px) {
+    .page--indexed {
+        display: grid;
+        grid-template-columns: minmax(0, var(--max-content)) minmax(4rem, 1fr) 14rem;
+        max-width: none;
+    }
+
+    .page--indexed > .post__header { grid-column: 1 / -1; }
+    .page--indexed > .post__content { grid-column: 1; }
+    .page__index { display: grid; }
+
+    .page--indexed > .post__content > :first-child { margin-top: 0; }
+}
+
 /* ── Prose styles ─────────────────────────────────────────────────────────── */
 .prose {
     font-family: var(--font-sans);

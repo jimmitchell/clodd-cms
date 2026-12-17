@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.68.0] — 2026-12-17
+
+No schema change. Needs a full rebuild; `--css` is not enough, because the pages themselves change.
+
+### Added
+
+- **A static page with two or more sections lists them beside the text.** The column to the right of a page was empty. It now holds an "On this page" index of the page's `##` headings, and each entry scrolls to its section. It uses the same 14rem column, label and sticky behavior as an article's side column, so it stays in view as the page scrolls. It shows on windows 1100px and wider only: below that the page is a single column, and an index above the text would push the writing down a screen. Pages with fewer than two sections are unchanged.
+- **Every `##` heading on a page gets an `id`**, so a section can be linked to directly (`/yasu/#the-future`). `HeadingAnchors` adds them to the rendered HTML rather than as a CommonMark extension, because the converter is shared with posts and the feeds and only pages want this. A heading written as raw HTML with an `id` of its own keeps it, and repeated headings get `-2`, `-3` and so on.
+
+---
+
 ## [1.67.2] — 2026-12-17
 
 No schema change, and no rebuild needed: the output is byte-for-byte what 1.67.1 builds.
