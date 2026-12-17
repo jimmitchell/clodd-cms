@@ -336,7 +336,7 @@
  * A section the reader asked for, by clicking its entry or arriving on its
  * #fragment, stays marked until they scroll themselves. Near the end of a page
  * the browser cannot bring that heading to the top, so the position rule alone
- * would mark a neighbour — or the last section — instead. The jump's own scroll
+ * would mark a neighbor — or the last section — instead. The jump's own scroll
  * events are not the reader's, so the hold is let go on wheel, touch, keys or a
  * press (a scrollbar drag), never on `scroll`.
  *
