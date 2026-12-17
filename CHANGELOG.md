@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.68.1] — 2026-12-17
+
+No schema change. Needs a full rebuild, which also moves `theme.js` to a new `?v=` stamp: a reader who visited since 1.68.0 still has that version's script cached.
+
+### Added
+
+- **A page's section index marks the section being read.** As the page scrolls, the current entry gets a short bar in the gutter to its left and the brighter text color; the other entries stay soft. A section becomes current once its heading passes a line a third of the way down the window, so nothing is marked in the intro. At the very bottom of the page the last section is marked whatever its position, because a short final section, like "The Future" on `/yasu/`, can never scroll far enough up to reach the line. The mark is `aria-current="location"`, so a screen reader announces it as well. The script is a few lines in `theme.js` and does nothing on a page without an index, or on a window too narrow to show one.
+
+---
+
 ## [1.68.0] — 2026-12-17
 
 No schema change. Needs a full rebuild; `--css` is not enough, because the pages themselves change.

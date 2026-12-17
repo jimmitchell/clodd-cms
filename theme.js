@@ -322,6 +322,73 @@
 }());
 
 /*
+ * A page's section index (templates/page.php): mark the section being read.
+ *
+ * The current section is the last heading to have passed a line a third of the
+ * way down the window, so a heading takes over as it nears the top rather than
+ * the moment it appears at the bottom. Above the first heading — the intro —
+ * nothing is marked. At the very end of the page the last section is marked
+ * whatever its heading's position, because a short final section can never
+ * scroll far enough up to reach the line, and clicking it would otherwise
+ * leave the section before it lit.
+ *
+ * aria-current="location" is both the hook for the style and what a screen
+ * reader announces. Nothing here runs unless the index is on the page, and the
+ * index is display:none below 1100px, so the work is skipped there too.
+ */
+(function () {
+    var index = document.querySelector('.page__index');
+    if (!index) return;
+
+    var entries = [];
+    index.querySelectorAll('a[href^="#"]').forEach(function (link) {
+        var heading = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+        if (heading) entries.push({ link: link, heading: heading });
+    });
+    if (entries.length === 0) return;
+
+    var current = null;
+    var queued  = false;
+
+    function mark(entry) {
+        if (entry === current) return;
+        if (current) current.link.removeAttribute('aria-current');
+        if (entry) entry.link.setAttribute('aria-current', 'location');
+        current = entry;
+    }
+
+    function update() {
+        queued = false;
+        if (index.offsetParent === null) return;
+
+        var doc = document.documentElement;
+        if (window.innerHeight + window.scrollY >= doc.scrollHeight - 2) {
+            mark(entries[entries.length - 1]);
+            return;
+        }
+
+        var line  = window.innerHeight / 3;
+        var found = null;
+        for (var i = 0; i < entries.length; i++) {
+            if (entries[i].heading.getBoundingClientRect().top > line) break;
+            found = entries[i];
+        }
+        mark(found);
+    }
+
+    function queue() {
+        if (!queued) {
+            queued = true;
+            window.requestAnimationFrame(update);
+        }
+    }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+}());
+
+/*
  * Newsletter signup: answer inline instead of leaving the page.
  *
  * The form works without this — a native POST lands on subscribe.php's own

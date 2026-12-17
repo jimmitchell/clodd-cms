@@ -1160,6 +1160,23 @@ audio { width: 100%; }
     text-underline-offset: 3px;
 }
 
+/* The section being read, marked by theme.js: brighter, with a bar hung in the
+   gutter to its left so the words themselves do not move. */
+.page__index-list li { position: relative; }
+
+.page__index-list a[aria-current]::before {
+    content: "";
+    position: absolute;
+    left: -.85rem;
+    top: .15em;
+    bottom: .15em;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-link);
+}
+
+.page__index-list a[aria-current] { color: var(--color-text); }
+
 /* A section reached from the index lands with room above its heading, not
    flush against the window's top edge. */
 .page .prose h2[id] { scroll-margin-top: 1.5rem; }
