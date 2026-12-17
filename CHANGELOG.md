@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.68.2] — 2026-12-17
+
+No schema change. Needs a full rebuild, which moves `theme.js` to a new `?v=` stamp past the cached 1.68.1 script.
+
+### Fixed
+
+- **A page's section index no longer marks the section after the one you clicked.** Clicking CacheOut on `/projects/` lit Yasu. A section counted as current once its heading passed a line a third of the way down the window, and CacheOut is short enough that Yasu's heading was over that line too. The line now sits about 5rem from the top, just below where a clicked heading lands, so no section is short enough for the next one to pass it as well.
+- **A section you click, or arrive on through its link (`/projects/#wordpress`), stays marked until you scroll yourself.** Near the end of a page the browser cannot bring that heading to the top, so going by position alone marked a neighbour or the last section instead. The mark is let go on the wheel, touch, a key or a press, never on the jump's own scroll. Tested on the live Projects page with the new script swapped in: each of the eight entries marks itself when clicked, both direct links mark the right section, and scrolling afterward goes back to following the scroll position.
+
+---
+
 ## [1.68.1] — 2026-12-17
 
 No schema change. Needs a full rebuild, which also moves `theme.js` to a new `?v=` stamp: a reader who visited since 1.68.0 still has that version's script cached.
