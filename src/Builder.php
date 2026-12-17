@@ -72,6 +72,21 @@ class Builder
      */
     private bool $deferRelated = false;
 
+    /**
+     * Rendered note bodies, for the length of one Builder.
+     *
+     * Every note is printed whole on its list cards, so publishing an aside
+     * rendered the same ~700 bodies twice: once for the home page and once for
+     * the Notes archive, plus again for any tag it carries. Rendering is
+     * Markdown, then shortcodes, then a filesystem check per image, and it was
+     * a third of the cost of buildIndex(). Holding the result for one Builder
+     * keeps it safe: an FPM request or a CLI build is the whole of its life,
+     * and refreshContext() clears it with the rest of the per-build state.
+     *
+     * @var array<string,string>
+     */
+    private array $noteHtml = [];
+
     public function __construct(array $config, Database $db)
     {
         $this->db          = $db;
@@ -191,6 +206,39 @@ class Builder
         }
 
         $this->rebuildRelatedNeighbours($post);
+    }
+
+    /**
+     * Re-render one published post's own page, and nothing that depends on it.
+     *
+     * For a change that only the permalink page shows: the prev/next links on
+     * the posts either side of a publish, and the syndication links added once
+     * the copies exist. No archive, list card or related block prints either,
+     * so buildPost()'s archive and related-neighbour passes would only redo
+     * work. On the neighbour rebuild that was the costly part: both neighbours
+     * of an article are usually asides, and each one rebuilt the whole Notes
+     * archive.
+     *
+     * A post that is not published takes buildPost() whole. Removing a post
+     * has to take it out of its archives, so that path is never trimmed.
+     */
+    public function buildPostPage(Post $post): void
+    {
+        if ($post->status !== 'published' || $post->deleted_at !== null) {
+            $this->buildPost($post);
+            return;
+        }
+
+        $wasDeferringTaxonomy = $this->deferTaxonomy;
+        $wasDeferringRelated  = $this->deferRelated;
+        $this->deferTaxonomy  = true;
+        $this->deferRelated   = true;
+        try {
+            $this->buildPost($post);
+        } finally {
+            $this->deferTaxonomy = $wasDeferringTaxonomy;
+            $this->deferRelated  = $wasDeferringRelated;
+        }
     }
 
     /** Whether the Related posts block is switched on in Settings → Content. */
@@ -555,7 +603,10 @@ class Builder
                 continue;
             }
 
-            $html = $this->renderBody($post->content);
+            // Keyed by the body itself, so an edit inside the same build
+            // cannot be served its old rendering.
+            $key  = $post->id . ':' . md5($post->content);
+            $html = $this->noteHtml[$key] ??= $this->renderBody($post->content);
 
             // The lead card's picture is the Largest Contentful Paint element,
             // and a photo post's image is as often written inline in the body
@@ -1489,6 +1540,7 @@ class Builder
     private function refreshContext(): void
     {
         $this->settings = $this->db->getAllSettings();
+        $this->noteHtml = [];
 
         $navAll = array_values(array_filter(
             Page::findAll($this->db, 'published'),

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.67.2] — 2026-12-17
+
+No schema change, and no rebuild needed: the output is byte-for-byte what 1.67.1 builds.
+
+### Changed
+
+- **Publishing does about half the work it did in 1.67.1.** Measured on a copy of the site, an article now takes 0.65s instead of 1.55s and an aside 0.54s instead of 1.24s. Unpublishing each one, then publishing it through the new path, leaves all 1,372 generated files identical to a full rebuild's. Two changes did it:
+  - **The posts either side of a publish rebuild only their own page.** They change only to gain the new post as their next or previous link, which nothing else shows, but each went through the whole of `buildPost()`, archives and related-posts pass included. Both neighbours of an article are usually asides, so that rebuilt the 686-post Notes archive twice, about 500ms. The rebuild after syndication, which adds the Mastodon, Bluesky and Pixelfed links, is the same case and now takes 3ms instead of 250ms. Both use the new `Builder::buildPostPage()`. On a post that is not published it does the full `buildPost()`, because taking a post down has to take it out of its archives.
+  - **Each note's body is rendered once per build.** Every note is printed whole on its cards, so publishing an aside rendered the same ~700 bodies for the home page and again for the Notes archive. That was about a third of `buildIndex()`. The cache is keyed by the body as well as the post, so a body edited during the build is never served its earlier rendering.
+
+`buildIndex()` itself was the other candidate, at about 300ms. Most of what's left is unavoidable: a new post shifts every home page by one, so all 84 pages really do change.
+
+---
+
 ## [1.67.1] — 2026-12-17
 
 No schema change, and no rebuild needed: the output is byte-for-byte what 1.67.0 builds.

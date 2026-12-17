@@ -171,7 +171,10 @@ final class PostPublisher
         ];
         foreach ($candidates as $neighbour) {
             if ($neighbour && $neighbour->id !== $post->id && !isset($built[$neighbour->id])) {
-                $this->builder->buildPost($neighbour);
+                // The page alone: only it prints the prev/next links. A
+                // neighbour's archives and related lists are unchanged, and
+                // rebuilding them cost more than everything else in the publish.
+                $this->builder->buildPostPage($neighbour);
                 $built[$neighbour->id] = true;
             }
         }
@@ -255,7 +258,7 @@ final class PostPublisher
      * The post page then lists the copies it made, so a syndication that
      * recorded a URL leaves the page just written a version behind. Only
      * post.php renders those URLs — the feeds and the index do not — so one
-     * more buildPost() is the whole of the second pass.
+     * more render of that page is the whole of the second pass.
      *
      * Callers decide *whether* to syndicate. This decides what it entails.
      */
@@ -269,7 +272,7 @@ final class PostPublisher
         $this->syndication->publish($post);
 
         if ([$post->mastodon_url, $post->bluesky_url, $post->pixelfed_url] !== $before) {
-            $this->builder->buildPost($post);
+            $this->builder->buildPostPage($post);
         }
     }
 
