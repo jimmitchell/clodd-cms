@@ -1145,4 +1145,44 @@ PHP);
             'precondition: base.php references each cached theme asset at least once'
         );
     }
+
+    // ── The home page greeting fits one line on a phone ───────────────────────
+
+    /**
+     * theme.css divides the column's width by this number, so it has to be the
+     * greeting's real width in the face the page sets it in. The pinned bold is
+     * that face; without it the estimate must come out *wider*, or a phone runs
+     * the name off the edge of the screen.
+     */
+    public function testTheGreetingIsMeasuredInThePinnedFaceAndTheFallbackErrsWide(): void
+    {
+        $measured = Builder::greetingFit('Jim Mitchell', dirname(__DIR__) . '/fonts/og');
+        $fallback = Builder::greetingFit('Jim Mitchell', $this->root . '/no-fonts-here');
+
+        $this->assertSame(22, $measured['chars']);
+        $this->assertSame(22, $fallback['chars']);
+        $this->assertEqualsWithDelta(10.45, $measured['em'], 0.5, 'Inter Bold sets the greeting about 10.45em wide');
+        $this->assertGreaterThan($measured['em'], $fallback['em']);
+    }
+
+    /**
+     * The measurement is only good if the page shows the string that was
+     * measured, with nothing else on the line: under `white-space: nowrap` a
+     * newline inside the <p> still sets as a space.
+     */
+    public function testTheHomeGreetingCarriesItsMeasurementAndNoStrayWhitespace(): void
+    {
+        $this->db->upsertSetting('author_name', 'Jim Mitchell');
+        $this->config['paths']['templates'] = dirname(__DIR__) . '/templates';
+        $builder = new Builder($this->config, $this->db);
+        $builder->buildIndex();
+
+        $html = (string) file_get_contents($this->outputPath('index.html'));
+        $this->assertMatchesRegularExpression(
+            '~<p class="home-intro__hello" data-fit style="--hello-em: [\d.]+; --hello-n: 22">'
+            . preg_quote(Builder::GREETING_BEFORE, '~') . '<a [^>]*>Jim Mitchell</a>'
+            . preg_quote(Builder::GREETING_AFTER, '~') . '</p>~u',
+            $html
+        );
+    }
 }

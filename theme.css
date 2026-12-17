@@ -1,23 +1,20 @@
 /* ── Clodd CMS — Public Theme ─────────────────────────────────────────────── */
 
-/* ── Mona Sans, as "Clodd Sans" — self-hosted variable font (OFL license) ────
+/* ── Inter — self-hosted variable font (rsms/inter, OFL license) ─────────────
    Sets everything on the site: UI, prose, and headings, and the OG card the
-   server draws is set in a static cut of the same family — a shared link and
+   server draws is set in the static cut of the same family — a shared link and
    the page it opens are the one typeface.
 
-   Mona Sans is GitHub's grotesque. Its license reserves the name "Mona", and a
-   subset is a modified version that may not carry it, so the files and this
-   family are called Clodd Sans. The letterforms are Mona Sans unchanged.
-   `fonts/og/build-fonts.py` builds all four files from upstream and says
-   exactly what it cuts.
-
    Self-hosted rather than linked from a CDN: every CSP in the repo is
-   `font-src 'self'`, so a CDN would mean loosening the policy in three nginx
+   `font-src 'self'`, so the CDN would mean loosening the policy in three nginx
    configs and putting a third-party request in front of first paint. The files
-   are subset to the Latin set DM Sans covered before it, with the weight axis
-   clamped to 200–800 and the width axis pinned at 100 — nothing on the page
-   asks for another width, and carrying it live costs bytes on the preloaded
-   critical path.
+   are built from the upstream Inter 4.1 variable fonts with the weight axis
+   clamped to 200–800, the optical-size axis pinned at 14 (the text cut), and
+   hinting stripped. The subset is Latin-1 + Latin Extended-A plus punctuation
+   and arrows, not the full latin-ext range DM Sans shipped: Inter's coverage
+   there is three times the size, and the wider cut came to 105 KB on the
+   preloaded critical path against 49 KB for this one. Every character outside
+   it in the published archive is an emoji, which no text face draws anyway.
 
    Two things follow from the swap back off the system stack, and both are
    load-bearing:
@@ -35,16 +32,16 @@
      for 500 here and you will get 500 — so only ask deliberately. */
 
 @font-face {
-    font-family: 'Clodd Sans';
-    src: url('/fonts/CloddSans-Variable.woff2') format('woff2');
+    font-family: 'Inter';
+    src: url('/fonts/InterVariable.woff2') format('woff2');
     font-weight: 200 800;
     font-style:  normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: 'Clodd Sans';
-    src: url('/fonts/CloddSans-Variable-Italic.woff2') format('woff2');
+    font-family: 'Inter';
+    src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
     font-weight: 200 800;
     font-style:  italic;
     font-display: swap;
@@ -136,8 +133,8 @@
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
        for it to drift. Mono sets the site's labels — dates, kinds, the nav —
-       as well as code; Clodd Sans sets everything a person wrote. */
-    --font-sans: 'Clodd Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       as well as code; Inter sets everything a person wrote. */
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
@@ -197,10 +194,10 @@ html { font-size: 18px; scroll-behavior: smooth; overflow-y: scroll; }
 
 
 /* 30px on the 18px root. Leading is set against the x-height rather than the
-   em, and Mona Sans sets a tall one — .517em, between DM Sans's .504 and
-   Inter's .546, both of which this leading held for, and a world away from
-   Walsheim's .461, which is the face the short-lived 1.5556 was tuned for. Keep it a whole
-   pixel at the root size: 1.6667 is 30/18. */
+   em, and Inter sets a tall one — .546em, taller than DM Sans's .504 and far
+   from Walsheim's .461, which is the face the short-lived 1.5556 was tuned
+   for. A taller x-height wants more leading, never less, so this holds. Keep
+   it a whole pixel at the root size: 1.6667 is 30/18. */
 body {
     font-family: var(--font-sans);
     line-height: 1.6667;
@@ -217,8 +214,8 @@ body {
 
 /* .site-main { flex: 1; width: 100%; } */
 
-/* Headings run tighter than body copy — a text face sets a little loose above
-   body size. Uppercase micro-labels (.webmentions__title and friends) set their own
+/* Headings run tighter than body copy — Inter is spaced for text sizes and
+   sets loose above them. Uppercase micro-labels (.webmentions__title and friends) set their own
    positive tracking and keep it, since class beats element. */
 h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; }
 
@@ -557,14 +554,14 @@ audio { width: 100%; }
     font-size: clamp(4rem, 13vw, 10.5rem);
     font-weight: 800;
     line-height: .86;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.05em;
     margin: 1.5rem 0 2.25rem -0.05em;
     text-wrap: balance;
 }
 
-.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 8.5vw, 6.8rem); line-height: .92; letter-spacing: -0.05em;  max-width: 14ch; }
-.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 6vw, 5rem);     line-height: .98; letter-spacing: -0.042em; max-width: 17ch; }
-.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 4.4vw, 3.7rem); line-height: 1.04; letter-spacing: -0.032em; max-width: 22ch; }
+.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 8.5vw, 6.8rem); line-height: .92; letter-spacing: -0.04em;  max-width: 14ch; }
+.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 6vw, 5rem);     line-height: .98; letter-spacing: -0.032em; max-width: 17ch; }
+.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 4.4vw, 3.7rem); line-height: 1.04; letter-spacing: -0.022em; max-width: 22ch; }
 
 /* One mono row under the title: who, when and how long. On a note the same row is
    the card's label line. */
@@ -600,7 +597,7 @@ audio { width: 100%; }
 .page .post__title {
     font-size: clamp(2.4rem, 6vw, 4rem);
     line-height: .95;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
     margin: 0 0 .5rem;
 }
 
@@ -649,7 +646,7 @@ audio { width: 100%; }
     font-size: 1.5rem;
     font-weight: 800;
     line-height: 1.1;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
 }
 
 .post__contexts .post__context-path {
@@ -836,7 +833,7 @@ audio { width: 100%; }
 .post--note[data-note-size="short"] .post__content {
     font-size: clamp(1.7rem, 3.4vw, 2.35rem);
     line-height: 1.22;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
     font-weight: 500;
 }
 
@@ -882,7 +879,7 @@ audio { width: 100%; }
 .post--note > .post__contexts .post__context-host {
     font-size: clamp(1.9rem, 5vw, 3rem);
     line-height: 1;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
 }
 
 /* With pictures as well, they stay on top and the slab sits against them. */
@@ -1368,11 +1365,14 @@ audio { width: 100%; }
 }
 
 .home-intro__hello {
+    /* Unitless so the one-line fit below can count it per character; the
+       letter-spacing is this times 1em. */
+    --hello-ls: -0.035;
     font-family: var(--font-sans);
     font-size: clamp(2.6rem, 6vw, 4.6rem);
     font-weight: 700;
     line-height: .98;
-    letter-spacing: -0.045em;
+    letter-spacing: calc(var(--hello-ls) * 1em);
     color: var(--color-text);
     text-wrap: balance;
 }
@@ -1564,13 +1564,13 @@ audio { width: 100%; }
     margin: auto 0 1rem;
     font-size: clamp(3.4rem, 8vw, 6.4rem);
     line-height: .9;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.045em;
     text-wrap: balance;
 }
 
-.post-card--article[data-title-size="l"] .post-card__title { font-size: clamp(2.6rem, 5.4vw, 4.3rem); line-height: .94; letter-spacing: -0.045em; }
-.post-card--article[data-title-size="m"] .post-card__title { font-size: clamp(2.1rem, 4vw, 3.2rem);   line-height: 1;   letter-spacing: -0.035em; }
-.post-card--article[data-title-size="s"] .post-card__title { font-size: clamp(1.8rem, 3vw, 2.45rem);  line-height: 1.06; letter-spacing: -0.025em; }
+.post-card--article[data-title-size="l"] .post-card__title { font-size: clamp(2.6rem, 5.4vw, 4.3rem); line-height: .94; letter-spacing: -0.035em; }
+.post-card--article[data-title-size="m"] .post-card__title { font-size: clamp(2.1rem, 4vw, 3.2rem);   line-height: 1;   letter-spacing: -0.025em; }
+.post-card--article[data-title-size="s"] .post-card__title { font-size: clamp(1.8rem, 3vw, 2.45rem);  line-height: 1.06; letter-spacing: -0.015em; }
 
 .post-card--article .post-card__excerpt {
     font-size: 1.05rem;
@@ -1981,6 +1981,31 @@ audio { width: 100%; }
     .home-intro { grid-template-columns: 1fr; gap: 1.75rem; padding-top: .5rem; }
 }
 
+/* One column, so the greeting takes the full width and holds one line at any
+   phone size. CSS cannot measure text, so the build does: --hello-em is the
+   greeting's untracked width in ems of its own size, measured in the same
+   Inter Bold (Builder::greetingFit()), and --hello-n its character count, for
+   the tracking. Their sum is the line's width in ems, so the column's width
+   over it is the largest size that fits — 97% of it, for the difference
+   between GD's measurement and the browser's shaping. min() keeps the usual
+   size wherever that already fits, so a tablet is unchanged.
+
+   Behind @supports: a browser without container units would keep the nowrap
+   and drop the size, and run the name off the screen. [data-fit] because only
+   a page that carries the measurement can use it. */
+@supports (width: 1cqi) {
+    @media (max-width: 960px) {
+        .home-intro { container-type: inline-size; }
+        .home-intro__hello[data-fit] {
+            white-space: nowrap;
+            font-size: min(
+                clamp(2.6rem, 6vw, 4.6rem),
+                97cqi / (var(--hello-em) + var(--hello-n) * var(--hello-ls))
+            );
+        }
+    }
+}
+
 @media (max-width: 640px) {
     /* The friends grid folds where the feed's does. One breakpoint, so the two
        card layouts can never disagree about what counts as a phone. */
@@ -2208,7 +2233,7 @@ audio { width: 100%; }
 .search-page__title {
     font-size: clamp(2.4rem, 6vw, 4rem);
     line-height: .95;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
     margin-bottom: 1.5rem;
 }
 .search-page__form { max-width: var(--max-content); }
@@ -2709,7 +2734,7 @@ audio { width: 100%; }
     font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.015em;
     color: var(--color-text);
     text-decoration: none;
     text-wrap: balance;
@@ -2820,7 +2845,7 @@ audio { width: 100%; }
     font-size: clamp(6rem, 18vw, 11rem);
     font-weight: 800;
     line-height: .9;
-    letter-spacing: -0.06em;
+    letter-spacing: -0.05em;
     color: var(--color-slab-ink);
     margin: 0 0 1.5rem;
 }
@@ -3277,7 +3302,7 @@ audio { width: 100%; }
     font-size: clamp(2.4rem, 6vw, 4rem);
     font-weight: 700;
     line-height: .95;
-    letter-spacing: -0.045em;
+    letter-spacing: -0.035em;
     margin: 0 0 .75rem;
 }
 

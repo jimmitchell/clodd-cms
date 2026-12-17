@@ -95,6 +95,32 @@ final class BuildCssTest extends TempSiteTestCase
         );
     }
 
+    /**
+     * Arithmetic inside a CSS function keeps its spaces at any depth of
+     * nesting. The minifier's pattern once allowed a single level; two made
+     * PCRE give up, and the null it returned took the whole build down.
+     */
+    public function testNestedCssFunctionsSurviveMinification(): void
+    {
+        $minify = new \ReflectionMethod(Builder::class, 'minifyCss');
+        $out    = $minify->invoke(
+            new Builder($this->config, $this->db),
+            "p {\n    font-size: min(\n        clamp(2rem, 6vw, 4rem),\n        97cqi / (var(--a) + var(--n) * var(--ls))\n    );\n}"
+        );
+
+        $this->assertSame('p{font-size:min( clamp(2rem, 6vw, 4rem), 97cqi / (var(--a) + var(--n) * var(--ls)) )}', $out);
+    }
+
+    /** The shipped stylesheet builds: both halves come out non-empty. */
+    public function testTheRealThemeMinifies(): void
+    {
+        copy(dirname(__DIR__) . '/theme.css', $this->outputPath('theme.css'));
+        (new Builder($this->config, $this->db))->buildCss();
+
+        $this->assertStringContainsString('.home-intro__hello', (string) file_get_contents($this->outputPath('theme.critical.css')));
+        $this->assertNotSame('', trim((string) file_get_contents($this->outputPath('theme.deferred.css'))));
+    }
+
     /** A builder as a fresh process would see it, at a given release. */
     private function builder(string $version): Builder
     {

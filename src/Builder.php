@@ -75,7 +75,7 @@ class Builder
         $this->outputDir   = rtrim($config['paths']['output'],   '/\\');
         $this->templateDir = rtrim($config['paths']['templates'], '/\\');
         $this->mediaDir    = rtrim($config['paths']['content'],   '/\\') . '/media';
-        // Where the card's face is pinned: the static cut of the Mona Sans the
+        // Where the card's face is pinned: the static cut of the Inter the
         // pages load. See OgImage::__construct() — with nothing there the
         // host's own sans is drawn instead, and the card stops matching.
         $this->fontDir     = $this->outputDir . '/fonts/og';
@@ -359,6 +359,9 @@ class Builder
             $rendered = $this->render('index.php', [
                 'posts'       => $slice,
                 'postHtml'    => $this->renderNoteHtmlMap($slice, $p === 1),
+                'helloFit'    => $p === 1
+                    ? self::greetingFit((string) ($this->settings['author_name'] ?? ''), $this->fontDir)
+                    : null,
                 'currentPage' => $p,
                 'totalPages'  => $pages,
                 'totalPosts'  => $total,
@@ -461,6 +464,58 @@ class Builder
             return;
         }
         $this->writeFile($this->outputDir . '/search.json', $json);
+    }
+
+    /**
+     * The home page's greeting, either side of the author's name. Named here
+     * because greetingFit() measures it and templates/partials/home-intro.php
+     * prints it: one copy, so the string measured is the string shown.
+     */
+    public const GREETING_BEFORE = 'Hey, I’m ';
+    public const GREETING_AFTER  = '.';
+
+    /**
+     * How wide the home page's greeting sets, in ems of its own size, so
+     * theme.css can shrink it to one line on a phone.
+     *
+     * CSS has no fit-to-width for text: it cannot measure a string, and this
+     * one is the author's name, so the stylesheet cannot know its width. It is
+     * measured here instead, in the pinned bold in `fonts/og/` — the static cut
+     * of the face the pages load, which is what that pin is for. The width is
+     * *untracked*: theme.css owns the letter-spacing and adds it per character,
+     * which is why the character count travels with it.
+     *
+     * With no GD or no pin, a deliberately generous 0.62em a character stands
+     * in — wider than a mixed-case name in Inter Bold measures (the author's own
+     * is 0.475), so the fallback errs toward a little small rather than off the
+     * edge of the screen.
+     *
+     * @return array{em: float, chars: int}
+     */
+    public static function greetingFit(string $name, string $fontDir): array
+    {
+        $text  = self::GREETING_BEFORE . trim($name) . self::GREETING_AFTER;
+        $chars = mb_strlen($text);
+        $em    = $chars * 0.62;
+
+        $font = null;
+        foreach (['ttf', 'otf'] as $ext) {
+            $candidate = rtrim($fontDir, '/\\') . '/og-bold.' . $ext;
+            if (is_readable($candidate)) {
+                $font = $candidate;
+                break;
+            }
+        }
+
+        if ($font !== null && function_exists('imagettfbbox')) {
+            // GD's size is in points at 96dpi, so 100pt is 133⅓px to the em.
+            $box = @imagettfbbox(100, 0, $font, $text);
+            if (is_array($box) && $box[2] > $box[0]) {
+                $em = ($box[2] - $box[0]) / (100 * 96 / 72);
+            }
+        }
+
+        return ['em' => round($em, 3), 'chars' => $chars];
     }
 
     /**
@@ -855,6 +910,9 @@ class Builder
                 'term'        => $term,
                 'posts'       => $slice,
                 'postHtml'    => $this->renderNoteHtmlMap($slice, $p === 1),
+                'helloFit'    => $p === 1
+                    ? self::greetingFit((string) ($this->settings['author_name'] ?? ''), $this->fontDir)
+                    : null,
                 'currentPage' => $p,
                 'totalPages'  => $totalPages,
                 'totalPosts'  => $total,
@@ -1330,9 +1388,16 @@ class Builder
         // Protect calc()/clamp()/min()/max() — they contain arithmetic
         // operators (+ - * /) whose surrounding whitespace is significant
         // and would otherwise be stripped by the structural-char regex below.
+        //
+        // Recursive, so a function nests to any depth: the pattern this
+        // replaced allowed one level of parentheses, and a min() holding
+        // `(var(--a) + var(--b))` (1.67.0's greeting fit) did not match, so
+        // the alternation backtracked until PCRE gave up and returned null —
+        // and the whole build died on a TypeError. Possessive quantifiers keep
+        // a near-miss from backtracking at all.
         $tokens = [];
         $css = preg_replace_callback(
-            '/\b(?:calc|clamp|min|max)\((?:[^()]+|\([^()]*\))*\)/i',
+            '/\b(?:calc|clamp|min|max)(\((?:[^()]++|(?1))*+\))/i',
             function ($m) use (&$tokens) {
                 $key          = "\0CSSFN" . count($tokens) . "\0";
                 $tokens[$key] = preg_replace('/\s+/', ' ', $m[0]);

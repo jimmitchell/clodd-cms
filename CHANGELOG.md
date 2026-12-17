@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.67.0] — 2026-12-17
+
+No schema change. Run a full build after deploying: it redraws every OG card.
+
+### Changed
+
+- **The site is set in Inter again**, on the pages and on the OG card, in place of Mona Sans. The two variable `.woff2` files and the card's static cut in `fonts/og/` are byte-for-byte the ones 1.58.0 shipped, under the same `InterVariable` names. The Clodd Sans files and `fonts/og/build-fonts.py`, which only built Mona Sans, are gone. `OgImage::DESIGN_VERSION` is 26.
+- **Display type is tracked a little looser.** Every heading, title and pull quote that was set at −0.025em or tighter opens by 0.01em: article titles from −0.06em to −0.05em, the home page greeting from −0.045em to −0.035em, and so on down. Body copy and the smaller headings keep their tracking.
+- **The home page greeting stays on one line on a phone**, at whatever size fits the screen. CSS cannot measure text, so the build measures the greeting in the pinned Inter Bold (`Builder::greetingFit()`) and writes the width onto the element, and `theme.css` divides the column's width by it. Tablets in the one-column layout keep the usual size wherever it already fits; the two-column layout above 960px is unchanged.
+
+---
+
 ## [1.66.3] — 2026-12-13
 
 No schema change. Styles only.
