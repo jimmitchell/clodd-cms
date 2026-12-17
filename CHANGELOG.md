@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.67.1] — 2026-12-17
+
+No schema change, and no rebuild needed: the output is byte-for-byte what 1.67.0 builds.
+
+### Fixed
+
+- **Publishing a post no longer leaves the site unresponsive for half a minute.** With Related posts on, saving a post re-renders every titled post that shares a category or tag with it, since any of their related lists may have changed. Each of those went through the whole of `buildPost()`, so it also rebuilt every one of its own category and tag archives, every page and every term feed, though no archive shows a related list. An article in Posts re-rendered 92 posts and rebuilt 257 archives, and then did it all again in the rebuild after syndication. That was about 30 seconds of a core on prod, inside the PHP-FPM worker handling the save. `rebuildRelatedNeighbours()` now holds back the archive rebuilds for its pass. Measured on a copy of the site, publishing an article went from 11.7s of CPU to 1.65s. Unpublishing it, then publishing it through the new path, left all 1,372 generated files identical to a full rebuild's.
+
+---
+
 ## [1.67.0] — 2026-12-17
 
 No schema change. Run a full build after deploying: it redraws every OG card.

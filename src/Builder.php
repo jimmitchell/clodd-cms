@@ -52,6 +52,9 @@ class Builder
      * its post belongs to, which is right for a single edit but quadratic
      * during a full build: a category holding 100 posts was rebuilt 100 times,
      * and buildAll() then rebuilt every archive again anyway.
+     *
+     * rebuildRelatedNeighbours() holds it too, with nothing to sweep up after:
+     * a neighbour's archives are not changed by its related block.
      */
     private bool $deferTaxonomy = false;
 
@@ -220,6 +223,16 @@ class Builder
      * this runs, so a post that *lost* a term is no longer connected to the
      * posts under it and they keep a stale entry until the next full rebuild.
      * Saving settings forces one, as does bin/build.php.
+     *
+     * Taxonomy archives are deferred for the length of the pass. A neighbour is
+     * re-rendered only because its related block may have changed, and no
+     * archive prints a related block, so its archives cannot have moved — while
+     * buildPost() would otherwise rebuild every one of them, every pagination
+     * page and term feed, once per neighbour. That was nearly all of the cost
+     * of publishing: an article in Posts re-rendered 92 posts and rebuilt 257
+     * archives, about 30 seconds of a core on prod, and then did it again in
+     * the post-syndication buildPost(). The archives $post itself belongs to
+     * are still rebuilt by the buildPost() that called this.
      */
     private function rebuildRelatedNeighbours(Post $post): void
     {
@@ -227,13 +240,18 @@ class Builder
             return;
         }
 
-        $this->deferRelated = true;
+        $wasDeferringTaxonomy = $this->deferTaxonomy;
+        $this->deferRelated   = true;
+        $this->deferTaxonomy  = true;
         try {
             foreach (Post::findRelatedNeighbours($this->db, $post) as $neighbour) {
                 $this->buildPost($neighbour);
             }
         } finally {
-            $this->deferRelated = false;
+            $this->deferRelated  = false;
+            // Restored, not cleared: buildAll() and rebuildPosts() hold it for
+            // their whole loop and sweep every archive once at the end.
+            $this->deferTaxonomy = $wasDeferringTaxonomy;
         }
     }
 

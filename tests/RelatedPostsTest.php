@@ -301,6 +301,78 @@ final class RelatedPostsTest extends TempSiteTestCase
         $this->assertStringContainsString('RELATED:A', file_get_contents($dirB . '/index.html'));
     }
 
+    /**
+     * Publishing cost ~30 seconds on prod because of this. Each neighbour was
+     * rebuilt through the whole of buildPost(), archives included, so an
+     * article re-rendered every archive of every post sharing a term with it.
+     * A neighbour's archives do not show its related block and cannot have
+     * changed; the post's own archives must still be rebuilt.
+     */
+    public function testTheNeighbourRebuildLeavesTheNeighboursArchivesAlone(): void
+    {
+        $this->enableRelated();
+        $this->writeRelatedTemplate();
+        file_put_contents(
+            $this->root . '/templates/taxonomy.php',
+            '<?php $GLOBALS[\'taxonomyRenders\'][] = $term[\'slug\'];'
+        );
+
+        $shared = $this->category('php');
+        $theirs = $this->category('gardening');
+        $this->post('neighbour', 'Neighbour', '2026-07-01 12:00:00')->saveTerms([$shared, $theirs], []);
+
+        $subject = $this->post('subject', 'Subject', '2026-07-09 12:00:00');
+        $subject->saveTerms([$shared], []);
+
+        $GLOBALS['taxonomyRenders'] = [];
+        try {
+            $this->builder->buildPost($subject);
+            $renders = $GLOBALS['taxonomyRenders'];
+        } finally {
+            unset($GLOBALS['taxonomyRenders']);
+        }
+
+        $neighbourDir = $this->builder->postOutputDir('2026-07-01 12:00:00', 'neighbour');
+        $this->assertStringContainsString(
+            'RELATED:Subject',
+            file_get_contents($neighbourDir . '/index.html'),
+            'precondition: the neighbour was re-rendered'
+        );
+        $this->assertSame(['php'], $renders, 'only the archive of the post being built is rebuilt, once');
+    }
+
+    /**
+     * Neighbours hold the taxonomy guard only for the length of their pass:
+     * leaving it set would silently stop every later buildPost() on this
+     * Builder from rebuilding archives at all.
+     */
+    public function testTheNeighbourRebuildReleasesTheArchiveGuard(): void
+    {
+        $this->enableRelated();
+        $this->writeRelatedTemplate();
+        file_put_contents(
+            $this->root . '/templates/taxonomy.php',
+            '<?php $GLOBALS[\'taxonomyRenders\'][] = $term[\'slug\'];'
+        );
+
+        $php = $this->category('php');
+        $a   = $this->post('a', 'A', '2026-07-01 12:00:00');
+        $b   = $this->post('b', 'B', '2026-07-02 12:00:00');
+        $a->saveTerms([$php], []);
+        $b->saveTerms([$php], []);
+
+        $GLOBALS['taxonomyRenders'] = [];
+        try {
+            $this->builder->buildPost($a);
+            $this->builder->buildPost($b);
+            $renders = $GLOBALS['taxonomyRenders'];
+        } finally {
+            unset($GLOBALS['taxonomyRenders']);
+        }
+
+        $this->assertSame(['php', 'php'], $renders);
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     /**
