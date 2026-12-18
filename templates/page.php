@@ -21,18 +21,22 @@ $hasIndex = count($headings) >= 2;
 ob_start();
 ?>
 <section class="page<?= $hasIndex ? ' page--indexed' : '' ?>">
-    <header class="post__header">
-        <h1 class="post__title"><?= htmlspecialchars($page->title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
+    <?php /* The block an article opens on (post.php), without its meta row: a
+             page is reference, so who, when and how long are not worth a line. */ ?>
+    <header class="post__header" data-title-size="<?= CMS\Post::titleSizeFor($page->title) ?>">
+        <p class="post__kind">page</p>
+        <h1 class="post__title"><?= Helpers::e($page->title) ?></h1>
     </header>
 
-    <div class="post__content prose">
-        <?= $html ?>
-    </div>
-
+    <?php /* Ahead of the text, where a narrow window shows it: one closed row that
+             opens in place. A wide window lists it in the column beside the text
+             instead, always open. The checkbox and label are the disclosure the
+             webmention form uses (post.php), for the same reasons. */ ?>
     <?php if ($hasIndex): ?>
     <nav class="post__aside page__index" aria-labelledby="page-index-label">
         <div class="post__aside-group">
-            <p class="post__aside-label" id="page-index-label">On this page</p>
+            <input type="checkbox" id="page-index-toggle" class="page__index-checkbox" autocomplete="off">
+            <label class="post__aside-label page__index-toggle" id="page-index-label" for="page-index-toggle">On this page</label>
             <ul class="page__index-list">
                 <?php foreach ($headings as $heading): ?>
                 <li><a href="#<?= Helpers::e(rawurlencode($heading['id'])) ?>"><?= Helpers::e($heading['text']) ?></a></li>
@@ -41,6 +45,10 @@ ob_start();
         </div>
     </nav>
     <?php endif; ?>
+
+    <div class="post__content prose">
+        <?= $html ?>
+    </div>
 </section>
 <?php
 $bodyContent = ob_get_clean();

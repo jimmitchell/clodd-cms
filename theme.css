@@ -482,9 +482,10 @@ audio { width: 100%; }
     width: 100%;
 }
 
-/* An article's block starts right under the header's rule, so the main column
-   gives up its top margin on that page. */
-.site-main:has(> .post:not(.post--note)) { margin-top: 0; }
+/* An article's or a page's block starts right under the header's rule, so the
+   main column gives up its top margin there. */
+.site-main:has(> .post:not(.post--note)),
+.site-main:has(> .page) { margin-top: 0; }
 
 /* Page one only, and only so `.home-intro`'s top margin can be read literally.
    `.site-main` has no top padding or border, so a first child's top margin
@@ -504,10 +505,10 @@ audio { width: 100%; }
 
 /* ── Post / page ──────────────────────────────────────────────────────────── */
 
-/* Everything an article has after its header keeps to the measure, set flush
-   left under the block's title rather than centered in the grid. */
+/* Everything an article or a page has after its header keeps to the measure, set
+   flush left under the block's title rather than centered in the grid. */
 .post:not(.post--note) > :not(.post__header),
-.page {
+.page > :not(.post__header) {
     max-width: var(--max-content);
 }
 
@@ -519,13 +520,14 @@ audio { width: 100%; }
 /* ── The article block ────────────────────────────────────────────────────────
    An article opens on a solid block that runs the window's full width — the
    same block its card is in the grid, so following a card reads as the card
-   growing to fill the page.
+   growing to fill the page. A static page opens on the same block.
 
    The fill reaches the window's edges with a box-shadow spread and a clip-path
    that lets it out sideways only, so the header box itself stays in the main
    column's flow: its contents line up with the grid and the page gets no
    horizontal overflow, which a 100vw box would give it under a scrollbar. */
-.post:not(.post--note) .post__header {
+.post:not(.post--note) .post__header,
+.page .post__header {
     position: relative;
     padding: 3.5rem 0 2.25rem;
     margin-bottom: 3.5rem;
@@ -543,7 +545,8 @@ audio { width: 100%; }
     text-transform: lowercase;
 }
 
-.post:not(.post--note) .post__kind { color: inherit; opacity: .9; }
+.post:not(.post--note) .post__kind,
+.page .post__kind { color: inherit; opacity: .9; }
 
 /* The title is the poster. Its size is stepped by its length, which the build
    writes as data-title-size (Post::titleSize()): a word or two is set huge, a
@@ -551,7 +554,7 @@ audio { width: 100%; }
    step loosens the leading and tracking a little as the type comes down, and
    narrows the measure so a long title breaks into even lines. */
 .post__title {
-    font-size: clamp(4rem, 13vw, 10.5rem);
+    font-size: clamp(4rem, 11vw, 9rem);
     font-weight: 800;
     line-height: .86;
     letter-spacing: -0.05em;
@@ -559,9 +562,14 @@ audio { width: 100%; }
     text-wrap: balance;
 }
 
-.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 8.5vw, 6.8rem); line-height: .92; letter-spacing: -0.04em;  max-width: 14ch; }
-.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 6vw, 5rem);     line-height: .98; letter-spacing: -0.032em; max-width: 17ch; }
-.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 4.4vw, 3.7rem); line-height: 1.04; letter-spacing: -0.022em; max-width: 22ch; }
+.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 7.3vw, 5.8rem); line-height: .92; letter-spacing: -0.04em;  max-width: 14ch; }
+.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 5.2vw, 4.3rem); line-height: .98; letter-spacing: -0.032em; max-width: 17ch; }
+.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 3.8vw, 3.2rem); line-height: 1.04; letter-spacing: -0.022em; max-width: 22ch; }
+
+/* Nothing follows a page's title in its block, so the block's own padding is
+   all the room beneath it, and it matches the padding above. */
+.page .post__header { padding-bottom: 3.5rem; }
+.page .post__title { margin-bottom: 0; }
 
 /* One mono row under the title: who, when and how long. On a note the same row is
    the card's label line. */
@@ -590,15 +598,6 @@ audio { width: 100%; }
     font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--color-text);
-}
-
-/* A static page shares the article's measure and a large title, but no block:
-   a page is reference, not an event in the stream. */
-.page .post__title {
-    font-size: clamp(2.4rem, 6vw, 4rem);
-    line-height: .95;
-    letter-spacing: -0.035em;
-    margin: 0 0 .5rem;
 }
 
 /* What a reply, like, repost or bookmark is about (Post::contextsHtml()). The
@@ -1012,6 +1011,7 @@ audio { width: 100%; }
 
    Hidden by clipping rather than display:none, which would take it out of the
    tab order and leave the disclosure keyboard-unreachable. */
+.page__index-checkbox,
 .wm-submit__checkbox {
     position: absolute;
     width: 1px;
@@ -1135,20 +1135,69 @@ audio { width: 100%; }
 
 /* ── Beside a page ────────────────────────────────────────────────────────────
    A static page with two or more sections lists them in the same column an
-   article uses, under the same kind of label. Wide windows only: on a narrow
-   one the page is a single column with nothing beside it to fill, and an index
-   above the text would push the words a reader came for down a screen. */
-.page__index { display: none; }
+   article uses, under the same kind of label. A narrow window has no such
+   column, so there the label is a row between the title's block and the text,
+   closed until it is pressed: open, the list would push the words a reader came
+   for down a screen. */
+.page--indexed > .post__header { margin-bottom: .75rem; }
+
+.page__index {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* Holds the clipped checkbox, so focusing it never scrolls the window. */
+.page__index .post__aside-group {
+    position: relative;
+    gap: 0;
+}
+
+.page__index-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 0;
+    font-size: .78rem;
+    cursor: pointer;
+}
+
+.page__index-toggle:hover,
+.page__index-checkbox:checked ~ .page__index-toggle { color: var(--color-text); }
+
+/* A chevron: down when closed, up when open. */
+.page__index-toggle::after {
+    content: "";
+    width: .5rem;
+    height: .5rem;
+    margin: -.25rem .25rem 0 0;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    transition: transform .15s;
+}
+
+.page__index-checkbox:checked ~ .page__index-toggle::after { transform: translateY(.25rem) rotate(225deg); }
+
+/* The checkbox holds focus and cannot be seen, so the row shows its ring. */
+.page__index-checkbox:focus-visible ~ .page__index-toggle {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+.page__index-checkbox:checked ~ .page__index-list { display: grid; }
 
 .page__index-list {
     list-style: none;
-    display: grid;
-    gap: .6rem;
+    display: none;
+    padding-bottom: 1rem;
     font-size: .9rem;
     line-height: 1.35;
 }
 
 .page__index-list a {
+    display: block;
+    padding: .55rem 0;
     color: var(--color-text-soft);
     text-decoration: none;
     transition: color .15s;
@@ -1185,12 +1234,25 @@ audio { width: 100%; }
     .page--indexed {
         display: grid;
         grid-template-columns: minmax(0, var(--max-content)) minmax(4rem, 1fr) 14rem;
-        max-width: none;
     }
 
-    .page--indexed > .post__header { grid-column: 1 / -1; }
-    .page--indexed > .post__content { grid-column: 1; }
-    .page__index { display: grid; }
+    .page--indexed > .post__header { grid-column: 1 / -1; margin-bottom: 3.5rem; }
+    .page--indexed > .post__content { grid-column: 1; grid-row: 2; }
+
+    /* Always open here, so the row goes back to being the column's label. */
+    .page__index { grid-row: 2; margin-bottom: 0; border-bottom: 0; }
+    .page__index .post__aside-group { gap: .8rem; }
+    .page__index-checkbox,
+    .page__index-toggle::after { display: none; }
+    .page__index-toggle {
+        padding: 0 0 .55rem;
+        border-bottom: 1px solid var(--color-border);
+        font-size: .72rem;
+        color: var(--color-muted);
+        pointer-events: none;
+    }
+    .page__index-list { display: grid; gap: .6rem; padding-bottom: 0; }
+    .page__index-list a { display: inline; padding: 0; }
 
     .page--indexed > .post__content > :first-child { margin-top: 0; }
 }
@@ -2169,7 +2231,8 @@ audio { width: 100%; }
     .site-header { padding: .9rem 1.1rem; }
     .site-header__inner { gap: .5rem; }
     .site-main { margin: 1.75rem auto 1.75rem; padding: 0 1.1rem; }
-    .site-main:has(> .post:not(.post--note)) { margin-top: 0; }
+    .site-main:has(> .post:not(.post--note)),
+    .site-main:has(> .page) { margin-top: 0; }
 
     /* Narrow screens can't spare the gutters; hold the ratio between the kinds
        rather than the absolute values. */
@@ -2177,7 +2240,10 @@ audio { width: 100%; }
     .post-card--article .post-card__inner { padding: 1.4rem 1.4rem 1.3rem; }
     .post-card--photo .post-card__inner { padding: .85rem 1rem .95rem; }
 
-    .post:not(.post--note) .post__header { padding: 2.25rem 0 1.5rem; margin-bottom: 2.25rem; }
+    .post:not(.post--note) .post__header,
+    .page .post__header { padding: 2.25rem 0 1.5rem; margin-bottom: 2.25rem; }
+    .page .post__header { padding-bottom: 2.25rem; }
+    .page--indexed > .post__header { margin-bottom: .75rem; }
     .post__title { margin-top: 1rem; margin-bottom: 1.5rem; }
 
     /* A 3-up crop is unreadable at this width — stack every gallery in one column. */

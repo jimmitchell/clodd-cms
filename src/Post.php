@@ -2314,7 +2314,13 @@ class Post
      */
     public function titleSize(): string
     {
-        $length = mb_strlen(trim($this->title));
+        return self::titleSizeFor($this->title);
+    }
+
+    /** titleSize() for a title that is not a post's: a static page's header. */
+    public static function titleSizeFor(string $title): string
+    {
+        $length = mb_strlen(trim($title));
 
         return match (true) {
             $length <= 12 => 'xl',

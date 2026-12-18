@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.69.0] — 2026-12-17
+
+No schema change. Needs a full rebuild; `--css` is not enough, because the pages themselves change.
+
+### Changed
+
+- **A static page opens on the same block as an article.** The title was plain text above the page. It now sits on the full-width block an article has, with the label "page" above it, set at the same four sizes by length: "About" is as large as a one-word article title, and a longer one steps down. There is no author, date and reading time row, so the block ends under the title.
+- **The "On this page" index now shows on windows under 1100px**, where it was hidden. It is one closed row between the title and the text. Pressing it lists the sections in place, and following one closes the list again. It opens without JavaScript; only the closing needs it. The column on a wide window is unchanged.
+- **Article titles, and now page titles, are about 14% smaller on a desktop window**, at all four sizes. They come down a little on a tablet too. On a phone they are the size they were.
+
+---
+
 ## [1.68.2] — 2026-12-17
 
 No schema change. Needs a full rebuild, which moves `theme.js` to a new `?v=` stamp past the cached 1.68.1 script.

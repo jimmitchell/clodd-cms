@@ -342,12 +342,15 @@
  *
  * aria-current="location" is both the hook for the style and what a screen
  * reader announces. Nothing here runs unless the index is on the page, and the
- * index is display:none below 1100px, so the work is skipped there too.
+ * work is skipped while the list is closed, as it starts below 1100px. There,
+ * following an entry closes the list again.
  */
 (function () {
     var index = document.querySelector('.page__index');
     if (!index) return;
 
+    var list    = index.querySelector('.page__index-list');
+    var toggle  = index.querySelector('.page__index-checkbox');
     var entries = [];
     index.querySelectorAll('a[href^="#"]').forEach(function (link) {
         var id      = decodeURIComponent(link.getAttribute('href').slice(1));
@@ -377,7 +380,7 @@
 
     function update() {
         queued = false;
-        if (index.offsetParent === null) return;
+        if (list.offsetParent === null) return;
         if (held) { mark(held); return; }
 
         var doc = document.documentElement;
@@ -416,8 +419,13 @@
     // undoes the hold this sets.
     index.addEventListener('click', function (e) {
         var link = e.target.closest('a[href^="#"]');
-        if (link) hold(entryFor(link.getAttribute('href')));
+        if (!link) return;
+        hold(entryFor(link.getAttribute('href')));
+        // Before the browser follows the link, so it measures the jump on the
+        // page as it will be with the list closed.
+        toggle.checked = false;
     });
+    toggle.addEventListener('change', queue);
     window.addEventListener('hashchange', function () {
         var entry = entryFor(location.hash);
         if (entry) hold(entry);

@@ -67,6 +67,16 @@ final class HeadingAnchorsTest extends TempSiteTestCase
         $this->assertStringContainsString('<a href="#the-future">The Future</a>', $page);
     }
 
+    /** A narrow window shows the index where the markup has it: ahead of the text, closed. */
+    public function testTheIndexComesBeforeTheTextAndStartsClosed(): void
+    {
+        $page = $this->buildPageFrom("Intro.\n\n## One\n\nA.\n\n## Two\n\nB.");
+
+        $this->assertLessThan(strpos($page, 'post__content'), strpos($page, 'page__index'));
+        $this->assertStringContainsString('class="page__index-checkbox" autocomplete="off">', $page);
+        $this->assertStringContainsString('for="page-index-toggle">On this page</label>', $page);
+    }
+
     /** One heading is not an index; the page stays a single column. */
     public function testAPageWithOneSectionHasNoIndex(): void
     {
@@ -74,6 +84,16 @@ final class HeadingAnchorsTest extends TempSiteTestCase
 
         $this->assertStringContainsString('<section class="page">', $page);
         $this->assertStringNotContainsString('page__index', $page);
+    }
+
+    /** A page opens on an article's block, kind and stepped title, but no meta row. */
+    public function testAPageOpensOnTheSameHeaderAsAnArticle(): void
+    {
+        $page = $this->buildPageFrom('Intro.');
+
+        $this->assertStringContainsString('<header class="post__header" data-title-size="xl">', $page);
+        $this->assertStringContainsString('<p class="post__kind">page</p>', $page);
+        $this->assertStringNotContainsString('post__meta', $page);
     }
 
     private function buildPageFrom(string $markdown): string
