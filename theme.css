@@ -1458,14 +1458,17 @@ audio { width: 100%; }
 
 /* ── Home intro (representative h-card) ───────────────────────────────────────
    The first cell of the home page's grid, so the newest post starts beside it
-   rather than under it. Unframed and quiet: the header already says whose site
-   this is, so the greeting is a hello and not a headline, and with no box it
-   does not read as one more post. */
+   rather than under it. Quiet: the header already says whose site this is, so
+   the greeting is a hello and not a headline. It wears the cards' frame and
+   padding to belong to the grid, but no fill: the page shows through, which is
+   what keeps it from reading as one more post. On a phone the frame goes. */
 .home-intro {
     display: flex;
     flex-direction: column;
     gap: .6rem;
-    padding: .2rem 1.25rem 1rem 0;
+    padding: 1.25rem 1.25rem 1.15rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
 }
 
 .home-intro__hello {
@@ -2073,10 +2076,8 @@ audio { width: 100%; }
     /* In two columns a wide first card cannot sit beside the intro, and a later
        post would be pulled up into the gap, above the newest one. So the intro
        takes the whole row ahead of a wide card, and shares it otherwise. */
-    .home-intro { padding-right: .6rem; }
     .home-intro:has(+ .post-list__feed > .post-card--wide:first-of-type) {
         grid-column: 1 / -1;
-        padding-right: 0;
     }
 }
 
@@ -2085,7 +2086,7 @@ audio { width: 100%; }
        card layouts can never disagree about what counts as a phone. */
     .post-list,
     .friend-list { grid-template-columns: 1fr; }
-    .home-intro { padding-right: 0; }
+    .home-intro { padding: .2rem 0 1rem; border: 0; }
     .post-card--wide { grid-column: auto; }
     .post-card--article { min-height: 18rem; }
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.73.2] — 2026-12-19
+
+No schema change. Styles only, so `php bin/build.php --css` is enough to apply it.
+
+### Changed
+
+- **The home intro sits in a tile** on desktop and tablet, with the same border, corners and padding as the cards beside it. It has no fill, so the page's background shows through. On a phone it stays unframed.
+
+---
+
 ## [1.73.1] — 2026-12-19
 
 From a second security read, of the site builder, the feeds and syndication. No schema change. Run `composer install` when you update: the Markdown library moves with this release.
