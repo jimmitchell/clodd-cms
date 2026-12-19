@@ -137,7 +137,8 @@ final class Syndication
         }
 
         // Bluesky's answer is worth keeping: a rewrite that landed in the repo
-        // still has to be indexed before anybody sees it, and it often is not.
+        // still has to be accepted by bsky.app before anybody sees it, and only
+        // one prompt edit per post ever is — see Bluesky::editPost().
         // Only a write that actually happened is worth checking — an unchanged
         // record has nothing new to surface.
         if ($post->bluesky_rkey !== null && !isset($this->justCreated['bluesky'])) {

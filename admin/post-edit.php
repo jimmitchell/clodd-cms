@@ -620,12 +620,11 @@ require __DIR__ . '/partials/head.php';
                     <?php elseif ($hasBluesky && $post->bluesky_at !== null): ?>
                     <div style="margin-bottom:.75rem">
                         <p class="form-hint" style="margin-bottom:.25rem">&#10003; Shared to Bluesky</p>
-                        <p class="form-hint" style="margin-bottom:.5rem">Saving updates the Bluesky post. Unpublishing or deleting removes it.</p>
+                        <p class="form-hint" style="margin-bottom:.5rem">Saving sends your changes to Bluesky, but bsky.app shows only one edit per post. It has to be made within five minutes of sharing, and change only the words or alt text, not links or pictures. Unpublishing or deleting removes the Bluesky post.</p>
                         <?php if ($post->bluesky_stale === 1): ?>
                         <p class="form-hint form-hint--warn" style="margin-bottom:.5rem">
-                            bsky.app is still showing the version before your last edit. The record in
-                            your Bluesky repo is up to date &mdash; Bluesky does not re-index a post
-                            once it has been edited, so readers there keep seeing the original.
+                            bsky.app did not accept your last edit, so readers there still see the
+                            version before it. The record in your Bluesky repo is up to date.
                         </p>
                         <?php endif; ?>
                         <label for="bluesky_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Bluesky post URL</label>

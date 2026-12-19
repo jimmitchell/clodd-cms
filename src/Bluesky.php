@@ -116,6 +116,12 @@ class Bluesky
      * record key. Doing that rather than deleting and re-posting is what keeps
      * the bsky.app URL, and the likes and replies hanging off it, alive.
      *
+     * The repo takes any rewrite, but bsky.app shows only the first one made
+     * within five minutes of posting, and only if nothing but the words, the
+     * alt text or the position of a link changed. Later edits are sent all the
+     * same, so the repo stays right; isVisible() is what finds out which
+     * happened.
+     *
      * Returns EDIT_WRITTEN when the rewrite landed, EDIT_UNCHANGED when the
      * record already said this, EDIT_FAILED otherwise. The first two both leave
      * the repo correct; only the first has anything for isVisible() to check,
@@ -163,10 +169,10 @@ class Bluesky
      * differs — an edit that was written but has not surfaced — and null when
      * either side could not be read, which is evidence of nothing.
      *
-     * Bluesky has no edit feature of its own, and its AppView does not re-index
-     * a record that putRecord replaced: the repo is rewritten, the view is not.
-     * So a successful edit is not a visible edit, and the only way to know which
-     * one happened is to ask the view.
+     * The AppView drops an edit outside its rules (see editPost()) without
+     * telling anyone: the repo is rewritten, the view is not, and putRecord
+     * answers 200 either way. So a successful edit is not always a visible one,
+     * and the only way to know which happened is to ask the view.
      */
     public function isVisible(string $rkey): ?bool
     {
@@ -302,6 +308,8 @@ class Bluesky
         $embed = is_array($record['embed'] ?? null) ? $record['embed'] : null;
         if (count($images) !== count($embed['images'] ?? [])) {
             $embed = $this->buildImageEmbed($session['jwt'], $images);
+        } elseif ($embed !== null && $images !== []) {
+            $embed = self::withCurrentAlt($embed, $images);
         }
 
         if ($text === '' && $embed === null) {
@@ -425,6 +433,68 @@ class Bluesky
             }
         }
         return true;
+    }
+
+    /**
+     * Carry the post's current alt text into an images embed that is otherwise
+     * being reused as it stands.
+     *
+     * Pictures are matched by content, not position: the embed keeps its old
+     * blobs, so after a photo was swapped or reordered, going by position would
+     * describe the wrong picture. A blob that matches nothing keeps the alt text
+     * it has.
+     *
+     * Matching repeats the shrinking a large photo went through on upload, so
+     * it is skipped when the alt text already agrees.
+     *
+     * @param  array<string,mixed>                               $embed
+     * @param  array<array{path:string,mime:string,alt:string}>  $images
+     * @return array<string,mixed>
+     */
+    private static function withCurrentAlt(array $embed, array $images): array
+    {
+        $current = array_map(static fn(array $i): string => (string) ($i['alt'] ?? ''), $embed['images']);
+        if ($current === array_column($images, 'alt')) {
+            return $embed;
+        }
+
+        $altByCid = [];
+        foreach ($images as $image) {
+            $encoded = SyndicationMedia::fit($image['path'], $image['mime'], self::BLOB_MAX_BYTES);
+            if ($encoded !== null) {
+                $altByCid[self::blobCid($encoded['bytes'])] = $image['alt'];
+            }
+        }
+
+        foreach ($embed['images'] as $i => $item) {
+            $cid = (string) ($item['image']['ref']['$link'] ?? '');
+            if (isset($altByCid[$cid])) {
+                $embed['images'][$i]['alt'] = $altByCid[$cid];
+            } else {
+                self::log("alt text left alone on image {$cid}: it matches none of the post's photos");
+            }
+        }
+
+        return $embed;
+    }
+
+    /**
+     * The id a PDS gives a blob holding these bytes: a CIDv1 (raw, sha-256) in
+     * lowercase base32, which makes it a hash of the content and nothing else.
+     */
+    private static function blobCid(string $bytes): string
+    {
+        $bits = '';
+        foreach (str_split("\x01\x55\x12\x20" . hash('sha256', $bytes, true)) as $byte) {
+            $bits .= str_pad(decbin(ord($byte)), 8, '0', STR_PAD_LEFT);
+        }
+
+        $cid = 'b';
+        foreach (str_split($bits, 5) as $chunk) {
+            $cid .= 'abcdefghijklmnopqrstuvwxyz234567'[(int) bindec(str_pad($chunk, 5, '0'))];
+        }
+
+        return $cid;
     }
 
     /**

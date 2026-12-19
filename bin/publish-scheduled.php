@@ -7,10 +7,10 @@
  *
  * The second job rides along here rather than in a cron of its own because it
  * wants exactly what this one already has: a minute-by-minute tick, and a
- * Syndication instance. Bluesky's AppView does not re-index an edited record,
- * so an edit that putRecord accepted may never reach a reader; the check runs a
- * few minutes after the write and flags the post when it did not. See
- * Syndication::verifyBluesky().
+ * Syndication instance. Bluesky's AppView shows only one edit per post, made
+ * within five minutes of posting, so an edit that putRecord accepted may never
+ * reach a reader; the check runs a few minutes after the write and flags the
+ * post when it did not. See Syndication::verifyBluesky().
  *
  * Promotion used to happen only when somebody knocked: admin/bootstrap.php,
  * admin/api.php and micropub.php each ran the scheduler inline, so a post set

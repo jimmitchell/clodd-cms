@@ -336,6 +336,87 @@ final class SyndicationTest extends TempSiteTestCase
         ));
     }
 
+    // ── Alt text on a reused embed ────────────────────────────────────────────
+
+    /** Worked out with Python's base64 and hashlib, so the encoder is not checked against itself. */
+    public function testABlobCidIsTheOneAPdsWouldGive(): void
+    {
+        $blobCid = new \ReflectionMethod(Bluesky::class, 'blobCid');
+
+        $this->assertSame(
+            'bafkreifzjut3te2nhyekklss27nh3k72ysco7y32koao5eei66wof36n5e',
+            $blobCid->invoke(null, 'hello world')
+        );
+    }
+
+    public function testAnAltTextEditReachesTheReusedEmbed(): void
+    {
+        [$embed, $images] = $this->embedOf(['one' => 'A peir', 'two' => 'A dog']);
+        $images[0]['alt'] = 'A pier';
+
+        $updated = $this->withCurrentAlt($embed, $images);
+
+        $this->assertSame(['A pier', 'A dog'], array_column($updated['images'], 'alt'));
+
+        // Only the words may move: bsky.app drops an edit that changes the rest.
+        $embed['images'][0]['alt'] = 'A pier';
+        $this->assertSame($embed, $updated);
+    }
+
+    /** The old blobs stay in their old order, so the words have to find them. */
+    public function testAltTextFollowsThePictureNotThePosition(): void
+    {
+        [$embed, $images] = $this->embedOf(['one' => 'A pier', 'two' => 'A dog']);
+        $images[1]['alt'] = 'A black dog';
+
+        $updated = $this->withCurrentAlt($embed, array_reverse($images));
+
+        $this->assertSame(['A pier', 'A black dog'], array_column($updated['images'], 'alt'));
+    }
+
+    /** The embed still holds the old picture, so the new one's words are wrong for it. */
+    public function testASwappedPictureDoesNotLendItsAltTextToTheOldOne(): void
+    {
+        [$embed]     = $this->embedOf(['one' => 'A pier']);
+        [, $swapped] = $this->embedOf(['other' => 'A dog']);
+
+        $this->assertSame($embed, $this->withCurrentAlt($embed, $swapped));
+    }
+
+    /**
+     * An images embed and the local photos it was made from.
+     *
+     * @param  array<string,string> $photos file contents => alt text
+     * @return array{array<string,mixed>, list<array{path:string,mime:string,alt:string}>}
+     */
+    private function embedOf(array $photos): array
+    {
+        $blobCid = new \ReflectionMethod(Bluesky::class, 'blobCid');
+        $items   = $images = [];
+        foreach ($photos as $bytes => $alt) {
+            $path = $this->root . '/' . $bytes . '.jpg';
+            file_put_contents($path, $bytes);
+            $images[] = ['path' => $path, 'mime' => 'image/jpeg', 'alt' => $alt];
+            $items[]  = [
+                'alt'         => $alt,
+                'image'       => ['$type' => 'blob', 'ref' => ['$link' => $blobCid->invoke(null, $bytes)]],
+                'aspectRatio' => ['width' => 4, 'height' => 3],
+            ];
+        }
+
+        return [['$type' => 'app.bsky.embed.images', 'images' => $items], $images];
+    }
+
+    /**
+     * @param  array<string,mixed>                                  $embed
+     * @param  list<array{path:string,mime:string,alt:string}>      $images
+     * @return array<string,mixed>
+     */
+    private function withCurrentAlt(array $embed, array $images): array
+    {
+        return (new \ReflectionMethod(Bluesky::class, 'withCurrentAlt'))->invoke(null, $embed, $images);
+    }
+
     // ── Forgetting a copy that is gone ────────────────────────────────────────
 
     /**
@@ -385,8 +466,9 @@ final class SyndicationTest extends TempSiteTestCase
     // ── Is the edit actually visible? ─────────────────────────────────────────
 
     /**
-     * Bluesky's AppView does not re-index an edited record, so putRecord
-     * answering 200 does not mean anybody can see the new words. The verdict is
+     * Bluesky's AppView drops any edit but a post's first, made within five
+     * minutes, so putRecord answering 200 does not mean anybody can see the new
+     * words. The verdict is
      * fetched a few minutes later, from cron, and these pin the bookkeeping that
      * gets a post into and out of that queue — the network call itself has no
      * seam to test against.

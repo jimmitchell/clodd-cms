@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.69.1] — 2026-12-19
+
+No schema change. A rebuild only moves the version number the feeds carry.
+
+### Changed
+
+- **The editor says what Bluesky does with an edit.** Bluesky launched post editing on 2026-12-17, so the note that it never re-indexes an edited post is out of date. bsky.app now shows one edit per post, made within five minutes of sharing, if it changes only the words or the alt text. The Bluesky panel says so before you save, and the "Bluesky behind" warning now says the edit was not accepted. The check behind that warning is unchanged.
+
+### Fixed
+
+- **Correcting only a photo's alt text now reaches Bluesky.** An edit reuses the pictures already there, and it was reusing their old alt text with them, so an alt-only fix was never sent. The new text is matched to each picture by its content, so a swapped or reordered photo cannot end up with another one's description.
+
+---
+
 ## [1.69.0] — 2026-12-17
 
 No schema change. Needs a full rebuild; `--css` is not enough, because the pages themselves change.
