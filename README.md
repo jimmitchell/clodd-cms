@@ -173,7 +173,7 @@ Runtime settings are stored in the SQLite `settings` table and edited through **
 | Tags | `/admin/tags.php` | Create, edit, bulk-add, and delete post tags |
 | Media | `/admin/media.php` | Upload (drag-and-drop), library, copy URL to clipboard |
 | Tools | `/admin/tools.php` | Tabbed page consolidating data movement: **Import** (WordPress XML / WXR upload — titleless items can land as asides; categories/tags auto-created; syndication suppressed; re-imports deduped by `<guid>`), **Import media** (scan every post for external `<img>` URLs, download to local media library, rewrite post HTML to `/media/` paths; idempotent), **Export** (download all posts and pages as WXR) |
-| Settings | `/admin/settings.php` | Tabbed page: **General** (site identity, content options, social/analytics credentials, custom CSS), **Micropub** (generate / revoke the bearer token for the public Micropub endpoint at `/micropub.php`), **Account** (change admin password; create the app password for MarsEdit and the REST API; set up, manage, or disable TOTP 2FA; manage passkeys), **Logs** (login attempt history and admin activity log) |
+| Settings | `/admin/settings.php` | Tabbed page: **General** (site identity, content options, social/analytics credentials, custom CSS), **Micropub** (generate / revoke the bearer token for the public Micropub endpoint at `/micropub.php`), **Account** (change admin password; create the app password for MarsEdit and the REST API; turn the REST API on or off; set up, manage, or disable TOTP 2FA; manage passkeys), **Logs** (login attempt history and admin activity log) |
 | Analytics | `/admin/analytics.php` | Views/day, top pages, devices, referrers, 404 errors; 7/30/90-day range |
 | Post preview | `/admin/post-preview.php?id={id}` | Renders any saved post through the full public theme without publishing; auth-gated, search-engine blocked |
 | XML-RPC API | `/admin/xmlrpc.php` | WordPress-compatible API for MarsEdit and similar clients |
@@ -588,7 +588,7 @@ Pre-create your categories in **Admin → Categories** to have matching client-s
 
 ## REST API
 
-The CMS exposes a lightweight REST API at `/admin/api/`. Authentication is HTTP Basic with your admin username and the app password from **Settings → Account**; the account password is refused. Rate-limiting reuses the same `login_attempts` table and lockout rules as the web login.
+The CMS exposes a lightweight REST API at `/admin/api/`. Authentication is HTTP Basic with your admin username and the app password from **Settings → Account**; the account password is refused. If nothing of yours uses it, turn it off in **Settings → Account** and every request gets a `403`. Rate-limiting reuses the same `login_attempts` table and lockout rules as the web login.
 
 **Base URL:** `/admin/api/{resource}/{id}`
 

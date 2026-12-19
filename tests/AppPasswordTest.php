@@ -146,4 +146,19 @@ final class AppPasswordTest extends TempSiteTestCase
         $this->assertStringNotContainsString('password_verify(', $source);
         $this->assertStringNotContainsString("'app_password_hash'", $source, 'nor is it a public setting');
     }
+
+    /**
+     * Off has to mean off: refused before a password is looked at, and before
+     * the scheduler or anything else runs. Never having chosen means on.
+     */
+    public function testTheRestApiSwitchComesBeforeSignIn(): void
+    {
+        $source = (string) file_get_contents(__DIR__ . '/../admin/api.php');
+
+        $switch = strpos($source, "getSetting('rest_api_enabled', '1') !== '1'");
+        $this->assertNotFalse($switch);
+        foreach (["REQUEST_METHOD'] === 'OPTIONS'", "\napi_authenticate(", 'new \CMS\Scheduler('] as $later) {
+            $this->assertGreaterThan($switch, strpos($source, $later), $later);
+        }
+    }
 }

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.73.0] — 2026-12-19
+
+No schema change. A rebuild only moves the version number the feeds carry.
+
+### Added
+
+- **The REST API can be turned off** in Settings → Account. While it is off, every request to `/admin/api/` is refused before any password is checked. It stays on unless you turn it off. MarsEdit and Micropub apps do not use it.
+
+### Fixed
+
+- **The first sign-in after a session ends no longer fails.** Opening `/admin/` directly after a timeout, or after the password was changed in another browser, showed a login form that answered "CSRF token mismatch" until you reloaded the page.
+
+---
+
 ## [1.72.0] — 2026-12-19
 
 A security release, from a review of the whole CMS. No schema change.

@@ -71,6 +71,14 @@ try {
     api_error('Internal server error', 500);
 }
 
+// ── Turned off ──────────────────────────────────────────────────────────────
+// Settings → Account → REST API. Ahead of CORS and sign-in, so that while it is
+// off no password is checked here, right or wrong. An install that has never
+// touched the setting has no row for it and stays on.
+if ($db->getSetting('rest_api_enabled', '1') !== '1') {
+    api_error('The REST API is turned off. Turn it on in Settings → Account.', 403);
+}
+
 // ── CORS ────────────────────────────────────────────────────────────────────
 // Restrict to the site's own origin. Native clients (iOS, Xcode simulator)
 // do not send an Origin header and are unaffected by CORS policy, so an

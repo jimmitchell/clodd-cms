@@ -384,6 +384,23 @@ final class AuthTest extends TempSiteTestCase
         $this->assertStringContainsString("require CMS_ROOT . '/config.php';", $bootstrap);
     }
 
+    /**
+     * sessionIsLive() destroys an ended session, so the login page has to open
+     * another before it draws a form: the token in it was saved nowhere, and
+     * the first sign-in came back "CSRF token mismatch".
+     */
+    public function testTheLoginPageOpensASessionAfterEndingOne(): void
+    {
+        $source = (string) file_get_contents(__DIR__ . '/../admin/index.php');
+
+        $ended  = strpos($source, '$auth->sessionIsLive()');
+        $opened = strpos($source, '$auth->startSession();');
+        $this->assertNotFalse($ended);
+        $this->assertNotFalse($opened);
+        $this->assertGreaterThan($ended, $opened);
+        $this->assertLessThan(strpos($source, "REQUEST_METHOD'] === 'POST'"), $opened);
+    }
+
     // ── What an address is ────────────────────────────────────────────────────
 
     /**

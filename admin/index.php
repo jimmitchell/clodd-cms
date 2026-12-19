@@ -20,6 +20,11 @@ if ($auth->sessionIsLive()) {
     exit;
 }
 
+// Ending a session leaves this request without one, and the form below needs
+// somewhere to keep its CSRF token. Without this the first sign-in after a
+// timeout or a password change was refused. Does nothing when one is open.
+$auth->startSession();
+
 // Expire a stale TOTP-pending state (5-minute window).
 if ($auth->isTotpPending() && (time() - ($_SESSION['totp_pending_at'] ?? 0)) > 300) {
     unset($_SESSION['totp_pending'], $_SESSION['totp_pending_user'], $_SESSION['totp_pending_at']);

@@ -4,6 +4,7 @@ use CMS\Helpers;
 
 /** @var string $newAppPassword */
 /** @var bool   $hasAppPassword */
+/** @var bool   $restApiOn */
 ?>
 <?php foreach ($errors as $e): ?>
     <p class="alert alert--error"><?= Helpers::e($e) ?></p>
@@ -234,6 +235,30 @@ use CMS\Helpers;
         <button type="submit" class="btn btn--danger btn--sm">Revoke app password</button>
     </form>
     <?php endif; ?>
+</div>
+
+<!-- ── REST API ─────────────────────────────────────────────────────── -->
+<div class="panel" style="margin-top:1.5rem">
+    <h2>REST API</h2>
+
+    <p style="margin-bottom:1rem">
+        <?php if ($restApiOn): ?>
+        <span class="badge badge--success">On</span>
+        &nbsp; Apps can sign in at <code>/admin/api/</code> with the app password.
+        <?php else: ?>
+        <span class="badge badge--draft">Off</span>
+        &nbsp; Every request to <code>/admin/api/</code> is refused.
+        <?php endif; ?>
+    </p>
+    <p class="form-hint" style="margin-bottom:1rem">
+        MarsEdit and Micropub apps don't use the REST API, so they work either way.
+    </p>
+
+    <form method="post" action="/admin/settings.php?tab=account">
+        <input type="hidden" name="csrf_token" value="<?= Helpers::e($csrf) ?>">
+        <input type="hidden" name="action" value="<?= $restApiOn ? 'rest_api_off' : 'rest_api_on' ?>">
+        <button type="submit" class="btn btn--secondary"><?= $restApiOn ? 'Turn off REST API' : 'Turn on REST API' ?></button>
+    </form>
 </div>
 
 <!-- ── Passkeys ─────────────────────────────────────────────────────── -->

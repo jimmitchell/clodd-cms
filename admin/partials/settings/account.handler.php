@@ -206,6 +206,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: /admin/settings.php?tab=account');
         exit;
 
+    // ── Turn the REST API on or off ───────────────────────────────────────────
+    // No password asked for, either way: on its own this lets nobody in. That
+    // takes the app password, and making one of those does ask.
+    } elseif ($action === 'rest_api_on' || $action === 'rest_api_off') {
+        $turnOn = $action === 'rest_api_on';
+        $db->upsertSetting('rest_api_enabled', $turnOn ? '1' : '0');
+        $activityLog->log('settings', 'security', null, 'REST API turned ' . ($turnOn ? 'on' : 'off'));
+        $auth->flash('REST API turned ' . ($turnOn ? 'on.' : 'off.'));
+        header('Location: /admin/settings.php?tab=account');
+        exit;
+
     // ── Remove a passkey (requires password) ─────────────────────────────────
     // Gated like totp_disable: a passkey is a sign-in credential, so adding or
     // dropping one is an account-security change, not a preference. Removing
@@ -246,6 +257,7 @@ $passkeys = $auth->getPasskeys();
 $newAppPassword = (string) ($_SESSION['app_password_new'] ?? '');
 unset($_SESSION['app_password_new']);
 $hasAppPassword = AppPassword::isSet($db);
+$restApiOn      = $db->getSetting('rest_api_enabled', '1') === '1';
 
 // Generate QR SVG when in setup mode
 $setupQrSvg = '';
