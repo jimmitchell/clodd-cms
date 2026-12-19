@@ -322,6 +322,14 @@ class SafeHttp
         '64:ff9b::/96',     // RFC 6052 NAT64
         '64:ff9b:1::/48',   // RFC 8215 local-use NAT64
         '::ffff:0:0/96',    // IPv4-mapped IPv6
+        '::/96',            // RFC 4291 IPv4-compatible IPv6, deprecated
+        '2002::/16',        // RFC 7526 6to4, which embeds an IPv4 address
+        '2001::/32',        // RFC 4380 Teredo, likewise
+        'fec0::/10',        // RFC 3879 site-local, deprecated
+        '2001:db8::/32',    // RFC 3849 documentation
+        '192.0.2.0/24',     // RFC 5737 documentation, and the two below
+        '198.51.100.0/24',
+        '203.0.113.0/24',
     ];
 
     public static function isPublicIp(string $ip): bool

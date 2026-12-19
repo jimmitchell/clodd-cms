@@ -41,6 +41,16 @@ class Media
      */
     public const DEFAULT_MAX_BYTES = 209_715_200;
 
+    /**
+     * The most pixels a picture may have before this server will open it.
+     *
+     * Opening one takes four bytes a pixel, whatever the file weighs: a 71 KB
+     * PNG took 176 MB here. Where PHP uses the system's GD, as Debian and
+     * Homebrew do, memory_limit does not count any of it. 50 million clears the
+     * 48-megapixel photos phones take.
+     */
+    public const MAX_PIXELS = 50_000_000;
+
     private Database $db;
     private string   $storageDir;
     private int      $maxBytes;
@@ -57,6 +67,34 @@ class Media
     }
 
     // ── Upload ────────────────────────────────────────────────────────────────
+
+    /**
+     * Whether GD can be let at this file. Ask before every imagecreatefrom*():
+     * the dimensions are in the first few bytes, so a picture too big to open
+     * can be turned away without opening it.
+     */
+    public static function isSafeToDecode(string $path): bool
+    {
+        $size = @getimagesize($path);
+
+        return $size !== false && $size[0] > 0 && $size[1] > 0 && $size[0] * $size[1] <= self::MAX_PIXELS;
+    }
+
+    /**
+     * Take the location and camera details out of a file just stored, or delete
+     * it: one that cannot be read that far may still be carrying them.
+     *
+     * @throws RuntimeException
+     */
+    private function stripMetadata(string $path, string $mimeType): void
+    {
+        try {
+            MediaMetadata::strip($path, $mimeType);
+        } catch (RuntimeException $e) {
+            @unlink($path);
+            throw $e;
+        }
+    }
 
     /**
      * Process a single file from $_FILES.
@@ -95,6 +133,7 @@ class Media
         if (!move_uploaded_file($file['tmp_name'], $destPath)) {
             throw new RuntimeException('Could not save the uploaded file.');
         }
+        $this->stripMetadata($destPath, $mimeType);
 
         // 5a. Generate a WebP companion for JPEG/PNG uploads (non-fatal).
         $ext = self::ALLOWED_MIME[$mimeType];
@@ -107,7 +146,7 @@ class Media
             'filename'      => $safeName,
             'original_name' => $originalName,
             'mime_type'     => $mimeType,
-            'size'          => $file['size'],
+            'size'          => (int) filesize($destPath),
         ]);
 
         return [
@@ -223,6 +262,7 @@ class Media
             }
             @unlink($tmp);
         }
+        $this->stripMetadata($destPath, $mimeType);
 
         $ext = self::ALLOWED_MIME[$mimeType];
         if (in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
@@ -233,7 +273,7 @@ class Media
             'filename'      => $safeName,
             'original_name' => $originalName,
             'mime_type'     => $mimeType,
-            'size'          => $size,
+            'size'          => (int) filesize($destPath),
             'source_url'    => $url,
         ]);
 
@@ -505,7 +545,7 @@ class Media
      */
     public function generateWebp(string $sourcePath): array
     {
-        if (!extension_loaded('gd') || !function_exists('imagewebp')) {
+        if (!extension_loaded('gd') || !function_exists('imagewebp') || !self::isSafeToDecode($sourcePath)) {
             return [];
         }
 
@@ -562,7 +602,8 @@ class Media
      */
     public static function squareWebpDataUri(string $sourcePath, int $edge): ?string
     {
-        if (!extension_loaded('gd') || !function_exists('imagewebp') || $edge < 1) {
+        if (!extension_loaded('gd') || !function_exists('imagewebp') || $edge < 1
+            || !self::isSafeToDecode($sourcePath)) {
             return null;
         }
 

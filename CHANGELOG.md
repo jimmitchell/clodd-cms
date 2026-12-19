@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.72.0] — 2026-12-19
+
+A security release, from a review of the whole CMS. No schema change.
+
+**Before you update:**
+
+- **MarsEdit and anything using the REST API stop working until you give them an app password.** Create one in Settings → Account, then enter it in each app in place of your account password. The username stays the same. Micropub and IndieAuth apps are not affected.
+- **You will be signed out of the admin once.**
+- **Run `php bin/strip-media-metadata.php`** to see which files already in the library carry location or camera details, and again with `--force` to clean them. Both as the web server's user.
+- **Copy the changed deny rule from `nginx.conf.example`** into your own configuration.
+
+### Added
+
+- **An app password** for XML-RPC and the REST API. Neither can ask for a two-factor code, so while they accepted the account password, that password alone was enough to publish. They now accept only this one, which can be replaced or revoked by itself. Only a digest of it is stored.
+- **`bin/strip-media-metadata.php`** cleans files uploaded before this release.
+
+### Security
+
+- **Uploads no longer publish where they were taken.** Originals were stored exactly as they arrived, GPS coordinates included. Location, time, device details and captions are now removed from JPEG, PNG, WebP, MP4 and QuickTime files on every upload path. Nothing is re-encoded, and the color profile and rotation are kept. A file too damaged to check is refused. HDR brightness and depth maps that phones append to a photo go too.
+- **Changing the password, or turning two-factor on or off, signs out every other browser.** It used to leave them signed in.
+- **Lockouts count a whole IPv6 network as one visitor.** Counting single addresses let one connection guess without limit. Wrong two-factor codes also have a limit across all networks together.
+- **Setting up two-factor authentication asks for the password**, and is refused while it is already on. Setup could be run over the top of a working one, replacing it.
+- **A two-factor code works once.**
+- **Wrong guesses at the password prompts in Settings → Account are limited**, like those on the login page.
+- **The login page no longer reveals whether a username exists** by how long it takes to answer.
+- **XML-RPC lockouts work in every timezone.** They never took effect when PHP was set to one west of UTC.
+- **Pictures over 50 megapixels are stored but not opened**, so a small file that unpacks to gigabytes cannot exhaust the server's memory. They are served without WebP versions.
+- **The app authorization page cannot be shown inside another site's frame.**
+- **Requests to other sites refuse more non-public IPv6 ranges**, including 6to4 and Teredo, and the documentation ranges.
+- **`phpstan.neon` and `phpstan-baseline.neon` are no longer downloadable**, once the nginx rule is in place.
+
+### Fixed
+
+- **Changing the password in Settings → Account works again.** It looked for `config.php` in the wrong folder, so every attempt failed with a message about file permissions.
+
+---
+
 ## [1.71.1] — 2026-12-19
 
 No schema change. Needs a full rebuild.

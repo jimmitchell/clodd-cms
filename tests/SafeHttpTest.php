@@ -49,6 +49,14 @@ final class SafeHttpTest extends TestCase
             'NAT64 wrapping loopback' => ['64:ff9b::7f00:1'],
             'NAT64 local-use'      => ['64:ff9b:1::1'],
             'IPv4-mapped loopback' => ['::ffff:127.0.0.1'],
+            'IPv4-compatible loopback' => ['::7f00:1'],
+            '6to4 wrapping loopback' => ['2002:7f00:1::'],
+            'Teredo'               => ['2001:0:7f00:1::'],
+            'IPv6 site-local'      => ['fec0::1'],
+            'IPv6 documentation'   => ['2001:db8::1'],
+            'TEST-NET-1'           => ['192.0.2.1'],
+            'TEST-NET-2'           => ['198.51.100.1'],
+            'TEST-NET-3'           => ['203.0.113.1'],
         ];
     }
 
@@ -79,6 +87,9 @@ final class SafeHttpTest extends TestCase
             'just below benchmark'  => ['198.17.255.255'],
             'just above benchmark'  => ['198.20.0.0'],
             'just above 6to4 relay' => ['192.88.100.1'],
+            'just above Teredo'     => ['2001:1::1'],
+            'a real 2001: network'  => ['2001:4860:4860::8888'],
+            'just above 6to4'       => ['2003::1'],
         ];
     }
 

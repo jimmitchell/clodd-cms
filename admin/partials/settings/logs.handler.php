@@ -57,6 +57,7 @@ $actionLabels = [
     '2fa_enable'     => '2FA enabled',
     '2fa_disable'    => '2FA disabled',
     '2fa_regen_codes' => '2FA backup codes regenerated',
+    'app_password'    => 'App password changed',
 ];
 
 // Auth surfaces, named as the operator meets them rather than by their scope
@@ -70,6 +71,7 @@ $scopeLabels = [
     \CMS\Auth::SCOPE_XMLRPC    => 'XML-RPC',
     \CMS\Auth::SCOPE_INDIEAUTH => 'IndieAuth',
     \CMS\Auth::SCOPE_SUBSCRIBE => 'Newsletter signup',
+    \CMS\Auth::SCOPE_REAUTH    => 'Password prompt',
 ];
 
 $typeLabels = [

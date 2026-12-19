@@ -416,7 +416,7 @@ class OgImage
      */
     private function prepareAvatar(string $path): ?\GdImage
     {
-        if (!is_file($path)) {
+        if (!is_file($path) || !Media::isSafeToDecode($path)) {
             return null;
         }
 

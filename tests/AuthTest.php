@@ -233,7 +233,8 @@ final class AuthTest extends TempSiteTestCase
     public function testSessionIsLiveAcceptsAnActiveSessionAndRefreshesLastSeen(): void
     {
         $auth = new Auth($this->authConfig, $this->db);
-        $_SESSION = ['authenticated' => true, 'last_seen' => time() - 60];
+        $auth->keepSessionAfterCredentialChange();
+        $_SESSION['last_seen'] = time() - 60;
 
         $this->assertTrue($auth->sessionIsLive());
         $this->assertSame(time(), $_SESSION['last_seen']);
@@ -253,9 +254,234 @@ final class AuthTest extends TempSiteTestCase
         $config = $this->authConfig;
         $config['admin']['session_lifetime'] = 0;
         $auth = new Auth($config, $this->db);
-        $_SESSION = ['authenticated' => true, 'last_seen' => time() - 999999];
+        $auth->keepSessionAfterCredentialChange();
+        $_SESSION['last_seen'] = time() - 999999;
 
         $this->assertTrue($auth->sessionIsLive());
+    }
+
+    // ── Sessions and the credentials behind them ──────────────────────────────
+
+    /** An Auth for an owner whose password is $password, cheap enough to test with. */
+    private function authFor(string $password): Auth
+    {
+        $config = $this->authConfig;
+        $config['admin']['password_hash'] = password_hash($password, PASSWORD_BCRYPT, ['cost' => 4]);
+
+        return new Auth($config, $this->db);
+    }
+
+    /**
+     * Someone already signed in stayed signed in through a password change,
+     * which is the one thing the change was for. session_regenerate_id() only
+     * ever touched the session doing the changing.
+     */
+    public function testChangingThePasswordEndsEveryOtherSession(): void
+    {
+        $_SESSION = [];
+        $this->assertTrue($this->authFor('old password')->login('admin', 'old password'));
+        $elsewhere = $_SESSION;
+
+        $this->assertFalse($this->authFor('new password')->sessionIsLive());
+        $this->assertSame([], $_SESSION, 'and it is cleared, not just refused');
+
+        // The browser that made the change carries on.
+        $_SESSION = $elsewhere;
+        $auth     = $this->authFor('old password');
+        $newHash  = password_hash('new password', PASSWORD_BCRYPT, ['cost' => 4]);
+        $auth->keepSessionAfterCredentialChange($newHash);
+
+        $config = $this->authConfig;
+        $config['admin']['password_hash'] = $newHash;
+        $this->assertTrue((new Auth($config, $this->db))->sessionIsLive());
+    }
+
+    public function testTurningTwoFactorOnOrOffEndsOtherSessions(): void
+    {
+        $_SESSION = [];
+        $auth = $this->authFor('password');
+        $this->assertTrue($auth->login('admin', 'password'));
+
+        $auth->enableTotp($auth->generateTotpSecret());
+        $this->assertFalse($auth->sessionIsLive());
+    }
+
+    /** A login halfway through 2FA was let in by the password, so it goes too. */
+    public function testChangingThePasswordEndsALoginWaitingForItsCode(): void
+    {
+        $_SESSION = [];
+        $auth = $this->authFor('old password');
+        $auth->enableTotp($auth->generateTotpSecret());
+        $this->assertTrue($auth->login('admin', 'old password'));
+        $this->assertTrue($auth->isTotpPending());
+
+        $this->assertFalse($this->authFor('new password')->isTotpPending());
+    }
+
+    public function testASessionWithNoRecordOfItsCredentialsIsRefused(): void
+    {
+        $auth     = new Auth($this->authConfig, $this->db);
+        $_SESSION = ['authenticated' => true, 'last_seen' => time()];
+
+        $this->assertFalse($auth->sessionIsLive());
+    }
+
+    /** With no password set nobody signs in, least of all with a blank one. */
+    public function testNoPasswordHashMeansNoLogin(): void
+    {
+        $_SESSION = [];
+        $auth = new Auth($this->authConfig, $this->db);
+
+        $this->assertFalse($auth->login('admin', ''));
+        $this->assertNotNull($auth->confirmPassword(''));
+    }
+
+    // ── The password asked for again ──────────────────────────────────────────
+
+    public function testConfirmingThePasswordIsMetered(): void
+    {
+        $auth = $this->authFor('password');
+        $this->assertNull($auth->confirmPassword('password'));
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->assertSame('Password is incorrect.', $auth->confirmPassword('guess'));
+        }
+
+        $this->assertNotNull($auth->confirmPassword('password'), 'locked, even with the right one');
+        $this->assertFalse($auth->isLockedOut('0.0.0.0', Auth::SCOPE_ADMIN), 'and only here');
+    }
+
+    /** Every account action that changes how someone signs in asks for it. */
+    public function testEveryAccountSecurityActionAsksForThePassword(): void
+    {
+        $source  = (string) file_get_contents(__DIR__ . '/../admin/partials/settings/account.handler.php');
+        $actions = ['change_password', 'totp_setup_begin', 'totp_regen_codes', 'totp_disable',
+                    'app_password_generate', 'passkey_remove'];
+
+        foreach ($actions as $action) {
+            $start = strpos($source, "\$action === '{$action}'");
+            $this->assertNotFalse($start, $action);
+            $next  = strpos($source, '} elseif ($action ===', $start);
+            $block = substr($source, $start, $next === false ? null : $next - $start);
+            $this->assertStringContainsString('confirmPassword(', $block, $action);
+        }
+        $this->assertStringNotContainsString('password_verify(', $source, 'an unmetered check');
+        $this->assertSame(2, substr_count($source, 'if ($auth->isTotpEnabled())'),
+            'neither step of setup may run over the top of a working one');
+    }
+
+    /**
+     * The handler counted directories up from itself, and went on counting the
+     * same number after it moved one deeper. Every password change then failed
+     * looking for admin/config.php, and blamed file permissions.
+     */
+    public function testThePasswordIsWrittenToTheConfigFileTheSiteReads(): void
+    {
+        $handler   = (string) file_get_contents(__DIR__ . '/../admin/partials/settings/account.handler.php');
+        $bootstrap = (string) file_get_contents(__DIR__ . '/../admin/bootstrap.php');
+
+        $this->assertStringContainsString("\$configPath = CMS_ROOT . '/config.php';", $handler);
+        $this->assertStringContainsString("require CMS_ROOT . '/config.php';", $bootstrap);
+    }
+
+    // ── What an address is ────────────────────────────────────────────────────
+
+    /**
+     * A new IPv6 address for every guess used to mean no lockout at all: 200
+     * guesses from one /64 were never refused.
+     */
+    public function testOneIpv6NetworkSharesOneBudget(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            Auth::recordFailureIn($this->db, "2001:db8:1:2::{$i}", Auth::SCOPE_ADMIN);
+        }
+
+        $this->assertTrue($this->lockedOut('2001:db8:1:2:ffff::9', Auth::SCOPE_ADMIN));
+        $this->assertFalse($this->lockedOut('2001:db8:1:3::1', Auth::SCOPE_ADMIN), 'a neighbor is not');
+    }
+
+    public function testRateLimitKey(): void
+    {
+        $this->assertSame('198.51.100.7', Auth::rateLimitKey('198.51.100.7'));
+        $this->assertSame('198.51.100.7', Auth::rateLimitKey('::ffff:198.51.100.7'));
+        $this->assertSame('2001:db8:1:2::/64', Auth::rateLimitKey('2001:db8:1:2:3:4:5:6'));
+        $this->assertSame('not an address', Auth::rateLimitKey('not an address'));
+    }
+
+    /** Guessing codes from many networks runs into a limit of its own. */
+    public function testTwoFactorFailuresAlsoAddUpAcrossNetworks(): void
+    {
+        $auth = new Auth($this->authConfig, $this->db);
+        for ($i = 0; $i < 19; $i++) {
+            $auth->recordTotpAttempt("10.0.{$i}.1", false);
+        }
+        $this->assertFalse($auth->isTotpLockedOut('10.1.0.1'));
+
+        $auth->recordTotpAttempt('10.0.99.1', false);
+        $this->assertTrue($auth->isTotpLockedOut('10.1.0.1'));
+        $this->assertFalse($auth->isLockedOut('10.1.0.1', Auth::SCOPE_ADMIN));
+    }
+
+    /** The window is measured in UTC, so the rows have to be written in it. */
+    public function testFailuresCountWhateverTimezonePhpIsIn(): void
+    {
+        $was = date_default_timezone_get();
+        try {
+            foreach (['America/Los_Angeles', 'UTC', 'Asia/Tokyo'] as $i => $zone) {
+                date_default_timezone_set($zone);
+                $ip = "198.51.100.{$i}";
+                for ($n = 0; $n < 5; $n++) {
+                    Auth::recordFailureIn($this->db, $ip, Auth::SCOPE_XMLRPC);
+                }
+                $this->assertTrue($this->lockedOut($ip, Auth::SCOPE_XMLRPC), $zone);
+
+                $left = (new Auth($this->authConfig, $this->db))->lockoutSecondsRemaining($ip, Auth::SCOPE_XMLRPC);
+                $this->assertGreaterThan(800, $left, $zone);
+                $this->assertLessThanOrEqual(900, $left, $zone);
+            }
+        } finally {
+            date_default_timezone_set($was);
+        }
+    }
+
+    /** One writer, so no surface can stamp a row its own way again. */
+    public function testOnlyAuthWritesLoginAttempts(): void
+    {
+        $root  = dirname(__DIR__);
+        $files = array_merge(
+            glob($root . '/*.php') ?: [],
+            glob($root . '/admin/*.php') ?: [],
+            glob($root . '/admin/partials/settings/*.php') ?: [],
+            glob($root . '/src/*.php') ?: [],
+        );
+        foreach ($files as $file) {
+            if (basename($file) !== 'Auth.php') {
+                $this->assertStringNotContainsString("insert('login_attempts'", (string) file_get_contents($file), $file);
+            }
+        }
+    }
+
+    // ── 2FA codes ─────────────────────────────────────────────────────────────
+
+    public function testATwoFactorCodeWorksOnce(): void
+    {
+        $auth   = new Auth($this->authConfig, $this->db);
+        $secret = $auth->generateTotpSecret();
+        $auth->enableTotp($secret);
+        $totp = \OTPHP\TOTP::createFromSecret($secret);
+        $code = $totp->now();
+
+        $this->assertFalse($auth->verifyTotp(''));
+        $this->assertTrue($auth->verifyTotp($code));
+        $this->assertFalse($auth->verifyTotp($code), 'the same code again');
+
+        // Once a later step is spent, an earlier one is no use either.
+        $this->db->upsertSetting('totp_last_step', (string) (intdiv(time(), 30) + 10));
+        $this->assertFalse($auth->verifyTotp($totp->now()));
+
+        // Setting up again starts afresh.
+        $auth->enableTotp($secret);
+        $this->assertTrue($auth->verifyTotp($totp->now()));
     }
 
     // ── Passkeys ──────────────────────────────────────────────────────────────

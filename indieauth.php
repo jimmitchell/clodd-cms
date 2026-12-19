@@ -107,11 +107,25 @@ function ia_validate_registration(string $clientId, string $redirectUri, bool $s
     return $info;
 }
 
+/**
+ * Headers for the pages a person sees. Approving here hands an app the right to
+ * publish, so no other site may put the button in a frame and steer a click on
+ * to it. Set in PHP, so it does not depend on the web server's configuration.
+ */
+function ia_html_headers(): void
+{
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store');
+    header('X-Frame-Options: DENY');
+    header("Content-Security-Policy: frame-ancestors 'none'");
+    header('Referrer-Policy: no-referrer');
+}
+
 /** Render a terminal HTML error page (used when redirecting back is unsafe). */
 function ia_error_page(string $message, int $status = 400): never
 {
     http_response_code($status);
-    header('Content-Type: text/html; charset=utf-8');
+    ia_html_headers();
     $safe = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     echo <<<HTML
 <!DOCTYPE html>
@@ -285,8 +299,7 @@ $scopeDescriptions = [
     'media'   => 'Upload files to the media endpoint',
 ];
 
-header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-store');
+ia_html_headers();
 ?>
 <!DOCTYPE html>
 <html lang="en">

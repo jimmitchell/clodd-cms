@@ -1,6 +1,9 @@
 <?php
 // View partial for Settings → Account. Variables come from account.handler.php.
 use CMS\Helpers;
+
+/** @var string $newAppPassword */
+/** @var bool   $hasAppPassword */
 ?>
 <?php foreach ($errors as $e): ?>
     <p class="alert alert--error"><?= Helpers::e($e) ?></p>
@@ -33,11 +36,10 @@ use CMS\Helpers;
                 Disconnect apps as well
             </label>
             <p style="font-size:.8125rem;color:var(--muted, #666);margin:.35rem 0 0">
-                Revokes every IndieAuth token and the Micropub token, so apps you have
-                connected stop publishing until you reconnect them. Your password also
-                signs in to the REST API and XML-RPC, so leave this on if you are
-                changing it because the old one may be known. Passkeys and two-factor
-                settings are not affected.
+                Revokes the app password, every IndieAuth token and the Micropub token,
+                so apps stop publishing until you reconnect them. Leave this on if you
+                think someone else knows your password. Other browsers are signed out
+                either way. Passkeys and two-factor settings are not affected.
             </p>
         </div>
 
@@ -62,7 +64,12 @@ use CMS\Helpers;
         <form method="post" action="/admin/settings.php?tab=account">
             <input type="hidden" name="csrf_token" value="<?= Helpers::e($csrf) ?>">
             <input type="hidden" name="action" value="totp_setup_begin">
-            <button type="submit" class="btn">Set up two-factor authentication</button>
+            <label for="confirm_pw_setup">Confirm with your password</label>
+            <input type="password" id="confirm_pw_setup" name="confirm_pw" required
+                   autocomplete="current-password" style="max-width:20rem">
+            <div style="margin-top:.75rem">
+                <button type="submit" class="btn">Set up two-factor authentication</button>
+            </div>
         </form>
 
     <?php elseif ($setupMode): ?>
@@ -170,6 +177,62 @@ use CMS\Helpers;
             </form>
         </details>
 
+    <?php endif; ?>
+</div>
+
+<!-- ── App password ─────────────────────────────────────────────────── -->
+<div class="panel" id="app-password" style="margin-top:1.5rem">
+    <h2>App Password</h2>
+
+    <p class="form-hint" style="margin-bottom:1rem">
+        MarsEdit and apps that use the REST API sign in with your username and this
+        password. They can't ask for a two-factor code, so they don't accept your
+        account password.
+    </p>
+
+    <?php if ($newAppPassword !== ''): ?>
+        <label for="new-app-password">Your new app password</label>
+        <input type="text" id="new-app-password" value="<?= Helpers::e($newAppPassword) ?>" readonly
+               style="max-width:20rem;font-family:monospace" onclick="this.select()">
+        <p class="form-hint" style="margin-bottom:1rem">
+            Copy it now. It won't be shown again.
+        </p>
+    <?php elseif (!$hasAppPassword): ?>
+        <p style="margin-bottom:1rem">
+            No app password is set, so these apps can't sign in.
+        </p>
+    <?php endif; ?>
+
+    <?php if ($hasAppPassword): ?>
+    <details>
+        <summary style="cursor:pointer;font-weight:600;margin-bottom:.5rem">
+            Replace app password
+        </summary>
+        <p class="form-hint" style="margin-bottom:.75rem">
+            The current one stops working right away.
+        </p>
+    <?php endif; ?>
+        <form method="post" action="/admin/settings.php?tab=account">
+            <input type="hidden" name="csrf_token" value="<?= Helpers::e($csrf) ?>">
+            <input type="hidden" name="action" value="app_password_generate">
+            <label for="confirm_pw_app">Confirm with your password</label>
+            <input type="password" id="confirm_pw_app" name="confirm_pw" required
+                   autocomplete="current-password" style="max-width:20rem">
+            <div style="margin-top:.75rem">
+                <button type="submit" class="btn btn--secondary">
+                    <?= $hasAppPassword ? 'Replace app password' : 'Create app password' ?>
+                </button>
+            </div>
+        </form>
+    <?php if ($hasAppPassword): ?>
+    </details>
+
+    <form method="post" action="/admin/settings.php?tab=account" style="margin-top:1rem"
+          onsubmit="return confirm('Revoke the app password? MarsEdit and REST API apps will stop working until you create a new one.')">
+        <input type="hidden" name="csrf_token" value="<?= Helpers::e($csrf) ?>">
+        <input type="hidden" name="action" value="app_password_revoke">
+        <button type="submit" class="btn btn--danger btn--sm">Revoke app password</button>
+    </form>
     <?php endif; ?>
 </div>
 

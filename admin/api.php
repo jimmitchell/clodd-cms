@@ -28,7 +28,8 @@ declare(strict_types=1);
  *   GET    /admin/api/tags               list tags
  *   GET    /admin/api/settings           site settings (read-only)
  *
- * Auth: HTTP Basic — same username/password as the admin panel.
+ * Auth: HTTP Basic — the admin username with the app password from
+ * Settings → Account. The account password is refused: see CMS\AppPassword.
  * Rate-limiting uses the login_attempts table under its own 'api' scope, so a
  * broken API client cannot lock the owner out of the admin login.
  */
@@ -157,7 +158,7 @@ function page_to_array(\CMS\Page $page): array
 }
 
 // ── Basic Auth ───────────────────────────────────────────────────────────────
-// Verifies credentials against config.php and applies the same lockout rules as
+// Verifies the app password and applies the same lockout rules as
 // the admin login form, counted separately under the 'api' scope.
 
 function api_authenticate(array $config, \CMS\Database $db): void
@@ -173,17 +174,10 @@ function api_authenticate(array $config, \CMS\Database $db): void
     $user = $_SERVER['PHP_AUTH_USER'] ?? '';
     $pass = $_SERVER['PHP_AUTH_PW']   ?? '';
 
-    $expectedUser = $config['admin']['username']      ?? '';
-    $hash         = $config['admin']['password_hash'] ?? '';
-
-    $ok = hash_equals($expectedUser, $user)
-        && $hash !== ''
-        && password_verify($pass, $hash);
-
-    if (!$ok) {
+    if (!\CMS\AppPassword::matches($db, $config, $user, $pass)) {
         \CMS\Auth::recordFailureIn($db, $ip, \CMS\Auth::SCOPE_API);
         header('WWW-Authenticate: Basic realm="CMS API"');
-        api_error('Unauthorized', 401);
+        api_error('Incorrect username or app password. Create an app password in Settings → Account.', 401);
     }
 }
 

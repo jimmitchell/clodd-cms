@@ -261,25 +261,25 @@ parameters:
 		-
 			message: '#^Variable \$activityLog might not be defined\.$#'
 			identifier: variable.undefined
-			count: 6
+			count: 8
 			path: admin/partials/settings/account.handler.php
 
 		-
 			message: '#^Variable \$auth might not be defined\.$#'
 			identifier: variable.undefined
-			count: 14
+			count: 26
 			path: admin/partials/settings/account.handler.php
 
 		-
 			message: '#^Variable \$db might not be defined\.$#'
 			identifier: variable.undefined
-			count: 6
+			count: 11
 			path: admin/partials/settings/account.handler.php
 
 		-
 			message: '#^Variable \$csrf might not be defined\.$#'
 			identifier: variable.undefined
-			count: 8
+			count: 10
 			path: admin/partials/settings/account.view.php
 
 		-

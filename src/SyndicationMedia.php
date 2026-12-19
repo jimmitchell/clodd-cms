@@ -80,7 +80,7 @@ final class SyndicationMedia
             return $bytes === false ? null : ['bytes' => $bytes, 'mime' => $mime];
         }
 
-        if (!extension_loaded('gd')) {
+        if (!extension_loaded('gd') || !Media::isSafeToDecode($path)) {
             return null;
         }
 

@@ -848,19 +848,11 @@ class XmlRpcServer
         $username = (string) ($params[$userIdx] ?? '');
         $password = (string) ($params[$passIdx] ?? '');
 
-        $cfgUser = $this->config['admin']['username'] ?? '';
-        $cfgHash = $this->config['admin']['password_hash'] ?? '';
-
-        $ok = hash_equals($cfgUser, $username) && password_verify($password, $cfgHash);
-
-        if (!$ok) {
-            $this->db->insert('login_attempts', [
-                'ip'           => $ip,
-                'scope'        => \CMS\Auth::SCOPE_XMLRPC,
-                'success'      => 0,
-                'attempted_at' => date('Y-m-d H:i:s'),
-            ]);
-            $this->fault(403, 'Forbidden: incorrect username or password.');
+        // The app password only, never the account one — see AppPassword. The
+        // message is the same whatever was wrong, so it names the fix for all.
+        if (!AppPassword::matches($this->db, $this->config, $username, $password)) {
+            Auth::recordFailureIn($this->db, $ip, Auth::SCOPE_XMLRPC);
+            $this->fault(403, 'Incorrect username or app password. Create an app password in Settings → Account.');
         }
     }
 
@@ -1273,19 +1265,27 @@ class XmlRpcServer
             $this->fault(500, 'Failed to write media file.');
         }
 
+        $path = $mediaDir . '/' . $filename;
+        try {
+            MediaMetadata::strip($path, $mimeType);
+        } catch (\RuntimeException $e) {
+            @unlink($path);
+            $this->fault(400, $e->getMessage());
+        }
+
         // The WebP companions every other upload path writes. Without them an
         // image posted from MarsEdit renders as a bare <img> forever, because
         // ImageTag::render() falls back when the companions are missing — the
         // whole responsive pipeline quietly skipped a whole upload route.
         if (in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
-            (new Media($this->db, $mediaDir, $maxBytes))->generateWebp($mediaDir . '/' . $filename);
+            (new Media($this->db, $mediaDir, $maxBytes))->generateWebp($path);
         }
 
         $id = $this->db->insert('media', [
             'filename'      => $filename,
             'original_name' => $originalName,
             'mime_type'     => $mimeType,
-            'size'          => strlen($bits),
+            'size'          => (int) filesize($path),
             'uploaded_at'   => date('Y-m-d H:i:s'),
         ]);
 

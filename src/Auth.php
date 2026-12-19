@@ -69,35 +69,107 @@ class Auth
             return false;
         }
 
-        $expectedUser = $this->config['admin']['username'] ?? '';
-        $hash         = $this->config['admin']['password_hash'] ?? '';
-
-        // hash_equals rather than ===, matching api.php and XmlRpcServer: a
-        // short-circuiting compare here leaks the username through timing,
-        // because password_verify() only runs once the name is right and it is
-        // by far the slower of the two.
-        $ok = hash_equals($expectedUser, $username)
-            && $hash !== ''
-            && password_verify($password, $hash);
+        // Both halves always run. Chained with &&, password_verify() ran only
+        // once the name was right, and at ~350ms against nothing at all the
+        // delay told a stranger they had found the username.
+        $userOk = hash_equals((string) ($this->config['admin']['username'] ?? ''), $username);
+        $passOk = $this->passwordMatches($password);
+        $ok     = $userOk && $passOk;
 
         $this->recordAttempt($ip, $ok);
 
         if ($ok) {
-            session_regenerate_id(true);
             if ($this->isTotpEnabled()) {
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_regenerate_id(true);
+                }
                 $_SESSION['totp_pending']      = true;
                 $_SESSION['totp_pending_user'] = $username;
                 $_SESSION['totp_pending_at']   = time();
+                $_SESSION['credentials']       = $this->credentialFingerprint();
                 $_SESSION['csrf_token']        = $this->generateToken();
             } else {
-                $_SESSION['authenticated'] = true;
-                $_SESSION['last_seen']     = time();
-                $_SESSION['user']          = $username;
-                $_SESSION['csrf_token']    = $this->generateToken();
+                $this->openSession($username);
             }
         }
 
         return $ok;
+    }
+
+    /** Whether this is the account password. Takes as long when none is set. */
+    private function passwordMatches(string $password): bool
+    {
+        $hash = (string) ($this->config['admin']['password_hash'] ?? '');
+
+        // A real hash of nothing in particular, at the cost the CMS uses.
+        $against = $hash !== '' ? $hash : '$2y$12$abcdefghijklmnopqrstuuJ9kq1vJ8oQ3zZp0m1rXv7Yc5Wd2eFgK';
+
+        return password_verify($password, $against) && $hash !== '';
+    }
+
+    /**
+     * Ask for the account password again before an account-security change.
+     * Returns the message to show, or null when the password is right.
+     *
+     * Metered like every other password check: from a live session an uncounted
+     * one is a free way to guess the password that session does not know.
+     */
+    public function confirmPassword(string $password): ?string
+    {
+        $ip = $this->clientIp();
+
+        if ($this->isLockedOut($ip, self::SCOPE_REAUTH)) {
+            return 'Too many wrong passwords. Try again later.';
+        }
+        if (!$this->passwordMatches($password)) {
+            self::recordFailureIn($this->db, $ip, self::SCOPE_REAUTH);
+            return 'Password is incorrect.';
+        }
+
+        return null;
+    }
+
+    /** Make this session the signed-in one, under a new id. */
+    private function openSession(string $username): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        $_SESSION['authenticated'] = true;
+        $_SESSION['last_seen']     = time();
+        $_SESSION['user']          = $username;
+        $_SESSION['credentials']   = $this->credentialFingerprint();
+        $_SESSION['csrf_token']    = $this->generateToken();
+    }
+
+    /**
+     * Keep this session signed in across a change of password or 2FA, which
+     * signs every other one out. See sessionIsLive().
+     *
+     * @param string|null $passwordHash the new hash, when config.php has just
+     *                                  been rewritten and ours is the old one
+     */
+    public function keepSessionAfterCredentialChange(?string $passwordHash = null): void
+    {
+        if ($passwordHash !== null) {
+            $this->config['admin']['password_hash'] = $passwordHash;
+        }
+        $this->openSession((string) ($_SESSION['user'] ?? $this->config['admin']['username'] ?? 'admin'));
+    }
+
+    /** What the owner signs in with, reduced to something to compare. */
+    private function credentialFingerprint(): string
+    {
+        return hash('sha256', implode("\0", [
+            (string) ($this->config['admin']['password_hash'] ?? ''),
+            $this->db->getSetting('totp_enabled', '0'),
+            $this->db->getSetting('totp_secret', ''),
+        ]));
+    }
+
+    private function credentialsUnchanged(): bool
+    {
+        return hash_equals($this->credentialFingerprint(), (string) ($_SESSION['credentials'] ?? ''));
     }
 
     /** Destroy the session and redirect to login. */
@@ -182,6 +254,15 @@ class Auth
             return false;
         }
 
+        // A session is good for the password and 2FA it was opened with. Other
+        // browsers' sessions are separate files that nothing here can reach, so
+        // each one finds out for itself. Without this, changing the password
+        // left anyone already signed in exactly where they were.
+        if (!$this->credentialsUnchanged()) {
+            $this->destroySession();
+            return false;
+        }
+
         $_SESSION['last_seen'] = time();
 
         return true;
@@ -252,6 +333,35 @@ class Auth
      * is not penalised. Sheer volume is nginx's `subscribe` zone's job.
      */
     public const SCOPE_SUBSCRIBE = 'subscribe';
+    /** Settings → Account: the password asked for again. See confirmPassword(). */
+    public const SCOPE_REAUTH    = 'reauth';
+
+    /**
+     * Wrong 2FA codes allowed from everywhere at once, as a multiple of the
+     * per-address limit. See isTotpLockedOut().
+     */
+    private const TOTP_GLOBAL_FACTOR = 4;
+
+    /**
+     * The address a limit is counted against.
+     *
+     * One IPv6 customer is handed a /64 at the least, 18 quintillion addresses,
+     * so counting them singly counted nothing: a new one for each guess was
+     * never locked out. The whole /64 shares a budget, as one IPv4 address does.
+     */
+    public static function rateLimitKey(string $ip): string
+    {
+        $packed = @inet_pton($ip);
+        if ($packed === false || strlen($packed) !== 16) {
+            return $ip;
+        }
+        // An IPv4 client on a dual-stack socket: ::ffff:a.b.c.d
+        if (str_starts_with($packed, str_repeat("\0", 10) . "\xFF\xFF")) {
+            return (string) inet_ntop(substr($packed, 12));
+        }
+
+        return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
+    }
 
     /** Returns true if the IP is currently locked out for the given scope. */
     public function isLockedOut(string $ip, string $scope = self::SCOPE_ADMIN): bool
@@ -275,7 +385,7 @@ class Auth
                 AND scope = :scope
                 AND success = 0
                 AND attempted_at >= datetime('now', :window)",
-            ['ip' => $ip, 'scope' => $scope, 'window' => "-{$lockoutMinutes} minutes"]
+            ['ip' => self::rateLimitKey($ip), 'scope' => $scope, 'window' => "-{$lockoutMinutes} minutes"]
         );
 
         return ($row['cnt'] ?? 0) >= $maxAttempts;
@@ -284,7 +394,22 @@ class Auth
     /** Record a failed attempt against a scope. Usable without an Auth instance. */
     public static function recordFailureIn(Database $db, string $ip, string $scope): void
     {
-        $db->insert('login_attempts', ['ip' => $ip, 'scope' => $scope, 'success' => 0]);
+        self::recordAttemptIn($db, $ip, $scope, false);
+    }
+
+    /**
+     * Record an attempt either way. The only writer of login_attempts: the time
+     * is the column's own UTC default, which is what the window is measured in.
+     * XML-RPC once wrote PHP's local time instead, and west of UTC every failure
+     * was already too old to count.
+     */
+    public static function recordAttemptIn(Database $db, string $ip, string $scope, bool $success): void
+    {
+        $db->insert('login_attempts', [
+            'ip'      => self::rateLimitKey($ip),
+            'scope'   => $scope,
+            'success' => $success ? 1 : 0,
+        ]);
     }
 
     /** Return the number of seconds remaining in a lockout (0 if not locked). */
@@ -301,7 +426,7 @@ class Auth
               ORDER BY attempted_at DESC
               LIMIT 1 OFFSET :offset",
             [
-                'ip'     => $ip,
+                'ip'     => self::rateLimitKey($ip),
                 'scope'  => $scope,
                 'window' => "-{$lockoutMinutes} minutes",
                 'offset' => $maxAttempts - 1,
@@ -312,7 +437,7 @@ class Auth
             return 0;
         }
 
-        $lockoutEnds = strtotime($row['attempted_at']) + ($lockoutMinutes * 60);
+        $lockoutEnds = strtotime($row['attempted_at'] . ' UTC') + ($lockoutMinutes * 60);
         $remaining   = $lockoutEnds - time();
         return max(0, $remaining);
     }
@@ -326,7 +451,7 @@ class Auth
 
     public function isTotpPending(): bool
     {
-        return !empty($_SESSION['totp_pending']);
+        return !empty($_SESSION['totp_pending']) && $this->credentialsUnchanged();
     }
 
     public function completeTotpLogin(): void
@@ -335,14 +460,8 @@ class Auth
         unset($_SESSION['totp_pending'], $_SESSION['totp_pending_user'], $_SESSION['totp_pending_at']);
 
         // The ID carried through the 2FA step becomes a fully authenticated one
-        // here, so it is rotated at the moment the privilege changes — the same
-        // point login() and the passkey path rotate theirs.
-        session_regenerate_id(true);
-
-        $_SESSION['authenticated'] = true;
-        $_SESSION['last_seen']     = time();
-        $_SESSION['user']          = $user;
-        $_SESSION['csrf_token']    = $this->generateToken();
+        // here, so openSession() rotates it at the moment the privilege changes.
+        $this->openSession($user);
     }
 
     public function generateTotpSecret(): string
@@ -373,18 +492,49 @@ class Auth
         return $totp->getProvisioningUri();
     }
 
+    /**
+     * Check a 2FA code and use it up.
+     *
+     * A code stays valid for its whole 30 seconds, so one seen over a shoulder
+     * or caught by a phishing page could be used again right behind the owner.
+     * The step it belongs to is remembered, and only a later one is accepted.
+     */
     public function verifyTotp(string $code): bool
     {
         $secret = $this->db->getSetting('totp_secret', '');
-        if ($secret === '') {
+        if ($secret === '' || $code === '') {
             return false;
         }
         $totp = \OTPHP\TOTP::createFromSecret($secret);
-        return $totp->verify($code, null, 1);
+        $now  = time();
+
+        // A second either way, for a code typed as it rolls over.
+        foreach ([$now, $now - 1, $now + 1] as $at) {
+            if (hash_equals($totp->at($at), $code)) {
+                return $this->spendTotpStep(intdiv($at, $totp->getPeriod()));
+            }
+        }
+
+        return false;
+    }
+
+    /** Claim a time step. One statement, so two requests cannot both have it. */
+    private function spendTotpStep(int $step): bool
+    {
+        $this->db->exec("INSERT OR IGNORE INTO settings (key, value) VALUES ('totp_last_step', '0')");
+
+        return $this->db->update(
+            'settings',
+            ['value' => (string) $step],
+            "key = 'totp_last_step' AND CAST(value AS INTEGER) < :step",
+            ['step' => $step]
+        ) === 1;
     }
 
     public function enableTotp(string $secret): void
     {
+        // Steps used with another secret say nothing about this one.
+        $this->db->upsertSetting('totp_last_step', '0');
         $this->db->upsertSetting('totp_secret', $secret);
         $this->db->upsertSetting('totp_enabled', '1');
     }
@@ -434,27 +584,42 @@ class Auth
         return false;
     }
 
+    /**
+     * Locked out by this address's failures, or by everyone's together.
+     *
+     * The second limit is safe here and would not be on the password form. Only
+     * someone who already has the password reaches this step, so a stranger
+     * cannot use it to keep the owner out, while whoever does have it cannot
+     * carry on guessing by moving between networks. A passkey still works.
+     */
     public function isTotpLockedOut(string $ip): bool
     {
-        return $this->isLockedOut($ip, self::SCOPE_TOTP);
+        if ($this->isLockedOut($ip, self::SCOPE_TOTP)) {
+            return true;
+        }
+
+        $perAddress = (int) ($this->config['security']['max_login_attempts'] ?? 5);
+        $minutes    = (int) ($this->config['security']['lockout_minutes'] ?? 15);
+        $row        = $this->db->selectOne(
+            "SELECT COUNT(*) AS cnt
+               FROM login_attempts
+              WHERE scope = :scope
+                AND success = 0
+                AND attempted_at >= datetime('now', :window)",
+            ['scope' => self::SCOPE_TOTP, 'window' => "-{$minutes} minutes"]
+        );
+
+        return (int) ($row['cnt'] ?? 0) >= $perAddress * self::TOTP_GLOBAL_FACTOR;
     }
 
     public function recordTotpAttempt(string $ip, bool $success): void
     {
-        $this->db->insert('login_attempts', [
-            'ip'      => $ip,
-            'scope'   => self::SCOPE_TOTP,
-            'success' => $success ? 1 : 0,
-        ]);
+        self::recordAttemptIn($this->db, $ip, self::SCOPE_TOTP, $success);
     }
 
     private function recordAttempt(string $ip, bool $success): void
     {
-        $this->db->insert('login_attempts', [
-            'ip'      => $ip,
-            'scope'   => self::SCOPE_ADMIN,
-            'success' => $success ? 1 : 0,
-        ]);
+        self::recordAttemptIn($this->db, $ip, self::SCOPE_ADMIN, $success);
     }
 
     // ── Passkeys (WebAuthn) ───────────────────────────────────────────────────
@@ -630,11 +795,7 @@ class Auth
         );
 
         // Complete the login session.
-        session_regenerate_id(true);
-        $_SESSION['authenticated'] = true;
-        $_SESSION['last_seen']     = time();
-        $_SESSION['user']          = $this->config['admin']['username'] ?? 'admin';
-        $_SESSION['csrf_token']    = $this->generateToken();
+        $this->openSession((string) ($this->config['admin']['username'] ?? 'admin'));
 
         return true;
     }

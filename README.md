@@ -173,7 +173,7 @@ Runtime settings are stored in the SQLite `settings` table and edited through **
 | Tags | `/admin/tags.php` | Create, edit, bulk-add, and delete post tags |
 | Media | `/admin/media.php` | Upload (drag-and-drop), library, copy URL to clipboard |
 | Tools | `/admin/tools.php` | Tabbed page consolidating data movement: **Import** (WordPress XML / WXR upload — titleless items can land as asides; categories/tags auto-created; syndication suppressed; re-imports deduped by `<guid>`), **Import media** (scan every post for external `<img>` URLs, download to local media library, rewrite post HTML to `/media/` paths; idempotent), **Export** (download all posts and pages as WXR) |
-| Settings | `/admin/settings.php` | Tabbed page: **General** (site identity, content options, social/analytics credentials, custom CSS), **Micropub** (generate / revoke the bearer token for the public Micropub endpoint at `/micropub.php`), **Account** (change admin password; set up, manage, or disable TOTP 2FA; manage passkeys), **Logs** (login attempt history and admin activity log) |
+| Settings | `/admin/settings.php` | Tabbed page: **General** (site identity, content options, social/analytics credentials, custom CSS), **Micropub** (generate / revoke the bearer token for the public Micropub endpoint at `/micropub.php`), **Account** (change admin password; create the app password for MarsEdit and the REST API; set up, manage, or disable TOTP 2FA; manage passkeys), **Logs** (login attempt history and admin activity log) |
 | Analytics | `/admin/analytics.php` | Views/day, top pages, devices, referrers, 404 errors; 7/30/90-day range |
 | Post preview | `/admin/post-preview.php?id={id}` | Renders any saved post through the full public theme without publishing; auth-gated, search-engine blocked |
 | XML-RPC API | `/admin/xmlrpc.php` | WordPress-compatible API for MarsEdit and similar clients |
@@ -183,9 +183,12 @@ Runtime settings are stored in the SQLite `settings` table and edited through **
 
 - CSRF token on every form POST
 - Passwords hashed with bcrypt cost 12
-- IP-based and username-based login rate limiting: 5 attempts → 15-minute lockout (applies to TOTP verification and XML-RPC auth too)
+- Login rate limiting by IP address (by /64 network on IPv6): 5 attempts → 15-minute lockout, counted separately for each way of signing in
+- Separate app password for XML-RPC and the REST API, which cannot ask for a 2FA code and so refuse the account password
+- Changing the password or the 2FA settings signs out every other browser
+- Location, time and device details removed from photos and videos on upload, without re-encoding them
 - Sessions: `HttpOnly`, `Secure`, `SameSite=Strict`
-- Optional TOTP two-factor authentication (RFC 6238); pending state expires after 5 minutes; backup codes generated on setup; rate-limited independently from the password step
+- Optional TOTP two-factor authentication (RFC 6238); pending state expires after 5 minutes; backup codes generated on setup; each code works once; rate-limited independently from the password step
 - Nginx blocks direct access to `src/`, `templates/`, `data/`, `content/`, `vendor/`, `bin/`, and `config.php`
 - Separate Content-Security-Policy headers for admin (allows `unsafe-inline` for EasyMDE) and public pages (strict)
 
@@ -350,7 +353,7 @@ TOTP-based 2FA can be enabled per account from **Admin → Account**.
 - Regenerate backup codes at any time from the Account page (requires password confirmation)
 - Disable 2FA from the Account page (requires password confirmation)
 
-TOTP verification attempts are rate-limited separately from the password step using the same thresholds (5 failures → 15-minute lockout per IP).
+TOTP verification attempts are rate-limited separately from the password step using the same thresholds (5 failures → 15-minute lockout per IP), with a further limit of 20 failures from all addresses together.
 
 ---
 
@@ -486,7 +489,7 @@ The CMS exposes a WordPress-compatible XML-RPC API at `/admin/xmlrpc.php`. In Ma
 
 1. **Add Blog** → choose **WordPress**
 2. **Endpoint URL:** `https://example.com/admin/xmlrpc.php`
-3. **Username / Password:** your admin credentials
+3. **Username / Password:** your admin username and the app password from **Settings → Account**
 
 MarsEdit will show both a **Posts** and a **Pages** section. All post and page CRUD operations, media uploads, and the media library work from MarsEdit. The endpoint also supports the MetaWeblog API (for clients that prefer it) at the same URL.
 
@@ -585,7 +588,7 @@ Pre-create your categories in **Admin → Categories** to have matching client-s
 
 ## REST API
 
-The CMS exposes a lightweight REST API at `/admin/api/`. Authentication is HTTP Basic with the same admin credentials used for the panel. Rate-limiting reuses the same `login_attempts` table and lockout rules as the web login.
+The CMS exposes a lightweight REST API at `/admin/api/`. Authentication is HTTP Basic with your admin username and the app password from **Settings → Account**; the account password is refused. Rate-limiting reuses the same `login_attempts` table and lockout rules as the web login.
 
 **Base URL:** `/admin/api/{resource}/{id}`
 

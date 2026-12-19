@@ -203,11 +203,7 @@ if ($action === 'passkey_auth' && $method === 'POST') {
         passkey_error($e->getMessage(), 400);
     }
 
-    $db->insert('login_attempts', [
-        'ip'      => $ip,
-        'scope'   => \CMS\Auth::SCOPE_PASSKEY,
-        'success' => $ok ? 1 : 0,
-    ]);
+    \CMS\Auth::recordAttemptIn($db, $ip, \CMS\Auth::SCOPE_PASSKEY, $ok);
 
     if ($ok) {
         $activityLog->log('passkey_login', 'security', null, 'Authenticated via passkey');

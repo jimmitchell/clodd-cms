@@ -81,7 +81,7 @@ server {
     # PHAR, the dependency lockfile, the exact CMS version, and the server's own
     # nginx config are all downloadable. Anchored to the root and to whole
     # filenames so nested content (apps/, docs/, post URLs) is unaffected.
-    location ~* ^/(composer(\.(json|lock))?|VERSION|Dockerfile|docker-compose\.yml|nginx\.conf\.example|phpunit\.xml|[^/]+\.md|[^/]+\.nginx\.conf)$ {
+    location ~* ^/(composer(\.(json|lock))?|VERSION|Dockerfile|docker-compose\.yml|nginx\.conf\.example|phpunit\.xml|phpstan[^/]*\.neon|[^/]+\.md|[^/]+\.nginx\.conf)$ {
         deny all;
         return 403;
     }

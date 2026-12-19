@@ -2,6 +2,7 @@
 // POST handler + GET-side data prep for Settings → Account.
 // Included from admin/settings.php after auth check. Exits on POST success.
 
+use CMS\AppPassword;
 use OTPHP\TOTP;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
@@ -22,8 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($currentPw === '' || $newPw === '' || $confirmPw === '') {
             $errors[] = 'All fields are required.';
-        } elseif (!password_verify($currentPw, $config['admin']['password_hash'] ?? '')) {
-            $errors[] = 'Current password is incorrect.';
+        } elseif (($problem = $auth->confirmPassword($currentPw)) !== null) {
+            $errors[] = $problem;
         } elseif ($newPw !== $confirmPw) {
             $errors[] = 'New passwords do not match.';
         } elseif (strlen($newPw) < 12) {
@@ -32,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($errors)) {
             $hash       = password_hash($newPw, PASSWORD_BCRYPT, ['cost' => 12]);
-            $configPath = dirname(__DIR__, 2) . '/config.php';
+            $configPath = CMS_ROOT . '/config.php';
             $fp         = fopen($configPath, 'r');
             if ($fp === false || !flock($fp, LOCK_EX)) {
                 if ($fp !== false) { fclose($fp); }
@@ -69,18 +70,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if ($tmp !== false && file_exists($tmp)) { unlink($tmp); }
                         $errors[] = 'Could not write config.php — check file permissions.';
                     } else {
-                        // Rotate the session identifier and CSRF token so a
-                        // session captured before the change cannot be replayed
-                        // with it. `true` drops the old session file, which also
-                        // invalidates any other browser still holding that id.
-                        session_regenerate_id(true);
-                        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-                        $_SESSION['last_seen']  = time();
+                        // OPcache can go on serving the old config.php for a
+                        // couple of seconds, long enough for the page this
+                        // redirects to to compare the session against the old
+                        // password and sign the owner out.
+                        if (function_exists('opcache_invalidate')) {
+                            @opcache_invalidate($configPath, true);
+                        }
 
-                        // The password is also the REST API and XML-RPC
-                        // credential, so a change made in response to a
-                        // suspected compromise has to be able to take the
-                        // separately-issued publishing tokens with it.
+                        // Every other session ends at its next request, because
+                        // it was opened with the old password. This one carries on.
+                        $auth->keepSessionAfterCredentialChange($hash);
+
+                        // A change made because the account may be compromised
+                        // has to be able to take the separately issued
+                        // publishing credentials with it.
                         $revoked = 0;
                         if (!empty($_POST['revoke_tokens'])) {
                             $revoked = (new \CMS\IndieAuth($db))->revokeAllTokens();
@@ -88,13 +92,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $db->upsertSetting('micropub_token', '');
                                 $revoked++;
                             }
+                            if (AppPassword::isSet($db)) {
+                                AppPassword::revoke($db);
+                                $revoked++;
+                            }
                             $activityLog->log('settings', 'security', null, "all app tokens revoked ({$revoked})");
                         }
 
                         $activityLog->log('password', 'account');
                         $auth->flash($revoked > 0
-                            ? "Password changed. {$revoked} app token(s) revoked."
-                            : 'Password changed successfully.');
+                            ? 'Password changed. Other browsers are signed out and apps are disconnected.'
+                            : 'Password changed. Other browsers are signed out.');
                         header('Location: /admin/settings.php?tab=account');
                         exit;
                     }
@@ -102,12 +110,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
-    // ── Begin 2FA setup: generate secret, store in session, redirect ──────────
+    // ── Begin 2FA setup (requires password) ───────────────────────────────────
+    // Setting up over the top of a working setup replaces it, which is turning
+    // it off by another name, and turning it off has always asked for the
+    // password. So this asks too, and refuses while 2FA is on.
     } elseif ($action === 'totp_setup_begin') {
-        $_SESSION['totp_setup_secret']    = $auth->generateTotpSecret();
-        $_SESSION['totp_setup_secret_ts'] = time();
-        header('Location: /admin/settings.php?tab=account');
-        exit;
+        if ($auth->isTotpEnabled()) {
+            $errors[] = 'Two-factor authentication is already on. Turn it off first to set it up again.';
+        } elseif (($problem = $auth->confirmPassword($_POST['confirm_pw'] ?? '')) !== null) {
+            $errors[] = $problem;
+        } else {
+            $_SESSION['totp_setup_secret']    = $auth->generateTotpSecret();
+            $_SESSION['totp_setup_secret_ts'] = time();
+            header('Location: /admin/settings.php?tab=account');
+            exit;
+        }
 
     // ── Confirm 2FA setup: verify code, enable, generate backup codes ─────────
     } elseif ($action === 'totp_setup_confirm') {
@@ -118,14 +135,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         $code = trim($_POST['totp_code'] ?? '');
 
-        if ($secret === '') {
+        if ($auth->isTotpEnabled()) {
+            $errors[] = 'Two-factor authentication is already on. Turn it off first to set it up again.';
+        } elseif ($secret === '') {
             $errors[] = 'Setup session expired. Please start again.';
         } else {
             $totp = TOTP::createFromSecret($secret);
             if ($totp->verify($code, null, 1)) {
                 $auth->enableTotp($secret);
+                $auth->keepSessionAfterCredentialChange();
                 $_SESSION['totp_new_codes'] = $auth->generateBackupCodes();
-                unset($_SESSION['totp_setup_secret']);
+                unset($_SESSION['totp_setup_secret'], $_SESSION['totp_setup_secret_ts']);
                 $activityLog->log('2fa_enable', 'account');
                 $auth->flash('Two-factor authentication enabled.', 'success');
                 header('Location: /admin/settings.php?tab=account');
@@ -137,9 +157,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── Regenerate backup codes (requires password) ───────────────────────────
     } elseif ($action === 'totp_regen_codes') {
-        $pw = $_POST['confirm_pw'] ?? '';
-        if (!password_verify($pw, $config['admin']['password_hash'] ?? '')) {
-            $errors[] = 'Password is incorrect.';
+        if (($problem = $auth->confirmPassword($_POST['confirm_pw'] ?? '')) !== null) {
+            $errors[] = $problem;
         } else {
             $_SESSION['totp_new_codes'] = $auth->generateBackupCodes();
             $activityLog->log('2fa_regen_codes', 'account');
@@ -155,11 +174,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // ── Disable 2FA (requires password) ──────────────────────────────────────
     } elseif ($action === 'totp_disable') {
-        $pw = $_POST['confirm_pw'] ?? '';
-        if (!password_verify($pw, $config['admin']['password_hash'] ?? '')) {
-            $errors[] = 'Password is incorrect.';
+        if (($problem = $auth->confirmPassword($_POST['confirm_pw'] ?? '')) !== null) {
+            $errors[] = $problem;
         } else {
             $auth->disableTotp();
+            $auth->keepSessionAfterCredentialChange();
             unset($_SESSION['totp_setup_secret'], $_SESSION['totp_setup_secret_ts']);
             $activityLog->log('2fa_disable', 'account');
             $auth->flash('Two-factor authentication disabled.', 'success');
@@ -167,14 +186,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         }
 
+    // ── App password (creating one requires the password) ─────────────────────
+    // Creating one hands out the right to publish, so it is gated like a
+    // passkey. Turning it off only takes access away, so it is not.
+    } elseif ($action === 'app_password_generate') {
+        if (($problem = $auth->confirmPassword($_POST['confirm_pw'] ?? '')) !== null) {
+            $errors[] = $problem;
+        } else {
+            // Shown once after the redirect; only its digest is stored.
+            $_SESSION['app_password_new'] = AppPassword::generate($db);
+            $activityLog->log('app_password', 'security', null, 'created');
+            header('Location: /admin/settings.php?tab=account#app-password');
+            exit;
+        }
+    } elseif ($action === 'app_password_revoke') {
+        AppPassword::revoke($db);
+        $activityLog->log('app_password', 'security', null, 'revoked');
+        $auth->flash('App password revoked. MarsEdit and REST API apps can no longer sign in.');
+        header('Location: /admin/settings.php?tab=account');
+        exit;
+
     // ── Remove a passkey (requires password) ─────────────────────────────────
     // Gated like totp_disable: a passkey is a sign-in credential, so adding or
     // dropping one is an account-security change, not a preference. Removing
     // the last one can lock the owner out of a device they were relying on.
     } elseif ($action === 'passkey_remove') {
-        $pw = $_POST['confirm_pw'] ?? '';
-        if (!password_verify($pw, $config['admin']['password_hash'] ?? '')) {
-            $errors[] = 'Password is incorrect.';
+        if (($problem = $auth->confirmPassword($_POST['confirm_pw'] ?? '')) !== null) {
+            $errors[] = $problem;
         } else {
             $id = (int) ($_POST['passkey_id'] ?? 0);
             if ($id > 0) {
@@ -204,6 +242,10 @@ $newBackupCodes = $_SESSION['totp_new_codes'] ?? [];
 unset($_SESSION['totp_new_codes']);
 
 $passkeys = $auth->getPasskeys();
+
+$newAppPassword = (string) ($_SESSION['app_password_new'] ?? '');
+unset($_SESSION['app_password_new']);
+$hasAppPassword = AppPassword::isSet($db);
 
 // Generate QR SVG when in setup mode
 $setupQrSvg = '';

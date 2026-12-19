@@ -12,7 +12,7 @@ declare(strict_types=1);
  *   API type    : WordPress
  *   Endpoint URL: https://example.com/admin/xmlrpc.php
  *   Username    : admin username from config.php
- *   Password    : admin plaintext password
+ *   Password    : the app password from Settings → Account
  *
  * MarsEdit setup (MetaWeblog mode — posts only, no pages):
  *   API type    : MetaWeblog

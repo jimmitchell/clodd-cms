@@ -206,7 +206,7 @@ Click **Settings** to enter your site URL, then **Rebuild entire site** on the d
 TOTP 2FA is optional but strongly recommended. It is configured per-account in **Admin → Account**.
 
 **Setup:**
-1. Click **Set up two-factor authentication**
+1. Enter your password and click **Set up two-factor authentication**
 2. Scan the QR code with Google Authenticator, Authy, 1Password, or any TOTP app; or enter the manual key
 3. Enter the 6-digit code from the app to confirm setup
 4. Copy and store the 8 backup codes — they will not be shown again
@@ -225,7 +225,7 @@ The CMS exposes a WordPress-compatible XML-RPC API. To connect MarsEdit:
 
 1. **Add Blog** → choose **WordPress**
 2. **Endpoint URL:** `https://example.com/admin/xmlrpc.php`
-3. **Username / Password:** your admin credentials
+3. **Username / Password:** your admin username and an **app password**. Create one in **Settings → Account**; your account password will not work here.
 
 MarsEdit will show **Posts** and **Pages** sections. All CRUD operations, category/tag assignment, and media uploads work from the client. The same endpoint also supports the MetaWeblog API for other clients.
 
