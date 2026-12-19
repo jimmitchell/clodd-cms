@@ -261,6 +261,13 @@ final class PostPublisher
      * more render of that page is the whole of the second pass.
      *
      * Callers decide *whether* to syndicate. This decides what it entails.
+     *
+     * **The author can save again while this runs**: the editor has already
+     * answered them, and a photo post can take half a minute to send. Neither
+     * request waits for the other. Each writes its own half first and then
+     * reads the other's — this one records the copies and re-reads the post,
+     * resyndicateAfterBuild() and deletePost() follow a saved row and re-read
+     * the copies — so whichever is last to look sees both. Keep that order.
      */
     public function syndicateAfterBuild(Post $post): void
     {
@@ -268,12 +275,46 @@ final class PostPublisher
             return;
         }
 
-        $before = [$post->mastodon_url, $post->bluesky_url, $post->pixelfed_url];
-        $this->syndication->publish($post);
-
-        if ([$post->mastodon_url, $post->bluesky_url, $post->pixelfed_url] !== $before) {
-            $this->builder->buildPostPage($post);
+        // The row rather than $post, which an edit saved during the build has
+        // already overtaken. The opt-outs are still this request's: the editor
+        // disables those checkboxes once a post is public, so any later save
+        // stores them as unticked.
+        $sending = $this->publicPost($post);
+        if ($sending === null) {
+            return;
         }
+        $sending->mastodon_skip = $post->mastodon_skip;
+        $sending->bluesky_skip  = $post->bluesky_skip;
+        $sending->pixelfed_skip = $post->pixelfed_skip;
+
+        $sent = $this->snapshot($sending);
+        $this->syndication->publish($sending);
+        $linksChanged = $post->reloadCopies();
+
+        $now = $this->publicPost($post);
+        if ($now === null) {
+            // Unpublished or deleted while the copies were being made. That
+            // request could not take down what had not been recorded yet.
+            $this->syndication->remove($sending);
+            return;
+        }
+
+        if ($this->copyTextChanged($now, $sent)) {
+            $this->syndication->update($now, edited: true);
+        }
+        if ($linksChanged) {
+            $this->builder->buildPostPage($now);
+        }
+    }
+
+    /** The post as the database has it, or null when it is not on the public site. */
+    private function publicPost(Post $post): ?Post
+    {
+        $stored = $post->id !== null ? Post::findById($this->db, $post->id) : null;
+
+        return $stored !== null && $stored->status === 'published' && $stored->deleted_at === null
+            ? $stored
+            : null;
     }
 
     /**
@@ -307,6 +348,7 @@ final class PostPublisher
         // Off the public site means off the other networks too: nothing should
         // be left pointing readers at a page that has stopped existing.
         if ($wasPublished && !$isPublished) {
+            $post->reloadCopies();
             $this->syndication->remove($post);
             return;
         }
@@ -315,17 +357,35 @@ final class PostPublisher
             return;
         }
 
-        $textChanged = $post->title        !== ($before['title'] ?? null)
+        // Copies recorded since this request loaded the post: the page it built
+        // does not link to them yet.
+        if ($post->reloadCopies()) {
+            $this->builder->buildPostPage($post);
+        }
+
+        if ($this->copyTextChanged($post, $before)) {
+            // The row, so that of two quick edits the older cannot land last.
+            $now = $this->publicPost($post);
+            if ($now !== null) {
+                $this->syndication->update($now);
+            }
+        }
+    }
+
+    /**
+     * Whether anything the copies are made from differs from the snapshot.
+     *
+     * @param array<string,mixed> $before from snapshot()
+     */
+    private function copyTextChanged(Post $post, array $before): bool
+    {
+        return $post->title                !== ($before['title'] ?? null)
             || $post->slug                 !== ($before['slug'] ?? null)
             || $post->published_at         !== ($before['publishedAt'] ?? null)
             || $post->excerpt              !== ($before['excerpt'] ?? null)
             || $post->post_kind            !== ($before['postKind'] ?? null)
             || $post->featured_image_url   !== ($before['featuredUrl'] ?? null)
             || $post->content              !== ($before['content'] ?? null);
-
-        if ($textChanged) {
-            $this->syndication->update($post);
-        }
     }
 
     /**
@@ -336,17 +396,20 @@ final class PostPublisher
      * surfaces mean different things by the word — so it is a parameter rather
      * than something to unify away.
      *
-     * The copies are removed *first*, while the row still carries their ids.
+     * The copies are removed while the row still carries their ids. It is
+     * marked deleted before that, even for a hard delete, so that a publish
+     * still sending copies finds out and takes its own down: see
+     * syndicateAfterBuild().
      */
     public function deletePost(Post $post, bool $soft = false): void
     {
         $before = $this->snapshot($post);
 
+        $post->softDelete();
+        $post->reloadCopies();
         $this->syndication?->remove($post);
 
-        if ($soft) {
-            $post->softDelete();
-        } else {
+        if (!$soft) {
             $post->delete();
         }
 

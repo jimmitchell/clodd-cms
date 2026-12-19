@@ -19,8 +19,11 @@ namespace CMS;
  * Nothing here throws or reports. Syndication runs on the publish path, where
  * the post itself must still save even if a network is down or a token has
  * expired; failures go to the error log via the two clients.
+ *
+ * Not final, and the client factories are protected, so a test can stand in for
+ * a network and run a second save while a copy is being made.
  */
-final class Syndication
+class Syndication
 {
     private Database $db;
     private string $mediaDir;
@@ -116,9 +119,16 @@ final class Syndication
      * their remote ids, is left alone: there is nothing addressable to rewrite.
      * Both clients no-op when the copy already says what the post says, so this
      * is safe to call on every save.
+     *
+     * $edited says the post changed while its copies were being made, so the
+     * ones this request just created are already out of date.
      */
-    public function update(Post $post): void
+    public function update(Post $post, bool $edited = false): void
     {
+        if ($edited) {
+            $this->justCreated = [];
+        }
+
         $payload = $this->payload($post);
         if ($payload === null) {
             return;
@@ -419,7 +429,7 @@ final class Syndication
     }
 
     /** A configured Mastodon client, or null when the settings are incomplete. */
-    private function mastodon(): ?Mastodon
+    protected function mastodon(): ?Mastodon
     {
         $instance = $this->db->getSetting('mastodon_instance');
         $token    = $this->db->getSetting('mastodon_token');
@@ -428,7 +438,7 @@ final class Syndication
     }
 
     /** A configured Bluesky client, or null when the settings are incomplete. */
-    private function bluesky(): ?Bluesky
+    protected function bluesky(): ?Bluesky
     {
         $handle      = $this->db->getSetting('bluesky_handle');
         $appPassword = $this->db->getSetting('bluesky_app_password');
@@ -437,7 +447,7 @@ final class Syndication
     }
 
     /** A configured Pixelfed client, or null when the settings are incomplete. */
-    private function pixelfed(): ?Pixelfed
+    protected function pixelfed(): ?Pixelfed
     {
         $instance = $this->db->getSetting('pixelfed_instance');
         $token    = $this->db->getSetting('pixelfed_token');

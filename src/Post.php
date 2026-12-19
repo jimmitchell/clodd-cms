@@ -1562,6 +1562,37 @@ class Post
     }
 
     /**
+     * Re-read which copies exist, and return whether that has changed.
+     *
+     * A publish sends its copies after the author has their editor back, so a
+     * save made meanwhile holds a post loaded before they were recorded.
+     */
+    public function reloadCopies(): bool
+    {
+        $fields = [
+            'tooted_at', 'mastodon_url', 'mastodon_status_id',
+            'bluesky_at', 'bluesky_url', 'bluesky_rkey',
+            'pixelfed_at', 'pixelfed_url', 'pixelfed_status_id',
+        ];
+
+        $row = $this->db->selectOne(
+            'SELECT ' . implode(', ', $fields) . ' FROM posts WHERE id = :id',
+            ['id' => $this->id]
+        );
+        if (!$row) {
+            return false;
+        }
+
+        $changed = false;
+        foreach ($fields as $field) {
+            $changed      = $changed || $this->$field !== $row[$field];
+            $this->$field = $row[$field];
+        }
+
+        return $changed;
+    }
+
+    /**
      * Point this post at different remote copies, from the editor's URL fields.
      *
      * Each field travels with a "_was" twin holding what the form was rendered

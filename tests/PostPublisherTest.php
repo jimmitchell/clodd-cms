@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace CMS\Tests;
 
+use CMS\Bluesky;
 use CMS\Builder;
 use CMS\Database;
 use CMS\Post;
 use CMS\PostPublisher;
+use CMS\Syndication;
 
 /**
  * The one place that knows what publishing a post entails.
@@ -355,9 +357,9 @@ final class PostPublisherTest extends TempSiteTestCase
      * survives review precisely because nothing observable goes wrong until the
      * day it does.
      *
-     * Structural, because Syndication is final and the ordering leaves no trace
-     * to assert on afterwards: by the time deletePost() returns, either the ids
-     * were read or they were lost, and the row looks the same either way.
+     * Structural, because the ordering leaves no trace to assert on afterwards:
+     * by the time deletePost() returns, either the ids were read or they were
+     * lost, and the row looks the same either way.
      */
     public function testTheCopiesAreRemovedBeforeTheRowIsDeleted(): void
     {
@@ -395,7 +397,178 @@ final class PostPublisherTest extends TempSiteTestCase
         $this->assertNull(Post::findById($this->db, (int) $id));
     }
 
+    // ── A save that overlaps a publish still sending its copies ───────────────
+
+    public function testAnEditSavedWhileTheCopyIsBeingMadeStillReachesIt(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+        $bluesky->whileSending = function () use ($post): void {
+            $this->saveElsewhere($post, static fn(Post $p) => $p->content = 'Second words');
+        };
+
+        $this->publisher->syndicateAfterBuild($post);
+
+        $this->assertSame(['First words'], $bluesky->posted);
+        $this->assertSame(['Second words'], $bluesky->edited);
+        $this->assertPageShows($post, 'Second words|https://bsky.app/profile/jim.example/post/abc');
+    }
+
+    /** The other way round: the copy is recorded between the edit's load and its save. */
+    public function testAnEditLoadedBeforeTheCopyWasRecordedStillReachesIt(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+
+        $edit   = Post::findById($this->db, (int) $post->id);
+        $before = $this->publisher->snapshot($edit);
+        $this->publisher->syndicateAfterBuild($post);
+        $edit->content = 'Second words';
+        $edit->save();
+        $this->publisherElsewhere()->rebuildAfterSave($edit, $before);
+        $this->publisherElsewhere()->resyndicateAfterBuild($edit, $before);
+
+        $this->assertSame(['Second words'], $bluesky->edited);
+        $this->assertPageShows($post, 'Second words|https://bsky.app/profile/jim.example/post/abc');
+    }
+
+    /**
+     * Saved before sending starts, the edit goes out as the original, which
+     * leaves Bluesky's one edit unspent. The save also unticks the disabled
+     * network checkboxes, and that must not cancel the copy.
+     */
+    public function testAnEditSavedBeforeSendingStartsIsWhatGetsSent(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+        $this->saveElsewhere($post, static function (Post $p): void {
+            $p->content      = 'Second words';
+            $p->bluesky_skip = 1;
+        });
+
+        $this->publisher->syndicateAfterBuild($post);
+
+        $this->assertSame(['Second words'], $bluesky->posted);
+        $this->assertSame([], $bluesky->edited);
+    }
+
+    public function testUnpublishingWhileTheCopyIsBeingMadeTakesItDown(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+        $bluesky->whileSending = function () use ($post): void {
+            $this->saveElsewhere($post, static fn(Post $p) => $p->status = 'draft');
+        };
+
+        $this->publisher->syndicateAfterBuild($post);
+
+        $this->assertSame(['abc'], $bluesky->deleted);
+        $this->assertNull(Post::findById($this->db, (int) $post->id)?->bluesky_rkey);
+        $this->assertFileDoesNotExist($this->pageOf($post));
+    }
+
+    public function testDeletingWhileTheCopyIsBeingMadeTakesItDown(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+        $bluesky->whileSending = function () use ($post): void {
+            $this->publisherElsewhere()->deletePost(Post::findById($this->db, (int) $post->id));
+        };
+
+        $this->publisher->syndicateAfterBuild($post);
+
+        $this->assertSame(['abc'], $bluesky->deleted);
+        $this->assertNull(Post::findById($this->db, (int) $post->id));
+        $this->assertFileDoesNotExist($this->pageOf($post));
+    }
+
+    public function testDeletingAPostLoadedBeforeItsCopyWasRecordedTakesItDown(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+
+        $stale = Post::findById($this->db, (int) $post->id);
+        $this->publisher->syndicateAfterBuild($post);
+        $this->publisherElsewhere()->deletePost($stale);
+
+        $this->assertSame(['abc'], $bluesky->deleted);
+    }
+
+    public function testAnUndisturbedPublishSendsNoEdit(): void
+    {
+        [$post, $bluesky] = $this->syndicatedSetup();
+
+        $before = $this->publisher->snapshotOfNothing();
+        $this->publisher->syndicateAfterBuild($post);
+        $this->publisher->resyndicateAfterBuild($post, $before);
+
+        $this->assertSame(['First words'], $bluesky->posted);
+        $this->assertSame([], $bluesky->edited);
+        $this->assertSame('abc', $post->bluesky_rkey, 'the caller\'s post knows its copy');
+        $this->assertPageShows($post, 'First words|https://bsky.app/profile/jim.example/post/abc');
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    /** The stand-in network behind every publisher syndicatedSetup() wires up. */
+    private RecordingBluesky $bluesky;
+
+    /**
+     * A published, built, unsent note, and a Bluesky that records what it is asked.
+     *
+     * @return array{Post, RecordingBluesky}
+     */
+    private function syndicatedSetup(): array
+    {
+        $this->stubTemplate('post.php', '<?= $post->content ?>|<?= $post->bluesky_url ?>');
+
+        $this->bluesky = new RecordingBluesky('jim.example', 'unused');
+        $this->publisher = $this->publisherElsewhere();
+
+        $post            = $this->publishedPost('overlap', '2026-01-02 09:00:00');
+        $post->title     = '';
+        $post->post_kind = 'aside';
+        $post->content   = 'First words';
+        $post->save();
+        $this->builder->buildPost($post);
+
+        return [$post, $this->bluesky];
+    }
+
+    /** What another request would build for itself, talking to the same network. */
+    private function publisherElsewhere(): PostPublisher
+    {
+        $syndication = new class ($this->db, $this->config, $this->bluesky) extends Syndication {
+            /** @param array<string,mixed> $config */
+            public function __construct(Database $db, array $config, private Bluesky $fake)
+            {
+                parent::__construct($db, $config);
+            }
+
+            protected function bluesky(): Bluesky
+            {
+                return $this->fake;
+            }
+        };
+
+        return new PostPublisher($this->db, $this->builder, $syndication);
+    }
+
+    /** Change and save the post the way a second request does, start to finish. */
+    private function saveElsewhere(Post $post, callable $change): void
+    {
+        $publisher = $this->publisherElsewhere();
+        $other     = Post::findById($this->db, (int) $post->id);
+        $before    = $publisher->snapshot($other);
+        $change($other);
+        $other->save();
+        $publisher->rebuildAfterSave($other, $before);
+        $publisher->resyndicateAfterBuild($other, $before);
+    }
+
+    private function pageOf(Post $post): string
+    {
+        return $this->builder->postOutputDir($post->published_at, $post->slug) . '/index.html';
+    }
+
+    private function assertPageShows(Post $post, string $expected): void
+    {
+        $this->assertSame($expected, trim((string) file_get_contents($this->pageOf($post))));
+    }
 
     private function reset(): void
     {
@@ -406,4 +579,34 @@ final class PostPublisherTest extends TempSiteTestCase
         $this->builder->feeds            = [];
     }
 
+}
+
+/** A Bluesky that records what it is asked, and can be interrupted mid-send. */
+final class RecordingBluesky extends Bluesky
+{
+    /** @var string[] */ public array $posted = [];
+    /** @var string[] */ public array $edited = [];
+    /** @var string[] */ public array $deleted = [];
+    public ?\Closure $whileSending = null;
+
+    public function postToBluesky(string $context, string $title, string $excerpt, string $url, array $images = [], ?string $cardImagePath = null, array $links = []): array
+    {
+        $this->posted[] = $excerpt;
+        if ($this->whileSending !== null) {
+            ($this->whileSending)();
+        }
+        return ['url' => 'https://bsky.app/profile/jim.example/post/abc', 'rkey' => 'abc'];
+    }
+
+    public function editPost(string $rkey, string $context, string $title, string $excerpt, string $url, array $images = [], array $links = []): string
+    {
+        $this->edited[] = $excerpt;
+        return self::EDIT_WRITTEN;
+    }
+
+    public function deletePost(string $rkey): bool
+    {
+        $this->deleted[] = $rkey;
+        return true;
+    }
 }

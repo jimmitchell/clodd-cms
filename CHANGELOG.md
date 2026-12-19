@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.69.3] — 2026-12-19
+
+No schema change. A rebuild only moves the version number the feeds carry.
+
+### Fixed
+
+- **Saving a post while its copies are still being made now reaches them.** Publishing sends the Mastodon, Bluesky and Pixelfed copies after the editor has come back, which can take half a minute for a photo post. An edit saved in that time was never sent on, unpublishing or deleting left the copies up, and the publish could finish by putting the old words back on the post's page. Each request now records its own change and then re-reads the other's, so neither has to wait. An edit saved before sending starts goes out as the original, which leaves Bluesky's one edit unspent.
+
+---
+
 ## [1.69.2] — 2026-12-19
 
 No schema change. A rebuild only moves the version number the feeds carry.
