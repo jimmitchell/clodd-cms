@@ -179,7 +179,7 @@ $cardClass = 'post-card h-entry post-card--'
         <?php endif; ?>
         <?php $cardExcerpt = $post->effectiveExcerpt(); ?>
         <?php if ($cardExcerpt !== null): ?>
-        <p class="post-card__excerpt p-summary"><?= Helpers::e(strip_tags($cardExcerpt)) ?></p>
+        <p class="post-card__excerpt p-summary"><?= Helpers::e($cardExcerpt) ?></p>
         <?php endif; ?>
         <?php endif; ?>
 

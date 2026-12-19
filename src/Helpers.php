@@ -64,12 +64,37 @@ class Helpers
     }
 
     /**
-     * Strip HTML tags and truncate plain text to $length characters,
+     * Turn HTML entities into the characters they stand for, once the tags are
+     * already gone. Everything that prints plain text escapes it, so an entity
+     * left in shows up on the page as a literal "&#8217;".
+     *
+     * Always the last step: decoded first, "&lt;video&gt;" becomes a tag for
+     * strip_tags() to eat. A non-breaking space becomes an ordinary one, so
+     * that whitespace still collapses and a body of nothing but "&nbsp;" is
+     * still empty.
+     */
+    public static function decodeEntities(string $text): string
+    {
+        $text = preg_replace('/&(?:nbsp|#160|#x0*a0);/i', ' ', $text) ?? $text;
+
+        return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * Reduce HTML to plain text and truncate it to $length characters,
      * appending an ellipsis if truncated.
      */
     public static function truncate(string $html, int $length = 200): string
     {
-        $text = strip_tags($html);
+        return self::truncateText(self::decodeEntities(strip_tags($html)), $length);
+    }
+
+    /**
+     * truncate() for text that is already plain. A "<" in it is a character
+     * the author wrote, so nothing here strips tags.
+     */
+    public static function truncateText(string $text, int $length = 200): string
+    {
         $text = preg_replace('/\s+/', ' ', trim($text));
 
         if (mb_strlen($text) <= $length) {

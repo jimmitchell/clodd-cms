@@ -66,6 +66,28 @@ final class SyndicationTest extends TempSiteTestCase
         $this->assertSame('', $html->noteText());
     }
 
+    /**
+     * The WordPress import left entities in its bodies. Every consumer of this
+     * text escapes it or sends it as plain text, so one left in was read as a
+     * literal "&#8217;" — on the prev/next links, in og:description, and in
+     * anything syndicated.
+     */
+    public function testPlaintextDecodesEntitiesAfterTheMarkdownHasGone(): void
+    {
+        $this->assertSame('It’s been a while… “ok”', Post::plaintextFromMarkdown('It&#8217;s been *a while*&#8230; &ldquo;ok&rdquo;'));
+        $this->assertSame('5 * 3 * 2, and the <video> tag', Post::plaintextFromMarkdown('5 &#42; 3 &#42; 2, and the &lt;video&gt; tag'));
+        $this->assertSame('', Post::plaintextFromMarkdown('&nbsp;'));
+    }
+
+    public function testAnExcerptKeepsATagItIsTalkingAbout(): void
+    {
+        $post          = new Post($this->db);
+        $post->title   = 'Video';
+        $post->content = 'Use the &lt;video&gt; tag, it&#8217;s easy.';
+
+        $this->assertSame('Use the <video> tag, it’s easy.', $post->effectiveExcerpt());
+    }
+
     public function testAsideSyndicatesItsBodyText(): void
     {
         $post            = new Post($this->db);

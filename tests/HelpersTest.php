@@ -87,6 +87,19 @@ final class HelpersTest extends TestCase
         $this->assertStringNotContainsString('alph…', $out, 'must not chop mid-word');
     }
 
+    public function testTruncateDecodesEntitiesOnceTheTagsAreGone(): void
+    {
+        $this->assertSame('It’s “fine” & <video> works', Helpers::truncate(
+            '<p>It&#8217;s &ldquo;fine&rdquo; &amp; &lt;video&gt;&nbsp; works</p>'
+        ));
+    }
+
+    /** Text that is already plain keeps its angle brackets, and is decoded no further. */
+    public function testTruncateTextLeavesPlainTextAsWritten(): void
+    {
+        $this->assertSame('The <video> tag, or &amp;', Helpers::truncateText("The <video>\n tag, or &amp;"));
+    }
+
     // ── slugify (URL shape) ───────────────────────────────────────────────────
 
     public function testSlugifyOutputIsAlwaysUrlSafe(): void

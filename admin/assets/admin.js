@@ -305,6 +305,18 @@ function setAction(action) {
         return defs;
     }
 
+    // Mirrors Helpers::decodeEntities(). One entity at a time through a detached
+    // textarea, which reads entities and never builds elements.
+    const entityReader = document.createElement('textarea');
+    function decodeEntities(s) {
+        return s
+            .replace(/&(?:nbsp|#160|#x0*a0);/gi, ' ')
+            .replace(/&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);/gi, (entity) => {
+                entityReader.innerHTML = entity;
+                return entityReader.value;
+            });
+    }
+
     function plaintextFromMarkdown(md) {
         const defs = linkDefinitions(md);
         // Definition lines go first, off the raw source: stripping tags eats an
@@ -323,6 +335,7 @@ function setAction(action) {
             t = t.replace(/(!?)\[([^\][]+)\]/g, (whole, bang, label) =>
                 !defs.has(linkLabel(label)) ? whole : (bang === '!' ? '' : label));
         }
+        t = decodeEntities(t);
         // Mirrors Post::plaintextFromMarkdown($md, true): spaces and tabs
         // collapse, line breaks survive, and a run of blank lines counts as the
         // one paragraph break it renders as.

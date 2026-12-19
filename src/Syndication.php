@@ -362,8 +362,7 @@ class Syndication
                     : null)
                 ?? (is_file($ogPath) ? $ogPath : null);
 
-            $effective = $post->effectiveExcerpt();
-            $excerpt   = $effective !== null ? strip_tags($effective) : Helpers::truncate($post->content, 280);
+            $excerpt = $post->effectiveExcerpt() ?? Helpers::truncate($post->content, 280);
 
             // A titled post links home, and the permalink carries the body's
             // links as links. Trailing them here would say the same thing

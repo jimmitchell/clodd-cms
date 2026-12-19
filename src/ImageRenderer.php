@@ -27,7 +27,11 @@ class ImageRenderer implements NodeRendererInterface
 
         $url   = $node->getUrl();
         $title = $node->getTitle() ?? '';
-        $alt   = strip_tags((string) $childRenderer->renderNodes($node->children()));
+
+        // The children come back as HTML, already escaped, and ImageTag escapes
+        // what it is given: undecoded, a quote in the alt text goes out as a
+        // literal "&quot;".
+        $alt = Helpers::decodeEntities(strip_tags((string) $childRenderer->renderNodes($node->children())));
 
         $attrs = [];
         if ($title !== '') {

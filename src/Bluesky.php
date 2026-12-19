@@ -632,7 +632,7 @@ class Bluesky
             // The lexicon accepts an empty title, but a card with no words on
             // it reads as broken. Fall back to the link itself.
             'title'       => $title !== '' ? $title : $url,
-            'description' => Helpers::truncate($description, self::CARD_DESCRIPTION_LIMIT),
+            'description' => Helpers::truncateText($description, self::CARD_DESCRIPTION_LIMIT),
         ];
 
         if ($thumbPath !== null && is_file($thumbPath)) {

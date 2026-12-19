@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.71.1] — 2026-12-19
+
+No schema change. Needs a full rebuild.
+
+### Fixed
+
+- **HTML entities no longer show up as code.** A post holding `&#8217;`, as many from the WordPress import do, showed it literally wherever its words were reused as plain text: the newer/older links, card excerpts, the share description, the search index, and copies sent to other networks. `Post::plaintextFromMarkdown()` and `Helpers::truncate()` now decode entities as their last step, and the editor's character counter does the same.
+- **Quotes in an image's alt text are no longer escaped twice**, so a screen reader hears a quotation mark and not `&quot;`.
+- **An excerpt about an HTML tag keeps it.** "Use the `&lt;video&gt;` tag" stays whole, because callers of `Post::effectiveExcerpt()` no longer strip tags from text that is already plain.
+
+---
+
 ## [1.71.0] — 2026-12-19
 
 No schema change. Needs a full rebuild, which redraws every post's share card.

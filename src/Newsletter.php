@@ -202,8 +202,7 @@ final class Newsletter
     {
         $url = $this->siteUrl . '/' . Post::datePath((string) $post->published_at, $post->slug, $this->timezone) . '/';
 
-        $excerpt = $post->effectiveExcerpt();
-        $excerpt = $excerpt !== null ? trim(strip_tags($excerpt)) : '';
+        $excerpt = trim($post->effectiveExcerpt() ?? '');
 
         // Our own paths are made absolute; a remote URL is passed through only
         // if its scheme is one an email client should follow.

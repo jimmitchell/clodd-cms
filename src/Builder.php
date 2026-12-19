@@ -498,11 +498,10 @@ class Builder
 
         $data = [];
         foreach ($posts as $post) {
-            $excerpt = $post->effectiveExcerpt();
             $entry = [
                 'title'   => $post->title,
                 'url'     => $siteUrl . '/' . Post::datePath($post->published_at ?? date('Y-m-d H:i:s'), $post->slug, $this->settings['timezone'] ?? '') . '/',
-                'excerpt' => $excerpt !== null ? strip_tags($excerpt) : '',
+                'excerpt' => $post->effectiveExcerpt() ?? '',
                 // An ISO date, matching the mono label on every card, so no
                 // locale: with one, formatDate() drops the pattern for the long form.
                 'date'    => $post->published_at

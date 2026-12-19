@@ -1790,14 +1790,17 @@ class Post
 
     /**
      * Returns the effective excerpt for display:
-     *  1. Explicit excerpt (stored, user-entered plain text) — returned as-is.
+     *  1. Explicit excerpt (stored, user-entered plain text) — tags stripped.
      *  2. Text before <!--more--> in the post content — Markdown stripped.
      *  3. Auto-generated: first 200 characters of plain-text content with ellipsis.
+     *
+     * Plain text in every case: escape it to print it, but do not strip tags
+     * from it again. A "<video>" in here is words about a tag.
      */
     public function effectiveExcerpt(): ?string
     {
         if ($this->excerpt !== null && $this->excerpt !== '') {
-            return $this->excerpt;
+            return strip_tags($this->excerpt);
         }
 
         $pos = strpos($this->content, '<!--more-->');
@@ -1883,6 +1886,10 @@ class Post
         }
         $text = preg_replace('/^>\h*/m', '', $text);                   // blockquotes
         $text = preg_replace('/^[-*_]{3,}\h*$/m', '', $text);         // hr
+
+        // After the Markdown has gone, because an escaped "&#42;" is an
+        // asterisk the author wanted read as one.
+        $text = Helpers::decodeEntities($text);
 
         if ($keepBreaks) {
             // Runs of spaces and tabs still collapse, and every line is

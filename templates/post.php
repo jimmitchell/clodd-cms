@@ -12,10 +12,7 @@ $siteTitle   = $settings['site_title'] ?? 'My CMS';
 // time, and the site title stands in for the page title.
 $isNote      = $post->isNote();
 $pageTitle   = $isNote ? $siteTitle : ($post->title . ' — ' . $siteTitle);
-$effectiveExcerpt = $post->effectiveExcerpt();
-$description = $effectiveExcerpt !== null
-    ? strip_tags($effectiveExcerpt)
-    : Helpers::truncate($html, 160);
+$description = $post->effectiveExcerpt() ?? Helpers::truncate($html, 160);
 $canonical   = rtrim($siteUrl, '/') . '/' . CMS\Post::datePath($post->published_at, $post->slug, $settings['timezone'] ?? '') . '/';
 $ogType      = 'article';
 
@@ -402,7 +399,7 @@ $navLabel = function (CMS\Post $p) use ($settings): string {
     // caption — falls back to when it was posted.
     $words = trim($p->noteText());
     if ($words !== '') {
-        return Helpers::truncate($words, 60);
+        return Helpers::truncateText($words, 60);
     }
     $date = CMS\Helpers::formatDate($p->published_at, 'F j, Y', $settings['locale'] ?? '', $settings['timezone'] ?? '');
     $time = CMS\Helpers::formatDate($p->published_at, 'g:i A', '', $settings['timezone'] ?? '');
