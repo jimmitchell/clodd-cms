@@ -189,7 +189,7 @@ class RssFeed
         if ($authorName !== '') {
             $xml .= '      <dc:creator>' . $this->x($authorName) . '</dc:creator>' . "\n";
         }
-        $xml .= '      <description><![CDATA[' . $html . ']]></description>' . "\n";
+        $xml .= '      <description>' . Helpers::cdata($html) . '</description>' . "\n";
 
         $bylineRef = Byline::authorRefXml($this->settings, '      ');
         if ($bylineRef !== '') {
@@ -202,7 +202,7 @@ class RssFeed
 
     private function x(string $s): string
     {
-        return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        return Helpers::xml($s);
     }
 
     /** Convert a SQLite datetime string to an RFC 822 date (RSS pubDate format). */

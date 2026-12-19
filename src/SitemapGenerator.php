@@ -37,7 +37,7 @@ class SitemapGenerator
         $posts = Post::findAll($this->db, 'published');
         $pages = Page::findAll($this->db, 'published');
 
-        $x = fn(string $v) => htmlspecialchars($v, ENT_XML1, 'UTF-8');
+        $x = fn(string $v) => Helpers::xml($v);
 
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',

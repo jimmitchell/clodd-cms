@@ -124,6 +124,6 @@ final class Byline
 
     private static function x(string $s): string
     {
-        return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        return Helpers::xml($s);
     }
 }

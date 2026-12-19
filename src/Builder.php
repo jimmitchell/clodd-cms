@@ -525,7 +525,7 @@ class Builder
             $data[] = $entry;
         }
 
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             error_log('[Builder] Failed to encode search index: ' . json_last_error_msg());
             return;
@@ -1360,9 +1360,15 @@ class Builder
     /**
      * Strip insignificant whitespace from HTML output.
      * Protects <pre>, <script>, and <style> blocks verbatim.
+     *
+     * PCRE gives up on a single block or comment of about 1 MB and returns
+     * null. The page is then written as it came: minifying is a nicety, and the
+     * TypeError that null caused took the whole build down with it.
      */
     private function minifyHtml(string $html): string
     {
+        $original = $html;
+
         $tokens = [];
         $i      = 0;
 
@@ -1377,9 +1383,15 @@ class Builder
             },
             $html
         );
+        if ($html === null) {
+            return $original;
+        }
 
         // Remove HTML comments (keep IE conditionals: <!--[if ...>).
         $html = preg_replace('/<!--(?!\[if\s)[\s\S]*?-->/i', '', $html);
+        if ($html === null) {
+            return $original;
+        }
 
         // Strip leading whitespace (indentation) from every line.
         $html = preg_replace('/^\s+/m', '', $html);

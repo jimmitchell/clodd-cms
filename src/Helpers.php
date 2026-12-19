@@ -155,6 +155,29 @@ class Helpers
     }
 
     /**
+     * Text as it should be stored: valid UTF-8, with no control characters
+     * beyond tab, LF and CR.
+     *
+     * CommonMark throws on invalid UTF-8, so one such post stopped every full
+     * build, and neither character set has any form an XML feed can carry.
+     */
+    public static function cleanText(string $value): string
+    {
+        $value = mb_scrub($value, 'UTF-8');
+
+        return preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $value) ?? $value;
+    }
+
+    /**
+     * Escape a value for XML text or a quoted XML attribute. Bytes and control
+     * characters XML cannot hold become U+FFFD rather than breaking the file.
+     */
+    public static function xml(string $value): string
+    {
+        return htmlspecialchars($value, ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8');
+    }
+
+    /**
      * Wrap a value in a CDATA section, safely.
      *
      * CDATA has exactly one escape concern: the section ends at the first `]]>`,

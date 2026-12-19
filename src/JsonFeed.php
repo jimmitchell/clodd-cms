@@ -109,7 +109,7 @@ class JsonFeed
 
         $feed['items'] = $items;
 
-        $json = json_encode($feed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $json = json_encode($feed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             error_log('[JsonFeed] Failed to encode feed: ' . json_last_error_msg());
             return '';
@@ -183,7 +183,7 @@ class JsonFeed
 
         $feed['items'] = $items;
 
-        $json = json_encode($feed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $json = json_encode($feed, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         if ($json === false) {
             error_log('[JsonFeed] Failed to encode term feed: ' . json_last_error_msg());
             return '';

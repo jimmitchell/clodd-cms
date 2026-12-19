@@ -29,7 +29,10 @@ final class FeedMarkdown
 
     public static function converter(): GithubFlavoredMarkdownConverter
     {
-        return self::$converter ??= new GithubFlavoredMarkdownConverter(['html_input' => 'allow']);
+        return self::$converter ??= new GithubFlavoredMarkdownConverter([
+            'html_input'         => 'allow',
+            'allow_unsafe_links' => false, // as Builder sets it for the page itself
+        ]);
     }
 
     /**

@@ -93,6 +93,9 @@ class Page
 
     public function save(): bool
     {
+        $this->title   = Helpers::cleanText($this->title);
+        $this->content = Helpers::cleanText($this->content);
+
         $data = [
             'title'     => $this->title,
             'slug'      => $this->slug,

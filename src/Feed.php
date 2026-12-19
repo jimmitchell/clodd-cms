@@ -99,7 +99,7 @@ class Feed
             $xml .= '    <id>' . $this->x($postUrl) . '</id>' . "\n";
             $xml .= '    <published>' . $this->atom($post['published_at']) . '</published>' . "\n";
             $xml .= '    <updated>' . $this->atom($post['updated_at'] ?? $post['published_at']) . '</updated>' . "\n";
-            $xml .= '    <content type="html"><![CDATA[' . $html . ']]></content>' . "\n";
+            $xml .= '    <content type="html">' . Helpers::cdata($html) . '</content>' . "\n";
             $xml .= Byline::authorRefXml($this->settings);
             $xml .= '  </entry>' . "\n";
         }
@@ -166,7 +166,7 @@ class Feed
             $xml .= '    <id>' . $this->x($postUrl) . '</id>' . "\n";
             $xml .= '    <published>' . $this->atom($post->published_at) . '</published>' . "\n";
             $xml .= '    <updated>' . $this->atom($post->updated_at ?? $post->published_at) . '</updated>' . "\n";
-            $xml .= '    <content type="html"><![CDATA[' . $html . ']]></content>' . "\n";
+            $xml .= '    <content type="html">' . Helpers::cdata($html) . '</content>' . "\n";
             $xml .= Byline::authorRefXml($this->settings);
             $xml .= '  </entry>' . "\n";
         }
@@ -203,7 +203,7 @@ class Feed
     /** XML-encode a plain string. */
     private function x(string $s): string
     {
-        return htmlspecialchars($s, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+        return Helpers::xml($s);
     }
 
     /** Convert a SQLite datetime string to an Atom date (RFC 3339). */

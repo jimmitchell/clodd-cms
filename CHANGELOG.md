@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.73.1] — 2026-12-19
+
+From a second security read, of the site builder, the feeds and syndication. No schema change. Run `composer install` when you update: the Markdown library moves with this release.
+
+### Security
+
+- **A post can no longer break out of its feed entry.** A body whose raw HTML contained `]]>` ended its entry early in the Atom and RSS feeds, which broke the feed or let the rest of the post pass as entries of its own.
+- **Feeds drop `javascript:` links**, as the pages already did.
+
+### Fixed
+
+- **One malformed post no longer stops the whole site from building.** Invalid UTF-8 in a post made every full build fail. It is now cleaned when a post or page is saved, along with control characters, which left the XML feeds unreadable.
+- **Nor does a very large one.** A code block or an unbroken run of text of about 1 MB failed the build the same way.
+
+### Changed
+
+- `league/commonmark` is updated from 2.10.12 to 2.10.15.
+
+---
+
 ## [1.73.0] — 2026-12-19
 
 No schema change. A rebuild only moves the version number the feeds carry.

@@ -511,6 +511,13 @@ class Post
      */
     public function save(): bool
     {
+        // Here because every write path ends here: the editor, the API, Micropub,
+        // XML-RPC and the importer.
+        $this->title              = Helpers::cleanText($this->title);
+        $this->content            = Helpers::cleanText($this->content);
+        $this->excerpt            = $this->excerpt !== null ? Helpers::cleanText($this->excerpt) : null;
+        $this->featured_image_alt = Helpers::cleanText($this->featured_image_alt);
+
         // A featured image belongs to a titled post. Flipping one to an aside
         // or a photo clears it on the object, not just in the row — the build
         // that follows a save reads this object, and a stale value would render
@@ -1855,16 +1862,16 @@ class Post
         // Off the raw source, and so before strip_tags(): that eats an
         // angle-bracketed target whole, and what it leaves behind — a bare
         // "[label]:" — no longer looks like a definition to anything.
-        $text = preg_replace(self::LINK_DEFINITION, '', $md);          // link definitions
+        $text = self::replace(self::LINK_DEFINITION, '', $md);          // link definitions
         $text = strip_tags($text);
-        $text = preg_replace('/^#{1,6}\h+/m', '', $text);              // headings
-        $text = preg_replace('/(\*{1,3}|_{1,3})(.*?)\1/s', '$2', $text); // bold/italic
-        $text = preg_replace('/~~(.+?)~~/s', '$1', $text);             // strikethrough
-        $text = preg_replace('/`+[^`]*`+/', '', $text);                // inline code
-        $text = preg_replace('/!\[[^\]]*\]\([^\)]*\)/', '', $text);    // images
-        $text = preg_replace('/!\[[^\]]*\]\[[^\]]*\]/', '', $text);    // ref images
-        $text = preg_replace('/\[([^\]]+)\]\([^\)]*\)/', '$1', $text); // links
-        $text = preg_replace('/\[([^\]]+)\]\[[^\]]*\]/', '$1', $text); // ref links
+        $text = self::replace('/^#{1,6}\h+/m', '', $text);              // headings
+        $text = self::replace('/(\*{1,3}|_{1,3})(.*?)\1/s', '$2', $text); // bold/italic
+        $text = self::replace('/~~(.+?)~~/s', '$1', $text);             // strikethrough
+        $text = self::replace('/`+[^`]*`+/', '', $text);                // inline code
+        $text = self::replace('/!\[[^\]]*\]\([^\)]*\)/', '', $text);    // images
+        $text = self::replace('/!\[[^\]]*\]\[[^\]]*\]/', '', $text);    // ref images
+        $text = self::replace('/\[([^\]]+)\]\([^\)]*\)/', '$1', $text); // links
+        $text = self::replace('/\[([^\]]+)\]\[[^\]]*\]/', '$1', $text); // ref links
         // Shortcut references — `[label]` standing alone, its URL at the foot
         // of the body. Only ones something actually defines: that is what tells
         // a link from an ordinary bracketed aside like "[sic]", and it is the
@@ -1882,10 +1889,10 @@ class Post
                     return $m[1] === '!' ? '' : $m[2];
                 },
                 $text
-            );
+            ) ?? $text;
         }
-        $text = preg_replace('/^>\h*/m', '', $text);                   // blockquotes
-        $text = preg_replace('/^[-*_]{3,}\h*$/m', '', $text);         // hr
+        $text = self::replace('/^>\h*/m', '', $text);                   // blockquotes
+        $text = self::replace('/^[-*_]{3,}\h*$/m', '', $text);         // hr
 
         // After the Markdown has gone, because an escaped "&#42;" is an
         // asterisk the author wanted read as one.
@@ -1897,15 +1904,24 @@ class Post
             // row become one blank line — the site renders any run of them as
             // a single paragraph break, so anything more would be a gap the
             // reader never sees here.
-            $text = preg_replace('/[^\S\n]+/', ' ', $text);
-            $text = preg_replace('/ *\n */', "\n", $text);
-            $text = preg_replace('/\n{3,}/', "\n\n", $text);
+            $text = self::replace('/[^\S\n]+/', ' ', $text);
+            $text = self::replace('/ *\n */', "\n", $text);
+            $text = self::replace('/\n{3,}/', "\n\n", $text);
 
             return trim($text);
         }
 
-        $text = preg_replace('/\s+/', ' ', $text);
+        $text = self::replace('/\s+/', ' ', $text);
         return trim($text);
+    }
+
+    /**
+     * preg_replace() that leaves the text alone when PCRE gives up on it, as it
+     * does on a run of about 1 MB, rather than handing null to the next step.
+     */
+    private static function replace(string $pattern, string $replacement, string $text): string
+    {
+        return preg_replace($pattern, $replacement, $text) ?? $text;
     }
 
     /**
