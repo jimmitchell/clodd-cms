@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.71.0] — 2026-12-19
+
+No schema change. Needs a full rebuild, which redraws every post's share card.
+
+### Changed
+
+- **The site is set in DM Sans again**, pages and share cards alike, in place of Inter. The font files are the ones 1.60.0 shipped. The looser tracking on display type from 1.67.0 stays. `OgImage::DESIGN_VERSION` goes to 27.
+
+---
+
 ## [1.70.0] — 2026-12-19
 
 No schema change. Needs a full rebuild; `--css` is not enough, because the home page itself changes.
