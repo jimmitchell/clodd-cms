@@ -292,49 +292,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // leaving from that, so there is nothing to diff here.
         $post->saveTerms($categoryIds, $tagIds);
 
-        // Update syndication URLs if the user edited them. Pointing the field at
-        // a different status re-points the edits and deletes that follow it, so
-        // the remote id is re-read from the URL rather than left pointing at
-        // whichever status was there before.
-        if (isset($_POST['mastodon_url'])) {
-            $newMastodonUrl = trim($_POST['mastodon_url']) ?: null;
-            if ($newMastodonUrl !== $post->mastodon_url) {
-                $post->mastodon_url       = $newMastodonUrl;
-                $post->mastodon_status_id = $newMastodonUrl !== null
-                    ? Helpers::mastodonStatusId($newMastodonUrl)
-                    : null;
-                $db->update('posts', [
-                    'mastodon_url'       => $post->mastodon_url,
-                    'mastodon_status_id' => $post->mastodon_status_id,
-                ], 'id = :id', ['id' => $post->id]);
-            }
-        }
-        if (isset($_POST['bluesky_url'])) {
-            $newBlueskyUrl = trim($_POST['bluesky_url']) ?: null;
-            if ($newBlueskyUrl !== $post->bluesky_url) {
-                $post->bluesky_url  = $newBlueskyUrl;
-                $post->bluesky_rkey = $newBlueskyUrl !== null
-                    ? Helpers::blueskyRkey($newBlueskyUrl)
-                    : null;
-                $db->update('posts', [
-                    'bluesky_url'  => $post->bluesky_url,
-                    'bluesky_rkey' => $post->bluesky_rkey,
-                ], 'id = :id', ['id' => $post->id]);
-            }
-        }
-        if (isset($_POST['pixelfed_url'])) {
-            $newPixelfedUrl = trim($_POST['pixelfed_url']) ?: null;
-            if ($newPixelfedUrl !== $post->pixelfed_url) {
-                $post->pixelfed_url       = $newPixelfedUrl;
-                $post->pixelfed_status_id = $newPixelfedUrl !== null
-                    ? Helpers::pixelfedStatusId($newPixelfedUrl)
-                    : null;
-                $db->update('posts', [
-                    'pixelfed_url'       => $post->pixelfed_url,
-                    'pixelfed_status_id' => $post->pixelfed_status_id,
-                ], 'id = :id', ['id' => $post->id]);
-            }
-        }
+        // Re-point a copy whose URL field the author changed.
+        $post->relinkCopies($_POST);
 
         // Everything the author needs to know is settled: the row is saved.
         // What follows — syndication and the static rebuild — is work the
@@ -582,6 +541,7 @@ require __DIR__ . '/partials/head.php';
                     <?php if ($mastodonDisabled): ?>
                     <div style="margin-bottom:.75rem">
                         <label for="mastodon_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Toot URL</label>
+                        <input type="hidden" name="mastodon_url_was" value="<?= Helpers::e($post->mastodon_url ?? '') ?>">
                         <input type="url" id="mastodon_url" name="mastodon_url"
                                value="<?= Helpers::e($post->mastodon_url ?? '') ?>"
                                placeholder="https://mastodon.social/@user/123456"
@@ -593,6 +553,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="form-hint" style="margin-bottom:.25rem">&#10003; Shared to Mastodon</p>
                         <p class="form-hint" style="margin-bottom:.5rem">Saving updates the toot. Unpublishing or deleting removes it.</p>
                         <label for="mastodon_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Toot URL</label>
+                        <input type="hidden" name="mastodon_url_was" value="<?= Helpers::e($post->mastodon_url ?? '') ?>">
                         <input type="url" id="mastodon_url" name="mastodon_url"
                                value="<?= Helpers::e($post->mastodon_url ?? '') ?>"
                                placeholder="https://mastodon.social/@user/123456"
@@ -611,6 +572,7 @@ require __DIR__ . '/partials/head.php';
                     <?php if ($blueskyDisabled): ?>
                     <div style="margin-bottom:.75rem">
                         <label for="bluesky_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Bluesky post URL</label>
+                        <input type="hidden" name="bluesky_url_was" value="<?= Helpers::e($post->bluesky_url ?? '') ?>">
                         <input type="url" id="bluesky_url" name="bluesky_url"
                                value="<?= Helpers::e($post->bluesky_url ?? '') ?>"
                                placeholder="https://bsky.app/profile/user/post/abc123"
@@ -628,6 +590,7 @@ require __DIR__ . '/partials/head.php';
                         </p>
                         <?php endif; ?>
                         <label for="bluesky_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Bluesky post URL</label>
+                        <input type="hidden" name="bluesky_url_was" value="<?= Helpers::e($post->bluesky_url ?? '') ?>">
                         <input type="url" id="bluesky_url" name="bluesky_url"
                                value="<?= Helpers::e($post->bluesky_url ?? '') ?>"
                                placeholder="https://bsky.app/profile/user/post/abc123"
@@ -649,6 +612,7 @@ require __DIR__ . '/partials/head.php';
                         <?php if ($pixelfedDisabled): ?>
                         <div style="margin-bottom:.75rem">
                             <label for="pixelfed_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Pixelfed post URL</label>
+                            <input type="hidden" name="pixelfed_url_was" value="<?= Helpers::e($post->pixelfed_url ?? '') ?>">
                             <input type="url" id="pixelfed_url" name="pixelfed_url"
                                    value="<?= Helpers::e($post->pixelfed_url ?? '') ?>"
                                    placeholder="https://pixelfed.social/p/user/123456"
@@ -661,6 +625,7 @@ require __DIR__ . '/partials/head.php';
                         <p class="form-hint" style="margin-bottom:.25rem">&#10003; Shared to Pixelfed</p>
                         <p class="form-hint" style="margin-bottom:.5rem">Saving updates the Pixelfed post. Unpublishing or deleting removes it.</p>
                         <label for="pixelfed_url" style="font-size:.8rem;font-weight:400;color:var(--color-muted)">Pixelfed post URL</label>
+                        <input type="hidden" name="pixelfed_url_was" value="<?= Helpers::e($post->pixelfed_url ?? '') ?>">
                         <input type="url" id="pixelfed_url" name="pixelfed_url"
                                value="<?= Helpers::e($post->pixelfed_url ?? '') ?>"
                                placeholder="https://pixelfed.social/p/user/123456"

@@ -1562,6 +1562,51 @@ class Post
     }
 
     /**
+     * Point this post at different remote copies, from the editor's URL fields.
+     *
+     * Each field travels with a "_was" twin holding what the form was rendered
+     * with, and only a difference between the two counts as an edit. Comparing
+     * against the database instead is wrong: publishing redirects back to the
+     * editor before syndication has run, so that form shows an empty field, and
+     * the next save read it as "unlink" and threw away the link recorded in the
+     * meantime. The edit was then never sent, and a delete would have left the
+     * copy up.
+     *
+     * The remote id is re-read from the new URL, so later edits and deletes
+     * follow it rather than whichever copy was there before.
+     *
+     * @param array<string,mixed> $form
+     */
+    public function relinkCopies(array $form): void
+    {
+        $networks = [
+            'mastodon_url' => ['mastodon_status_id', Helpers::mastodonStatusId(...)],
+            'bluesky_url'  => ['bluesky_rkey', Helpers::blueskyRkey(...)],
+            'pixelfed_url' => ['pixelfed_status_id', Helpers::pixelfedStatusId(...)],
+        ];
+
+        $cols = [];
+        foreach ($networks as $field => [$idField, $idFromUrl]) {
+            // No twin means a form from before it existed: assume untouched.
+            if (!isset($form[$field], $form[$field . '_was'])) {
+                continue;
+            }
+
+            $url = trim((string) $form[$field]);
+            if ($url === trim((string) $form[$field . '_was'])) {
+                continue;
+            }
+
+            $this->$field   = $cols[$field]   = $url !== '' ? $url : null;
+            $this->$idField = $cols[$idField] = $url !== '' ? $idFromUrl($url) : null;
+        }
+
+        if ($cols !== []) {
+            $this->db->update('posts', $cols, 'id = :id', ['id' => $this->id]);
+        }
+    }
+
+    /**
      * Record that the Bluesky record was rewritten and nobody has yet checked
      * whether bsky.app is showing the new words.
      *

@@ -463,6 +463,62 @@ final class SyndicationTest extends TempSiteTestCase
         $this->assertNull($reloaded->bluesky_url);
     }
 
+    // ── The editor's URL fields ───────────────────────────────────────────────
+
+    /**
+     * Publishing returns the author to the editor before syndication has run, so
+     * the form they edit next was rendered with no URL. Saving it must not
+     * unlink the copy made in the meantime: that is what stopped a prompt edit
+     * from ever reaching Bluesky.
+     */
+    public function testAFormRenderedBeforeSyndicationDoesNotUnlinkTheCopies(): void
+    {
+        $post = $this->savedPost();
+        $post->markTooted('https://mastodon.social/@jim/113456789', '113456789');
+        $post->markBluesky('https://bsky.app/profile/jim.example/post/3kv7qabcd2s', '3kv7qabcd2s');
+
+        $post->relinkCopies([
+            'mastodon_url' => '', 'mastodon_url_was' => '',
+            'bluesky_url'  => '', 'bluesky_url_was'  => '',
+        ]);
+
+        foreach ([$post, Post::findById($this->db, (int) $post->id)] as $subject) {
+            $this->assertSame('113456789', $subject->mastodon_status_id);
+            $this->assertSame('3kv7qabcd2s', $subject->bluesky_rkey);
+            $this->assertNotNull($subject->bluesky_url);
+        }
+    }
+
+    public function testChangingOrClearingAUrlFieldStillRelinksTheCopy(): void
+    {
+        $old  = 'https://bsky.app/profile/jim.example/post/3kv7qabcd2s';
+        $post = $this->savedPost();
+        $post->markBluesky($old, '3kv7qabcd2s');
+
+        $new = 'https://bsky.app/profile/jim.example/post/3n4zw7uiwhi2y';
+        $post->relinkCopies(['bluesky_url' => $new, 'bluesky_url_was' => $old]);
+        $reloaded = Post::findById($this->db, (int) $post->id);
+        $this->assertSame($new, $reloaded->bluesky_url);
+        $this->assertSame('3n4zw7uiwhi2y', $reloaded->bluesky_rkey);
+
+        $post->relinkCopies(['bluesky_url' => '', 'bluesky_url_was' => $new]);
+        $reloaded = Post::findById($this->db, (int) $post->id);
+        $this->assertNull($reloaded->bluesky_url);
+        $this->assertNull($reloaded->bluesky_rkey);
+    }
+
+    /** A URL field with no twin can never be edited, so the two must travel together. */
+    public function testEveryUrlFieldInTheEditorCarriesWhatItWasRenderedWith(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__) . '/admin/post-edit.php');
+
+        foreach (['mastodon', 'bluesky', 'pixelfed'] as $network) {
+            $fields = substr_count($source, 'name="' . $network . '_url"');
+            $this->assertGreaterThan(0, $fields);
+            $this->assertSame($fields, substr_count($source, 'name="' . $network . '_url_was"'));
+        }
+    }
+
     // ── Is the edit actually visible? ─────────────────────────────────────────
 
     /**

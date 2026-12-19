@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.69.2] — 2026-12-19
+
+No schema change. A rebuild only moves the version number the feeds carry.
+
+### Fixed
+
+- **Editing a post right after publishing it no longer loses its Mastodon, Bluesky and Pixelfed copies.** Publishing returns you to the editor before the copies are made, so the URL fields on that page are empty. Saving an edit from it was read as clearing them: the links were dropped from the post, the edit was never sent, and deleting the post would have left the copies up. A URL field now counts only if you changed it.
+
+---
+
 ## [1.69.1] — 2026-12-19
 
 No schema change. A rebuild only moves the version number the feeds carry.
