@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.70.0] — 2026-12-19
+
+No schema change. Needs a full rebuild; `--css` is not enough, because the home page itself changes.
+
+### Changed
+
+- **The home intro is the first cell of the grid, not a headline above it.** The greeting was the largest type on the page, under a header that already says whose site it is, and it pushed the newest post almost halfway down a laptop window. It is now about a third of the size, without the thick underline or the accent rule, and the newest post starts beside it. On a tablet, where an article or a multi-photo post takes the full width, the intro takes the row above it so the newest post still comes first. `Builder::greetingFit()`, which measured the greeting to keep it on one line on a phone, is gone: at this size it fits.
+
+---
+
 ## [1.69.3] — 2026-12-19
 
 No schema change. A rebuild only moves the version number the feeds carry.

@@ -15,11 +15,14 @@ $isHomepage  = ($currentPage === 1);
 
 ob_start();
 ?>
+<div class="post-list">
 <?php if ($isHomepage): ?>
 <?php include __DIR__ . '/partials/home-intro.php'; ?>
 <?php endif; ?>
 
-<div class="post-list h-feed">
+<?php /* The intro shares the cards' grid but is not a post, so the h-feed is a
+         wrapper of its own around the cards alone. theme.css gives it no box. */ ?>
+<div class="post-list__feed h-feed">
     <data class="p-name" value="<?= htmlspecialchars($siteTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></data>
     <?php if (empty($posts)): ?>
     <p class="post-list__empty">Nothing published yet. Check back soon.</p>
@@ -33,6 +36,7 @@ ob_start();
     <?php endforeach; ?>
 
     <?php endif; ?>
+</div>
 </div>
 
 <?php if ($totalPages > 1): ?>

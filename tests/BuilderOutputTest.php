@@ -1146,43 +1146,36 @@ PHP);
         );
     }
 
-    // ── The home page greeting fits one line on a phone ───────────────────────
+    // ── The home intro ────────────────────────────────────────────────────────
 
     /**
-     * theme.css divides the column's width by this number, so it has to be the
-     * greeting's real width in the face the page sets it in. The pinned bold is
-     * that face; without it the estimate must come out *wider*, or a phone runs
-     * the name off the edge of the screen.
+     * The intro shares the cards' grid, but it is the page's representative
+     * h-card and not a post: inside the h-feed, a parser would read it as one of
+     * the feed's children. Page two has no intro.
      */
-    public function testTheGreetingIsMeasuredInThePinnedFaceAndTheFallbackErrsWide(): void
-    {
-        $measured = Builder::greetingFit('Jim Mitchell', dirname(__DIR__) . '/fonts/og');
-        $fallback = Builder::greetingFit('Jim Mitchell', $this->root . '/no-fonts-here');
-
-        $this->assertSame(22, $measured['chars']);
-        $this->assertSame(22, $fallback['chars']);
-        $this->assertEqualsWithDelta(10.45, $measured['em'], 0.5, 'Inter Bold sets the greeting about 10.45em wide');
-        $this->assertGreaterThan($measured['em'], $fallback['em']);
-    }
-
-    /**
-     * The measurement is only good if the page shows the string that was
-     * measured, with nothing else on the line: under `white-space: nowrap` a
-     * newline inside the <p> still sets as a space.
-     */
-    public function testTheHomeGreetingCarriesItsMeasurementAndNoStrayWhitespace(): void
+    public function testTheHomeIntroSitsInTheGridButOutsideTheFeed(): void
     {
         $this->db->upsertSetting('author_name', 'Jim Mitchell');
+        $this->db->upsertSetting('posts_per_page', '1');
+        $this->publishedPost('first', '2026-01-01 09:00:00');
+        $this->publishedPost('second', '2026-01-02 09:00:00');
         $this->config['paths']['templates'] = dirname(__DIR__) . '/templates';
-        $builder = new Builder($this->config, $this->db);
-        $builder->buildIndex();
+        (new Builder($this->config, $this->db))->buildIndex();
 
-        $html = (string) file_get_contents($this->outputPath('index.html'));
-        $this->assertMatchesRegularExpression(
-            '~<p class="home-intro__hello" data-fit style="--hello-em: [\d.]+; --hello-n: 22">'
-            . preg_quote(Builder::GREETING_BEFORE, '~') . '<a [^>]*>Jim Mitchell</a>'
-            . preg_quote(Builder::GREETING_AFTER, '~') . '</p>~u',
-            $html
+        $dom = new \DOMDocument();
+        @$dom->loadHTML('<?xml encoding="utf-8"?>' . file_get_contents($this->outputPath('index.html')));
+        $xpath = new \DOMXPath($dom);
+        $count = static fn(string $query): int => (int) $xpath->evaluate('count(' . $query . ')');
+
+        $intro = '//div[@class="post-list"]/div[contains(@class, "home-intro")]';
+        $feed  = '/following-sibling::*[1][contains(@class, "h-feed")]';
+        $this->assertSame(1, $count($intro));
+        $this->assertSame(1, $count($intro . $feed . '/article'));
+        $this->assertSame('Hey, I’m Jim Mitchell.', $xpath->evaluate('string(//p[@class="home-intro__hello"])'));
+
+        $this->assertStringNotContainsString(
+            'class="home-intro',
+            (string) file_get_contents($this->outputPath('page/2/index.html'))
         );
     }
 }

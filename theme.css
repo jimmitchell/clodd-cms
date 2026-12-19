@@ -487,18 +487,6 @@ audio { width: 100%; }
 .site-main:has(> .post:not(.post--note)),
 .site-main:has(> .page) { margin-top: 0; }
 
-/* Page one only, and only so `.home-intro`'s top margin can be read literally.
-   `.site-main` has no top padding or border, so a first child's top margin
-   collapses into this one and the larger of the two wins — which is why the
-   intro's top margin used to be written as `0` and made no difference either
-   way. Making the wrapper a block formatting context stops the collapse, so the
-   intro's 1rem is 1rem *added* to whatever margin the breakpoint gives here,
-   which is what makes it work at all three widths without restating the sum.
-   Scoped with `:has()` so post and page templates keep collapsing as before —
-   `.page, .post { margin-top: .7rem }` is swallowed on purpose. Browsers without
-   `:has()` fall back to the collapsed spacing, which is what shipped before. */
-.site-main:has(.home-intro) { display: flow-root; }
-
 .site-main--wide {
     max-width: var(--max-wide);
 }
@@ -1471,56 +1459,34 @@ audio { width: 100%; }
 }
 
 /* ── Home intro (representative h-card) ───────────────────────────────────────
-   The greeting set as the page's headline, with the bio beside it on a rule of
-   the accent color. Two columns from the grid's width down to the tablet
-   breakpoint, one below it. Still unframed: a sentence someone wrote, not one
-   more card in the feed.
-
-   `.site-main:has(.home-intro)` used to stop margin collapse so the intro's top
-   margin could match page two's gap above its first card. The h-feed's empty
-   <data class="p-name"> no longer takes a grid cell (see .post-list), so there
-   is no such gap to match, and the intro simply sits at the main column's top. */
+   The first cell of the home page's grid, so the newest post starts beside it
+   rather than under it. Unframed and quiet: the header already says whose site
+   this is, so the greeting is a hello and not a headline, and with no box it
+   does not read as one more post. */
 .home-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 3rem;
-    align-items: start;
-    padding: 1.5rem 0 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    padding: .2rem 1.25rem 1rem 0;
 }
 
 .home-intro__hello {
-    /* Unitless so the one-line fit below can count it per character; the
-       letter-spacing is this times 1em. */
-    --hello-ls: -0.035;
     font-family: var(--font-sans);
-    font-size: clamp(2.6rem, 6vw, 4.6rem);
+    font-size: 1.4rem;
     font-weight: 700;
-    line-height: .98;
-    letter-spacing: calc(var(--hello-ls) * 1em);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
     color: var(--color-text);
     text-wrap: balance;
 }
 
-/* The name carries a thick underline in the link color, drawn as a background
-   so it sits snug under the baseline at every size. */
-.home-intro__hello .p-name {
-    color: inherit;
-    text-decoration: none;
-    background: linear-gradient(var(--color-link), var(--color-link)) 0 92% / 100% .09em no-repeat;
-}
-
+.home-intro__hello .p-name { color: inherit; text-decoration: none; }
 .home-intro__hello .p-name:hover { color: var(--color-link); }
-
-.home-intro__about {
-    border-left: 2px solid var(--color-accent);
-    padding-left: 1.1rem;
-}
 
 .home-intro__note {
     font-size: 1rem;
     line-height: 1.55;
     color: var(--color-text-soft);
-    max-width: 44ch;
     text-wrap: pretty;
 }
 
@@ -1575,7 +1541,11 @@ audio { width: 100%; }
 /* The h-feed's name, for parsers only. As a grid item it took a cell of its
    own and opened a hole at the top of every page; parsers read the markup,
    not the layout, so it can leave the grid. */
-.post-list > data.p-name { display: none; }
+.post-list data.p-name { display: none; }
+
+/* The h-feed inside the home page's grid. No box of its own, so its cards are
+   laid out in the same grid as the intro they follow. */
+.post-list__feed { display: contents; }
 
 /* ── Card family ──────────────────────────────────────────────────────────────
    One frame, three weights. The kind is legible from the fill and the size:
@@ -2102,31 +2072,13 @@ audio { width: 100%; }
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 @media (max-width: 960px) {
     .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .home-intro { grid-template-columns: 1fr; gap: 1.75rem; padding-top: .5rem; }
-}
-
-/* One column, so the greeting takes the full width and holds one line at any
-   phone size. CSS cannot measure text, so the build does: --hello-em is the
-   greeting's untracked width in ems of its own size, measured in the same
-   Inter Bold (Builder::greetingFit()), and --hello-n its character count, for
-   the tracking. Their sum is the line's width in ems, so the column's width
-   over it is the largest size that fits — 97% of it, for the difference
-   between GD's measurement and the browser's shaping. min() keeps the usual
-   size wherever that already fits, so a tablet is unchanged.
-
-   Behind @supports: a browser without container units would keep the nowrap
-   and drop the size, and run the name off the screen. [data-fit] because only
-   a page that carries the measurement can use it. */
-@supports (width: 1cqi) {
-    @media (max-width: 960px) {
-        .home-intro { container-type: inline-size; }
-        .home-intro__hello[data-fit] {
-            white-space: nowrap;
-            font-size: min(
-                clamp(2.6rem, 6vw, 4.6rem),
-                97cqi / (var(--hello-em) + var(--hello-n) * var(--hello-ls))
-            );
-        }
+    /* In two columns a wide first card cannot sit beside the intro, and a later
+       post would be pulled up into the gap, above the newest one. So the intro
+       takes the whole row ahead of a wide card, and shares it otherwise. */
+    .home-intro { padding-right: .6rem; }
+    .home-intro:has(+ .post-list__feed > .post-card--wide:first-of-type) {
+        grid-column: 1 / -1;
+        padding-right: 0;
     }
 }
 
@@ -2135,6 +2087,7 @@ audio { width: 100%; }
        card layouts can never disagree about what counts as a phone. */
     .post-list,
     .friend-list { grid-template-columns: 1fr; }
+    .home-intro { padding-right: 0; }
     .post-card--wide { grid-column: auto; }
     .post-card--article { min-height: 18rem; }
 

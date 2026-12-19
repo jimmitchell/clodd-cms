@@ -1,7 +1,7 @@
 <?php
 /**
- * The site's representative h-card, shown above the feed on page 1 of the home
- * page. Two jobs at once:
+ * The site's representative h-card, the first cell of the grid on page 1 of the
+ * home page. Two jobs at once:
  *
  *  1. It tells a first-time visitor who they're reading.
  *  2. It is the h-card that IndieAuth clients, webmention senders, and mf2
@@ -14,10 +14,8 @@
  * nothing at all when there is no author name to introduce.
  *
  * Required in scope: $settings, $siteUrl
- * Optional: $helloFit (page 1 of the index passes it; see Builder::greetingFit())
  */
 
-use CMS\Builder;
 use CMS\Helpers;
 
 $introName = trim((string) ($settings['author_name'] ?? ''));
@@ -36,17 +34,8 @@ $introSocial = trim(ob_get_clean());
 if ($introName !== ''):
 ?>
 <div class="home-intro h-card">
-    <?php /* Two blocks since 1.61.0, so the greeting can be set as a headline
-             with the bio beside it, not run on after it. Both stay inside the
-             h-card, which is all a parser needs: p-name and p-note are found
-             wherever they sit within it. */ ?>
-    <?php /* $helloFit is the greeting's measured width (Builder::greetingFit()),
-             which theme.css uses to keep it on one line on a phone. Absent —
-             a template rendered some other way — the greeting simply wraps.
-             No whitespace inside the <p>: under nowrap a leading newline
-             would still set as a space and push the line past its fit. */ ?>
-    <p class="home-intro__hello"<?php if (!empty($helloFit)): ?> data-fit style="--hello-em: <?= (float) $helloFit['em'] ?>; --hello-n: <?= (int) $helloFit['chars'] ?>"<?php endif; ?>><?= Helpers::e(Builder::GREETING_BEFORE) ?><a class="p-name u-url u-uid" rel="me author"
-           href="<?= Helpers::e(rtrim($siteUrl, '/') . '/') ?>"><?= Helpers::e($introName) ?></a><?= Helpers::e(Builder::GREETING_AFTER) ?></p>
+    <p class="home-intro__hello">Hey, I’m <a class="p-name u-url u-uid" rel="me author"
+       href="<?= Helpers::e(rtrim($siteUrl, '/') . '/') ?>"><?= Helpers::e($introName) ?></a>.</p>
     <?php if ($introText !== '' || $introSocial !== ''): ?>
     <div class="home-intro__about">
         <?php if ($introText !== ''): ?>
