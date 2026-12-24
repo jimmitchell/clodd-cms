@@ -120,7 +120,7 @@
        never goes past the measure; a note's card sits between the two. */
     --max-grid:         1180px;
     --max-content:      37rem;
-    --max-note:         45.5rem;
+    --max-note:         46rem;
     --max-wide:         var(--max-grid);
     /* Crisp, nearly square corners on every box — cards, blocks, images,
        pills, form controls. The avatars are the exception and stay circles;
@@ -872,9 +872,8 @@ audio { width: 100%; }
 
 /* A photo post is the note card with its pictures across the top, edge to edge:
    pulled out of the padding on three sides and moved ahead of the label row,
-   where the markup has them after it. One picture keeps the card near note
+   where the markup has them after it. One picture keeps the card at note
    width; two or more widen it to the grid, as they span two columns there. */
-.post--photo { max-width: 42rem; }
 /* Its first child has no top margin (a picture or its caption leads), so here
    the label row does keep the space. */
 .post--photo .post__header { margin-bottom: 1.6rem; }
@@ -2864,7 +2863,6 @@ audio { width: 100%; }
 .post--note + .webmentions:not(.webmentions--loaded) + .post-nav { margin-top: .8rem; }
 
 .post--note ~ .post-nav { max-width: var(--max-note); margin-inline: auto; }
-.post--photo ~ .post-nav { max-width: 42rem; }
 .post--photo:has(.post__photos:not([data-count="1"])) ~ .post-nav { max-width: none; }
 
 .post-nav__prev,
@@ -3226,7 +3224,6 @@ audio { width: 100%; }
 /* Under a note's card, centered with it and as wide. Not under two or more
    photos, where the card fills the grid: there it keeps the measure, flush left. */
 .post--note ~ .webmentions { max-width: var(--max-note); margin-inline: auto; }
-.post--photo ~ .webmentions { max-width: 42rem; }
 .post--photo:has(.post__photos:not([data-count="1"])) ~ .webmentions { max-width: var(--max-content); margin-inline: 0; }
 
 .webmentions--loaded { display: block; }

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.73.3] — 2026-12-24
+
+No schema change. Styles only, so `php bin/build.php --css` is enough to apply it.
+
+### Changed
+
+- **Notes and single-photo posts are 46rem wide** on desktop, up from 45.5rem and 42rem. The newer and older links and the webmentions below them match. Posts with two or more photos still fill the grid.
+
+---
+
 ## [1.73.2] — 2026-12-19
 
 No schema change. Styles only, so `php bin/build.php --css` is enough to apply it.
