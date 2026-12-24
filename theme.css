@@ -57,11 +57,12 @@
 
        The coastline: deep water for the page, and each kind of post its own
        spot on the way in to shore. Notes are the navy a step up from the page,
-       an article's block and a photo's caption strip are the teal of the
-       shallows, and what a reply or bookmark answers is sea glass. Links are
-       sea glass too, and sand is kept for the title on a block and the small
-       spark. The color follows the kind, never the position in the grid, so a
-       post keeps its shade as newer ones push it down.
+       an article's block and a photo's caption strip are the blue-green of
+       the shallows, and what a reply or bookmark answers is sea glass. Links are
+       sea glass too, and sand is kept for the title on a block, the cursor
+       after the name and the small spark. The color follows the kind, never the
+       position in the grid, so a post keeps its shade as newer ones push it
+       down.
 
        OgImage's BG_COLOR, TITLE_COLOR and META_COLOR are --color-bg,
        --color-text and --color-muted below, and
@@ -69,40 +70,40 @@
        this block. Change one and the card has to follow, DESIGN_VERSION and all. */
     color-scheme: dark;
 
-    --color-text:       #EEF5EA;
+    --color-text:       #EEF4F5;
     /* Body copy in a note or an article sits a step below full strength, so a
        title or a pull quote can be the brightest thing on its card. */
-    --color-text-soft:  #C9DADB;
-    --color-muted:      #93B6C6;
-    --color-border:     #1F4A6E;
-    --color-border-hover: #3B6C80;
-    --color-bg:         #081A2B;
-    --color-surface:    #123458;
+    --color-text-soft:  #C8D9E8;
+    --color-muted:      #97B8CE;
+    --color-border:     #1F4B76;
+    --color-border-hover: #3D7294;
+    --color-bg:         #081A2D;
+    --color-surface:    #11345B;
     --color-chrome-bg:  var(--color-bg);
-    --color-code-bg:    #1B4268;
+    --color-code-bg:    #1A426D;
     /* The highlighted code block's ground. Its own token, not --color-code-bg,
        because the xcode-dark token colors below need a dark fill in either
        scheme — inline code and table heads go pale in light, this does not. */
-    --color-syntax-bg:  #0C2238;
+    --color-syntax-bg:  #0A2140;
     --color-link:       #85C79A;
     /* The small spark: the rule beside the intro and the focus ring. Sand
        against the sea glass of the links, so it reads as emphasis rather than
        as another link. */
     --color-accent:     #F2E2BC;
-    /* The block cursor after the name in the header. Sea glass here, the
-       accent green in the light scheme. */
-    --color-cursor:     #85C79A;
+    /* The block cursor after the name in the header. Sand here, dune
+       by day. */
+    --color-cursor:     #F2E2BC;
     /* An article's block, on its card and as the head of its own page. The
-       teal of shallow water with the title in sand: a clear step off the navy
-       panels around it, and dark enough to read running text on. The light
-       scheme takes it out to ocean blue, where the panels are white. */
-    --color-slab:       #286473;
-    --color-slab-hover: #205563;
+       blue-green of shallow water with the title in sand: a clear step off
+       the navy panels around it, and dark enough to read running text on. The
+       light scheme takes it a step deeper, where the panels are white. */
+    --color-slab:       #236383;
+    --color-slab-hover: #1D5672;
     --color-slab-ink:   #F2E2BC;
     /* The strip under a photo post's pictures, in the grid. */
-    --color-photo:      #286473;
+    --color-photo:      #236383;
     --color-photo-ink:  #F6EEDA;
-    --color-photo-muted: #C0DFE5;
+    --color-photo-muted: #C8E2EE;
     /* What a reply, like, repost or bookmark is about, across the top of its
        own page. The one pale block on the site, so its ink is the dark one. */
     --color-context:    #85C79A;
@@ -136,12 +137,12 @@
 }
 
 /* The same shore by day. Sea foam for the page, white panels one step up from
-   it, ink the color of deep water, and the link and accent are the dark
-   scheme's teal and green taken deep enough to read on white.
+   it, ink the color of deep water, a link in ocean blue, and the dark
+   scheme's sand taken down to dune so it shows on a pale page.
 
-   A photo's teal strip and the sea glass over a reply are the same in both
-   schemes. The article's block is not: it is ocean blue here, which would sit
-   too close to the navy note cards in the dark.
+   A photo's strip and the sea glass over a reply are the same in both
+   schemes. The article's block is not: it is a deeper ocean blue here, which
+   would sit too close to the navy note cards in the dark.
 
    Only colors live here. Sizes, widths and type stay in the block above, and
    the OG card keeps the dark palette — it is one image, drawn once. */
@@ -149,20 +150,22 @@
     :root {
         color-scheme: light;
 
-        --color-text:         #0C2540;
-        --color-text-soft:    #2F4A60;
-        --color-muted:        #54707C;
-        --color-border:       #CBDDD8;
-        --color-border-hover: #85B5AE;
-        --color-bg:           #F0F6F1;
+        --color-text:         #0A2444;
+        --color-text-soft:    #2C4A68;
+        --color-muted:        #526E82;
+        --color-border:       #CADCE2;
+        --color-border-hover: #83B2C0;
+        --color-bg:           #EFF6F7;
         --color-surface:      #FFFFFF;
-        --color-code-bg:      #E0EDE6;
-        --color-link:         #1F6A7C;
-        --color-accent:       #2C7A53;
-        --color-cursor:       #2C7A53;
-        --color-slab:         #1B4F6B;
-        --color-slab-hover:   #16435C;
-        --shadow-rgb:         12, 37, 64;
+        --color-code-bg:      #DEECEF;
+        --color-link:         #1D668E;
+        /* Deeper than the cursor's dune: it is also the fill behind the page
+           links on hover, and pale text has to read on it. */
+        --color-accent:       #8C5F14;
+        --color-cursor:       #A8741A;
+        --color-slab:         #1B557C;
+        --color-slab-hover:   #16486A;
+        --shadow-rgb:         10, 36, 68;
     }
 }
 
@@ -2431,7 +2434,7 @@ audio { width: 100%; }
 .code-block--dark .code-copy          { color: #6c7986; }
 /* Fixed dark values, not the page's tokens: in light mode those are white and
    pale, and the button sits on the dark code block either way. */
-.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: #3B6C80; background: #123458; }
+.code-block--dark .code-copy:hover    { color: #dfdfe0; border-color: #3D7294; background: #11345B; }
 .code-block--dark .code-copy--copied,
 .code-block--dark .code-copy--copied:hover { color: #fff; background: #4C7A2E; border-color: #4C7A2E; opacity: 1; }
 

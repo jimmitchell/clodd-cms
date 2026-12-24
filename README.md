@@ -666,19 +666,19 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 
 | Variable | Dark | Light | Used for |
 |----------|------|-------|----------|
-| `--color-bg` | `#081A2B` | `#F0F6F1` | the page |
-| `--color-surface` | `#123458` | `#FFFFFF` | note cards and panels |
-| `--color-slab` | `#286473` | `#1B4F6B` | article blocks, in the grid and as a post's header |
+| `--color-bg` | `#081A2D` | `#EFF6F7` | the page |
+| `--color-surface` | `#11345B` | `#FFFFFF` | note cards and panels |
+| `--color-slab` | `#236383` | `#1B557C` | article blocks, in the grid and as a post's header |
 | `--color-slab-ink` | `#F2E2BC` | same | text on the slab |
-| `--color-photo` | `#286473` | same | the caption strip on a photo card |
+| `--color-photo` | `#236383` | same | the caption strip on a photo card |
 | `--color-context` | `#85C79A` | same | what a reply, like, repost or bookmark is about, on its own page |
-| `--color-text` | `#EEF5EA` | `#0C2540` | headings and strong text |
-| `--color-text-soft` | `#C9DADB` | `#2F4A60` | running copy |
-| `--color-muted` | `#93B6C6` | `#54707C` | mono labels |
-| `--color-border` | `#1F4A6E` | `#CBDDD8` | frames and rules |
-| `--color-link` | `#85C79A` | `#1F6A7C` | links |
-| `--color-accent` | `#F2E2BC` | `#2C7A53` | focus ring, the intro's rule |
-| `--color-cursor` | `#85C79A` | `#2C7A53` | the blinking cursor after the site name |
+| `--color-text` | `#EEF4F5` | `#0A2444` | headings and strong text |
+| `--color-text-soft` | `#C8D9E8` | `#2C4A68` | running copy |
+| `--color-muted` | `#97B8CE` | `#526E82` | mono labels |
+| `--color-border` | `#1F4B76` | `#CADCE2` | frames and rules |
+| `--color-link` | `#85C79A` | `#1D668E` | links |
+| `--color-accent` | `#F2E2BC` | `#8C5F14` | focus ring, the intro's rule |
+| `--color-cursor` | `#F2E2BC` | `#A8741A` | the blinking cursor after the site name |
 
 The photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
 

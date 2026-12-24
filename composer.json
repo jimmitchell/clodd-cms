@@ -1,6 +1,6 @@
 {
     "name": "clodd-cms/cms",
-    "version": "1.73.4",
+    "version": "1.74.0",
     "description": "A lightweight flat-file CMS with PHP admin panel and static HTML output",
     "type": "project",
     "require": {

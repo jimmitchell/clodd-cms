@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.74.0] — 2026-12-24
+
+No schema change. The social cards change color too, so run a full `php bin/build.php`: it redraws every card.
+
+### Changed
+
+- **The coastline palette leans bluer.** Article blocks and photo strips move from teal to a blue-green, and the light scheme's page goes from a green tint to pale sea foam with ocean blue links. Links in the dark scheme and the block over a reply or bookmark keep their sea glass green.
+- **The cursor after the site name is sand** in the dark scheme and dune in the light one, instead of green. The light scheme's focus ring and the page links' hover color follow it, a shade deeper.
+- **The social cards** take the new dark background, title and label colors.
+
+---
+
 ## [1.73.4] — 2026-12-24
 
 No schema change. Run `composer install` when you update: the Markdown library moves with this release.
