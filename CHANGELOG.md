@@ -7,13 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [1.75.0] — Unreleased
+## [1.75.0] — 2026-12-28
 
 No schema change. Every list page and social card changes, so run a full `php bin/build.php`.
 
 ### Changed
 
-- **Posts are listed in one column.** The home page, category and tag pages, and search results drop the card grid for a single column, newest first, with each post's date in the left margin. Posts from earlier years show the year. On a phone the date sits above the post.
+- **Posts are listed in one column.** The home page, category and tag pages, and search results drop the card grid for a single column, newest first, with each post's date in bold in the left margin. Posts from earlier years show the year. On a phone the date sits above the post.
 - **New colors.** Neutral gray pages with one blue, `#236383`, for the band across an article or page and the block over a reply or bookmark. Links are blue in both schemes. The sand, sea glass and navy are gone.
 - **Photos in a list are no longer cropped.** They use the same rows as the post's own page.
 - **Articles in a list end with a "Keep reading" link**, and their titles are all one size there.

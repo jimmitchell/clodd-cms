@@ -1448,6 +1448,7 @@ audio { width: 100%; }
     justify-self: start;
     align-self: start;
     font-size: .86rem;
+    font-weight: 700;
     /* A note's own leading, so the date shares its first line. */
     line-height: 1.6667rem;
     color: var(--color-muted);
