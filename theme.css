@@ -118,8 +118,8 @@
 
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
-       for it to drift. Mono sets the small labels on a post's own
-       page, as well as code; Inter sets everything else. */
+       for it to drift. Mono sets the header's links and the small
+       labels on a post's own page, as well as code; Inter sets everything else. */
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
@@ -265,7 +265,8 @@ audio { width: 100%; }
     flex-shrink: 0;
 }
 
-/* Plain links in the page's own face. */
+/* Plain links in mono, like the labels on a post's own page. The page titles are
+   written in title case; the lowercase is the theme's, not the content's. */
 .site-nav {
     display: flex;
     gap: .25rem;
@@ -277,8 +278,10 @@ audio { width: 100%; }
     display: block;
     color: var(--color-text);
     text-decoration: none;
-    font-size: .89rem;
+    font-family: var(--font-mono);
+    font-size: .78rem;
     line-height: 1.4;
+    text-transform: lowercase;
     padding: .5rem .7rem;
 }
 
