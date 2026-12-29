@@ -1396,7 +1396,7 @@ class Post
      * markup carries its own width and height, in `em` rather than pixels: the
      * attributes are the lowest-priority sizing there is, so `.post__context-icon`
      * still wins on the site and the icon still tracks the line it sits on
-     * (.875rem on a post page, .8rem on a card) in both places.
+     * (.78rem on a post page, 1rem in a list) in both places.
      */
     private const CONTEXT_ICONS = [
         'bookmark-of' =>
@@ -2400,7 +2400,7 @@ class Post
     /**
      * The step a title is set at, by length: `xl`, `l`, `m` or `s`.
      *
-     * An article's title is the poster on its card and on its own page, and a
+     * An article's title is the poster on its own page, and a
      * size that suits "Valley" puts a 90-character title on five lines. CSS
      * cannot measure text, so the build stamps the step as `data-title-size`
      * and theme.css sizes each one. Characters rather than words, because the

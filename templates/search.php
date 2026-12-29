@@ -68,35 +68,33 @@ ob_start();
                 return;
             }
 
-            // Mirrors templates/partials/post-card.php: a mono label row on
-            // every card, articles as two-column blocks with the title stepped
-            // by length (title_size, from Post::titleSize()). Results have no
-            // photo rows in the index, so a photo post renders as its caption —
-            // it still reads as the same card family.
+            // Mirrors templates/partials/post-entry.php. Results have no photo
+            // rows in the index, so a photo post renders as its caption.
+            var months   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            var thisYear = String(new Date().getFullYear());
+            function shortDate(iso) {
+                var p = iso.split('-');
+                return months[p[1] - 1] + ' ' + Number(p[2]) + (p[0] === thisYear ? '' : ', ' + p[0]);
+            }
+
             resultEl.innerHTML = results.map(function (item) {
                 // 'aside' maps to the --note modifier, matching the server's
                 // class names exactly; a mismatch silently drops the styling.
-                var modifier = item.kind === 'aside' ? 'note'
-                             : item.kind === 'photo' ? 'photo'
-                             : 'article';
-                if (modifier !== 'article') {
-                    return '<article class="post-card post-card--note">'
-                        + '<div class="post-card__inner">'
-                        + (item.date
-                            ? '<div class="post-card__label"><time class="post-card__date"><a href="' + escHtml(item.url) + '">'
-                              + escHtml(item.date) + '</a></time><span class="post-card__kind">' + modifier + '</span></div>'
-                            : '')
-                        + '<p class="post-card__body">' + escHtml(item.body_text || '') + '</p>'
-                        + '</div></article>';
-                }
-                var size = /^(xl|l|m|s)$/.test(item.title_size || '') ? item.title_size : 'l';
-                return '<article class="post-card post-card--article post-card--wide" data-title-size="' + size + '">'
-                    + '<div class="post-card__inner">'
-                    + (item.date ? '<div class="post-card__label"><time>' + escHtml(item.date) + '</time></div>' : '')
-                    + '<h2 class="post-card__title"><a href="' + escHtml(item.url) + '">'
-                    + escHtml(item.title) + '</a></h2>'
-                    + (item.excerpt ? '<p class="post-card__excerpt">' + escHtml(item.excerpt) + '</p>' : '')
-                    + '</div></article>';
+                var kind = item.kind === 'aside' ? 'note'
+                         : item.kind === 'photo' ? 'photo'
+                         : 'article';
+                var url  = escHtml(item.url);
+                var date = item.date
+                    ? '<a class="entry__date" href="' + url + '"><time datetime="' + escHtml(item.date) + '">'
+                      + escHtml(shortDate(item.date)) + '</time></a>'
+                    : '';
+                var main = kind !== 'article'
+                    ? '<p class="entry__body">' + escHtml(item.body_text || '') + '</p>'
+                    : '<h2 class="entry__title"><a href="' + url + '">' + escHtml(item.title) + '</a></h2>'
+                      + (item.excerpt ? '<p class="entry__excerpt">' + escHtml(item.excerpt) + '</p>' : '')
+                      + '<p class="entry__more"><a href="' + url + '" aria-label="Keep reading: ' + escHtml(item.title) + '">Keep reading</a></p>';
+                return '<article class="entry entry--' + kind + '">' + date
+                    + '<div class="entry__main">' + main + '</div></article>';
             }).join('');
         })
         .catch(function () {

@@ -60,31 +60,14 @@ ob_start();
         <?php else: ?>
 
         <?php foreach ($posts as $post): ?>
-        <?php include __DIR__ . '/partials/post-card.php'; ?>
+        <?php include __DIR__ . '/partials/post-entry.php'; ?>
         <?php endforeach; ?>
 
         <?php endif; ?>
     </div>
 
-    <?php if ($totalPages > 1): ?>
-    <nav class="pagination" aria-label="Pagination">
-        <?php if ($currentPage > 1): ?>
-        <a href="<?= $currentPage === 2 ? htmlspecialchars($termBaseUrl . '/') : htmlspecialchars($termBaseUrl . '/page/' . ($currentPage - 1) . '/') ?>"
-           class="pagination__prev" rel="prev">← Newer</a>
-        <?php else: ?>
-        <span class="pagination__prev pagination__prev--disabled">← Newer</span>
-        <?php endif; ?>
-
-        <span class="pagination__info">Page <?= $currentPage ?> of <?= $totalPages ?></span>
-
-        <?php if ($currentPage < $totalPages): ?>
-        <a href="<?= htmlspecialchars($termBaseUrl . '/page/' . ($currentPage + 1) . '/') ?>"
-           class="pagination__next" rel="next">Older →</a>
-        <?php else: ?>
-        <span class="pagination__next pagination__next--disabled">Older →</span>
-        <?php endif; ?>
-    </nav>
-    <?php endif; ?>
+    <?php $pageBase = $termBaseUrl; ?>
+    <?php include __DIR__ . '/partials/pagination.php'; ?>
 </div>
 <?php
 $bodyContent = ob_get_clean();

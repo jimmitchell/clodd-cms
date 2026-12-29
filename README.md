@@ -38,7 +38,7 @@ A lightweight flat-file CMS with a PHP/SQLite admin panel and a fully static HTM
 - **Google Analytics** — optional GA4 integration; add a measurement ID in Settings to inject the tracking script
 - **Built-in analytics** — first-party page-view tracking via `navigator.sendBeacon`; no cookies or third-party services; IP addresses stored as HMAC-SHA256 hashes; data retained 90 days; dashboard shows views/day, top pages, device breakdown, referrers, and 404 errors; visit `/?ti=exclude` to opt out your own browser
 - **Custom CSS** — paste override styles directly in Settings; injected as a `<style>` block on every public page after the main stylesheet
-- **Coastline palette, day or night** — dark by default, light when the reader's system asks for it, a mixed-size card grid, and article titles sized by their length
+- **One-column blog layout, day or night** — dark by default, light when the reader's system asks for it, dates in the margin, one blue on neutral gray, and article titles sized by their length
 - **Search** — client-side full-text search of posts at `/search/`; no server-side PHP required
 - **404 page** — themed Not Found page that queries the [Wayback Machine](https://archive.org/web/) availability API for the requested URL and reveals a link to the closest archived snapshot when one exists
 - **Favicon** — SVG favicon matching the site theme color
@@ -233,7 +233,7 @@ Asides are titleless short-form posts intended for IndieWeb-style notes. In the 
 On the public site, asides:
 
 - Use the URL `/YYYY/MM/DD/{id}/` (numeric id, not a slug)
-- Render the full Markdown body in place of title + excerpt on listings, the home page, taxonomy archives, and search results — sharing the same `.post-card` frame as standard posts
+- Render the full Markdown body in place of title + excerpt on listings, the home page, taxonomy archives, and search results — in the same column as standard posts
 - Drop the title, byline, reading time, and term pills on their single page; keep the date and syndication links; emit a proper IndieWeb `h-entry` without `p-name`
 - Skip OG image generation (no headline to render)
 - Are emitted with an empty `<title/>` in Atom and the title element omitted entirely in RSS and JSON Feed
@@ -361,7 +361,7 @@ TOTP verification attempts are rate-limited separately from the password step us
 
 The CMS generates a `/search.json` file alongside every index rebuild. The search page at `/search/` fetches this file client-side and filters posts by title and excerpt — no server-side PHP or external service required.
 
-A magnifying-glass icon in the site header links to the search page. Results display as post cards with title, date, and excerpt.
+A link in the site header leads to the search page. Results display in the same column as the home page: the date, then the title and excerpt, or a note's text.
 
 ---
 
@@ -666,25 +666,23 @@ The public theme is a single file, `theme.css`, edited directly — there is no 
 
 | Variable | Dark | Light | Used for |
 |----------|------|-------|----------|
-| `--color-bg` | `#081A2D` | `#EFF6F7` | the page |
-| `--color-surface` | `#11345B` | `#FFFFFF` | note cards and panels |
-| `--color-slab` | `#236383` | `#1B557C` | article blocks, in the grid and as a post's header |
-| `--color-slab-ink` | `#F2E2BC` | same | text on the slab |
-| `--color-photo` | `#236383` | same | the caption strip on a photo card |
-| `--color-context` | `#85C79A` | same | what a reply, like, repost or bookmark is about, on its own page |
-| `--color-text` | `#EEF4F5` | `#0A2444` | headings and strong text |
-| `--color-text-soft` | `#C8D9E8` | `#2C4A68` | running copy |
-| `--color-muted` | `#97B8CE` | `#526E82` | mono labels |
-| `--color-border` | `#1F4B76` | `#CADCE2` | frames and rules |
-| `--color-link` | `#85C79A` | `#1D668E` | links |
-| `--color-accent` | `#F2E2BC` | `#8C5F14` | focus ring, the intro's rule |
-| `--color-cursor` | `#F2E2BC` | `#A8741A` | the blinking cursor after the site name |
+| `--color-bg` | `#15191B` | `#F6F8F8` | the page |
+| `--color-surface` | `#1D2427` | `#FFFFFF` | a note's card on its own page, and panels |
+| `--color-slab` | `#236383` | same | the band an article or page opens on, and the block over a reply, like, repost or bookmark |
+| `--color-slab-ink` | `#F4F8FA` | same | text on the band |
+| `--color-slab-muted` | `#D3E6EF` | same | small labels on the band |
+| `--color-text` | `#EBEFF0` | `#1A2023` | headings and strong text |
+| `--color-text-soft` | `#C4CCCE` | `#3B4549` | running copy in an article |
+| `--color-muted` | `#94A0A4` | `#5D6A6F` | dates and small labels |
+| `--color-border` | `#2F373A` | `#D6DDDE` | frames and rules |
+| `--color-link` | `#86BFDA` | `#236383` | links |
+| `--color-accent` | `#B9DDED` | `#174860` | focus ring, filled buttons under the pointer |
 
-The photo strip and reply block are the same in both schemes, and highlighted code blocks stay dark in both (`--color-syntax-bg`).
+Highlighted code blocks stay dark in both schemes (`--color-syntax-bg`).
 
 `OgImage`'s three colors are the *dark* `--color-bg`, `--color-text` and `--color-muted`, pinned by a test, so change them together. The card does not follow the light scheme.
 
-Dates, post kinds, nav and other small labels are set in the system monospace face (`--font-mono`). Two sizes are computed at build time because CSS cannot measure them: an article's `data-title-size` (`Post::titleSize()`, four steps by character count) and a short note's `data-note-size` (`Post::noteSize()`, ≤160 characters sets as a pull quote). Photo rows get each picture's `--ar` from `ImageTag::aspectRatio()`, so a row shares one height and nothing is cropped.
+On a post's own page the date, kind and other small labels are set in the system monospace face (`--font-mono`). Two sizes are computed at build time because CSS cannot measure them: an article's `data-title-size` (`Post::titleSize()`, four steps by character count) and a short note's `data-note-size` (`Post::noteSize()`, ≤160 characters sets as a pull quote). Photo rows get each picture's `--ar` from `ImageTag::aspectRatio()`, so a row shares one height and nothing is cropped.
 
 The site is set in **DM Sans**, self-hosted from `fonts/` as two variable `.woff2` files — roman and italic, subset to latin + latin-ext with the weight axis clamped to 200–800 — and named once as `--font-sans` in `theme.css`. Self-hosted rather than served from Google's CDN because every CSP here is `font-src 'self'`. `templates/base.php` preloads the roman only; the italic loads when something italic is first encountered. To add custom styles without editing `theme.css`, use **Settings → Custom CSS**.
 
@@ -753,7 +751,7 @@ clodd-cms/
 │   ├── Webmention.php      # Outgoing webmention discovery and sending
 │   └── XmlRpc.php
 ├── templates/              # Public HTML templates
-│   ├── partials/           # Shared fragments (post-card, related-posts, …)
+│   ├── partials/           # Shared fragments (post-entry, related-posts, …)
 │   ├── 404.php             # 404 Not Found error page
 │   ├── base.php
 │   ├── index.php

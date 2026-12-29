@@ -502,8 +502,8 @@ class Builder
                 'title'   => $post->title,
                 'url'     => $siteUrl . '/' . Post::datePath($post->published_at ?? date('Y-m-d H:i:s'), $post->slug, $this->settings['timezone'] ?? '') . '/',
                 'excerpt' => $post->effectiveExcerpt() ?? '',
-                // An ISO date, matching the mono label on every card, so no
-                // locale: with one, formatDate() drops the pattern for the long form.
+                // An ISO date, which the search page shortens. No locale:
+                // with one, formatDate() drops the pattern for the long form.
                 'date'    => $post->published_at
                     ? Helpers::formatDate($post->published_at, 'Y-m-d', '', $tz)
                     : '',
@@ -511,15 +511,10 @@ class Builder
                 // this the same way the list templates do.
                 'kind'    => $post->post_kind,
             ];
-            if (!$post->isNote()) {
-                // The step theme.css sizes an article card's title at — the
-                // same data-title-size the server-rendered cards carry.
-                $entry['title_size'] = $post->titleSize();
-            }
             if ($post->isNote()) {
                 // noteText() rather than the raw body: a photo post's content is
                 // only the picture, which strips to nothing, so it would be
-                // unsearchable and render a blank result card.
+                // unsearchable and render a blank result.
                 $entry['body_text'] = $post->noteText();
             }
             $data[] = $entry;

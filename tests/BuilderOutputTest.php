@@ -1012,7 +1012,7 @@ PHP);
     public function testEveryContextRendererIsHandedTheRsvp(): void
     {
         $root  = dirname(__DIR__);
-        $files = ['templates/post.php', 'templates/partials/post-card.php', 'src/Feed.php',
+        $files = ['templates/post.php', 'templates/partials/post-entry.php', 'src/Feed.php',
                   'src/JsonFeed.php', 'src/RssFeed.php', 'src/Syndication.php'];
 
         foreach ($files as $file) {
@@ -1149,11 +1149,11 @@ PHP);
     // ── The home intro ────────────────────────────────────────────────────────
 
     /**
-     * The intro shares the cards' grid, but it is the page's representative
+     * The intro heads the list of posts, but it is the page's representative
      * h-card and not a post: inside the h-feed, a parser would read it as one of
      * the feed's children. Page two has no intro.
      */
-    public function testTheHomeIntroSitsInTheGridButOutsideTheFeed(): void
+    public function testTheHomeIntroHeadsTheListButStaysOutsideTheFeed(): void
     {
         $this->db->upsertSetting('author_name', 'Jim Mitchell');
         $this->db->upsertSetting('posts_per_page', '1');
@@ -1175,6 +1175,54 @@ PHP);
 
         $this->assertStringNotContainsString(
             'class="home-intro',
+            (string) file_get_contents($this->outputPath('page/2/index.html'))
+        );
+    }
+
+    // ── The post list ─────────────────────────────────────────────────────────
+
+    /**
+     * A date from this year goes without one; any other year is written out, or
+     * an old post reads as a recent one.
+     */
+    public function testAListDateCarriesItsYearOnlyWhenItIsNotThisOne(): void
+    {
+        $this->db->upsertSetting('timezone', 'UTC');
+        $year = (int) gmdate('Y');
+        $this->publishedPost('this-year', $year . '-01-01 09:00:00');
+        $this->publishedPost('last-year', ($year - 1) . '-12-31 09:00:00');
+        $this->config['paths']['templates'] = dirname(__DIR__) . '/templates';
+        (new Builder($this->config, $this->db))->buildIndex();
+
+        $html = (string) file_get_contents($this->outputPath('index.html'));
+        $this->assertStringContainsString('data-year="' . $year . '">Jan 1</time>', $html);
+        $this->assertStringContainsString(
+            'data-year="' . ($year - 1) . '">Dec 31, ' . ($year - 1) . '</time>',
+            $html
+        );
+    }
+
+    /** First, middle and last pages each offer only the directions they have. */
+    public function testPaginationLeavesOutADirectionWithNowhereToGo(): void
+    {
+        $this->db->upsertSetting('posts_per_page', '1');
+        foreach (['a', 'b', 'c'] as $i => $slug) {
+            $this->publishedPost($slug, '2026-01-0' . ($i + 1) . ' 09:00:00');
+        }
+        $this->config['paths']['templates'] = dirname(__DIR__) . '/templates';
+        (new Builder($this->config, $this->db))->buildIndex();
+
+        foreach (['index.html' => [0, 1], 'page/2/index.html' => [1, 1], 'page/3/index.html' => [1, 0]] as $file => $want) {
+            $html = (string) file_get_contents($this->outputPath($file));
+            $this->assertSame(
+                $want,
+                [substr_count($html, 'class="pagination__prev"'), substr_count($html, 'class="pagination__next"')],
+                $file
+            );
+        }
+        // Page 2 goes back to the list itself, never to a /page/1/ that is not built.
+        $this->assertStringNotContainsString(
+            '/page/1/',
             (string) file_get_contents($this->outputPath('page/2/index.html'))
         );
     }

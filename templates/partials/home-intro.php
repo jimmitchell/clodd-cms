@@ -1,13 +1,13 @@
 <?php
 /**
- * The site's representative h-card, the first cell of the grid on page 1 of the
+ * The site's representative h-card, at the head of the list on page 1 of the
  * home page. Two jobs at once:
  *
  *  1. It tells a first-time visitor who they're reading.
  *  2. It is the h-card that IndieAuth clients, webmention senders, and mf2
  *     parsers look for. `u-url` and `u-uid` both resolve to the home page, which
  *     is what makes it unambiguously *representative* rather than just an h-card
- *     that happens to be on the page. Without it, the h-entry cards below have
+ *     that happens to be on the page. Without it, the h-entry posts below have
  *     no author for a parser to discover.
  *
  * Copy is settings-driven — `home_intro` if set, otherwise the author bio. Renders
@@ -43,9 +43,7 @@ if ($introName !== ''):
         <?php endif; ?>
     <?php /* The same links as the footer, minus the feed — the home page already
              advertises that through <link rel="alternate">. $socialNames writes
-             each network's name into the link as text rather than an aria-label;
-             theme.css clips it away, so the row shows marks alone while a screen
-             reader still hears "Mastodon". They sit inside the h-card so their
+             each network's name beside its mark. They sit inside the h-card so their
              rel="me" is found on the representative h-card, not only down in the
              footer. */ ?>
         <?php if ($introSocial !== ''): ?>

@@ -55,14 +55,10 @@
        the browser paint its own UI (scrollbars on an overflowing code block,
        form controls, the autofill tint) to match.
 
-       The coastline: deep water for the page, and each kind of post its own
-       spot on the way in to shore. Notes are the navy a step up from the page,
-       an article's block and a photo's caption strip are the blue-green of
-       the shallows, and what a reply or bookmark answers is sea glass. Links are
-       sea glass too, and sand is kept for the title on a block, the cursor
-       after the name and the small spark. The color follows the kind, never the
-       position in the grid, so a post keeps its shade as newer ones push it
-       down.
+       Neutral gray with one color. #236383 is the band an article or page
+       opens on and the block over what a reply or bookmark answers, in both
+       schemes. By day it is the link color too; on charcoal it is too dark to
+       read as text, so links there are a lighter tint of it.
 
        OgImage's BG_COLOR, TITLE_COLOR and META_COLOR are --color-bg,
        --color-text and --color-muted below, and
@@ -70,44 +66,31 @@
        this block. Change one and the card has to follow, DESIGN_VERSION and all. */
     color-scheme: dark;
 
-    --color-text:       #EEF4F5;
-    /* Body copy in a note or an article sits a step below full strength, so a
-       title or a pull quote can be the brightest thing on its card. */
-    --color-text-soft:  #C8D9E8;
-    --color-muted:      #97B8CE;
-    --color-border:     #1F4B76;
-    --color-border-hover: #3D7294;
-    --color-bg:         #081A2D;
-    --color-surface:    #11345B;
+    --color-text:       #EBEFF0;
+    /* Body copy in an article sits a step below full strength, so a title can be
+       the brightest thing on its page. */
+    --color-text-soft:  #C4CCCE;
+    --color-muted:      #94A0A4;
+    --color-border:     #2F373A;
+    --color-border-hover: #6B777B;
+    --color-bg:         #15191B;
+    --color-surface:    #1D2427;
     --color-chrome-bg:  var(--color-bg);
-    --color-code-bg:    #1A426D;
+    --color-code-bg:    #283135;
     /* The highlighted code block's ground. Its own token, not --color-code-bg,
        because the xcode-dark token colors below need a dark fill in either
        scheme — inline code and table heads go pale in light, this does not. */
-    --color-syntax-bg:  #0A2140;
-    --color-link:       #85C79A;
-    /* The small spark: the rule beside the intro and the focus ring. Sand
-       against the sea glass of the links, so it reads as emphasis rather than
-       as another link. */
-    --color-accent:     #F2E2BC;
-    /* The block cursor after the name in the header. Sand here, dune
-       by day. */
-    --color-cursor:     #F2E2BC;
-    /* An article's block, on its card and as the head of its own page. The
-       blue-green of shallow water with the title in sand: a clear step off
-       the navy panels around it, and dark enough to read running text on. The
-       light scheme takes it a step deeper, where the panels are white. */
+    --color-syntax-bg:  #1D2427;
+    --color-link:       #86BFDA;
+    /* The focus ring, and the fill of a filled button under the pointer: a step
+       further from the page than the link color. */
+    --color-accent:     #B9DDED;
+    /* The band across the top of an article or page, and the block naming what a
+       reply, like, repost or bookmark is about. The muted ink is for the small
+       labels on it. */
     --color-slab:       #236383;
-    --color-slab-hover: #1D5672;
-    --color-slab-ink:   #F2E2BC;
-    /* The strip under a photo post's pictures, in the grid. */
-    --color-photo:      #236383;
-    --color-photo-ink:  #F6EEDA;
-    --color-photo-muted: #C8E2EE;
-    /* What a reply, like, repost or bookmark is about, across the top of its
-       own page. The one pale block on the site, so its ink is the dark one. */
-    --color-context:    #85C79A;
-    --color-context-ink: #0B2540;
+    --color-slab-ink:   #F4F8FA;
+    --color-slab-muted: #D3E6EF;
     --color-header-bg:  var(--color-bg);
     --color-chrome-border: var(--color-border);
     /* Page tone, behind a gallery image while it loads. */
@@ -117,9 +100,11 @@
     /* Flat by design: nothing on the page casts a shadow but the lightbox's
        picture. Kept as a token because a few rules still read it. */
     --shadow-rgb:       0, 0, 0;
-    /* Three widths. The grid and the chrome share the widest; a run of prose
-       never goes past the measure; a note's card sits between the two. */
+    /* Four widths. The chrome and an article's page share the widest; a run of
+       prose never goes past the measure; a list of posts, dates and all, and a
+       note's card sit between the two. */
     --max-grid:         1180px;
+    --max-list:         42rem;
     --max-content:      37rem;
     --max-note:         46rem;
     --max-wide:         var(--max-grid);
@@ -130,19 +115,13 @@
 
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
-       for it to drift. Mono sets the site's labels — dates, kinds, the nav —
-       as well as code; DM Sans sets everything a person wrote. */
+       for it to drift. Mono sets the small labels on a post's own
+       page, as well as code; DM Sans sets everything else. */
     --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
-/* The same shore by day. Sea foam for the page, white panels one step up from
-   it, ink the color of deep water, a link in ocean blue, and the dark
-   scheme's sand taken down to dune so it shows on a pale page.
-
-   A photo's strip and the sea glass over a reply are the same in both
-   schemes. The article's block is not: it is a deeper ocean blue here, which
-   would sit too close to the navy note cards in the dark.
+/* The same page by day. The band and its inks are the same in both schemes.
 
    Only colors live here. Sizes, widths and type stay in the block above, and
    the OG card keeps the dark palette — it is one image, drawn once. */
@@ -150,22 +129,17 @@
     :root {
         color-scheme: light;
 
-        --color-text:         #0A2444;
-        --color-text-soft:    #2C4A68;
-        --color-muted:        #526E82;
-        --color-border:       #CADCE2;
-        --color-border-hover: #83B2C0;
-        --color-bg:           #EFF6F7;
+        --color-text:         #1A2023;
+        --color-text-soft:    #3B4549;
+        --color-muted:        #5D6A6F;
+        --color-border:       #D6DDDE;
+        --color-border-hover: #8A979B;
+        --color-bg:           #F6F8F8;
         --color-surface:      #FFFFFF;
-        --color-code-bg:      #DEECEF;
-        --color-link:         #1D668E;
-        /* Deeper than the cursor's dune: it is also the fill behind the page
-           links on hover, and pale text has to read on it. */
-        --color-accent:       #8C5F14;
-        --color-cursor:       #A8741A;
-        --color-slab:         #1B557C;
-        --color-slab-hover:   #16486A;
-        --shadow-rgb:         10, 36, 68;
+        --color-code-bg:      #E7ECED;
+        --color-link:         #236383;
+        --color-accent:       #174860;
+        --shadow-rgb:         26, 32, 35;
     }
 }
 
@@ -174,7 +148,7 @@ html { font-size: 18px; scroll-behavior: smooth; overflow-y: scroll; }
 /* ── Quality floor ────────────────────────────────────────────────────────── */
 
 /* Keyboard users need to see where they are. Nothing in the theme drew a focus
-   ring before this, so tabbing through the nav and cards was invisible. */
+   ring before this, so tabbing through the nav and posts was invisible. */
 :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
@@ -238,7 +212,7 @@ audio { width: 100%; }
 
 /* ── Site header ──────────────────────────────────────────────────────────── */
 /* The full width of the window, ruled off from the page under it. Its contents
-   line up with the grid below at --max-grid. */
+   line up with an article's page at --max-grid. */
 .site-header {
     border-bottom: 1px solid var(--color-chrome-border);
     padding: 1.1rem 1.5rem;
@@ -269,28 +243,9 @@ audio { width: 100%; }
 
 .site-header__title:hover { color: var(--color-link); }
 
-/* A block cursor after the name, blinking: the one thing on the page that moves
-   without being asked to. Drawn rather than typed so it can be a solid block
-   the height of the caps. Under reduced motion the global rule above stops the
-   animation after one instant pass, which lands it on its visible frame. */
-.site-header__title span::after {
-    content: "";
-    display: inline-block;
-    width: .55em;
-    height: 1.05em;
-    margin-left: .2em;
-    background: var(--color-cursor);
-    vertical-align: -.17em;
-    animation: cursor-blink 1.1s steps(1) infinite;
-}
-
-@keyframes cursor-blink { 50% { opacity: 0; } }
-
 /* The avatar lives inside the home link so the whole lockup is one target.
    Same treatment as the webmention avatars (.wm-avatar): a circle, cropped to
-   fill, with the code background standing in until the image arrives. A thin
-   ring in the link color, set off from it by a hairline of page, marks it as
-   the site's own face.
+   fill, with the code background standing in until the image arrives.
 
    Deliberately 50% and not --radius, which it was between 1.35.0 and 1.42.0. A
    face is the only thing on the page that is not a panel, and --radius is what
@@ -299,39 +254,34 @@ audio { width: 100%; }
    changing --radius should leave every avatar alone. OgImage::AVATAR_RADIUS_RATIO
    is the OG card's copy of this same decision. */
 .site-header__avatar {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     object-fit: cover;
     background: var(--color-code-bg);
-    box-shadow: 0 0 0 2px var(--color-header-bg), 0 0 0 3px var(--color-link);
     display: block;
     flex-shrink: 0;
 }
 
-/* The nav reads as a readout: mono, lowercase, close-set, each item a small
-   target that fills with the link color under the pointer. The page titles are
-   written in title case; the lowercase is the theme's, not the content's. */
+/* Plain links in the page's own face. */
 .site-nav {
     display: flex;
     gap: .25rem;
     flex-wrap: wrap;
-    margin-right: .25rem;
 }
 
-.site-nav a {
+.site-nav a,
+.search-toggle {
     display: block;
-    color: var(--color-text-soft);
+    color: var(--color-text);
     text-decoration: none;
-    font-family: var(--font-mono);
-    font-size: .78rem;
-    text-transform: lowercase;
-    padding: .3rem .55rem;
-    border-radius: var(--radius);
-    transition: color .12s, background-color .12s;
+    font-size: .89rem;
+    line-height: 1.4;
+    padding: .5rem .7rem;
 }
 
-.site-nav a:hover { color: var(--color-bg); background: var(--color-link); text-decoration: none; }
+.site-nav a:hover,
+.search-toggle:hover { color: var(--color-link); text-decoration: underline; text-underline-offset: 3px; }
 
 .site-nav__item {
     position: relative;
@@ -376,7 +326,7 @@ audio { width: 100%; }
 .site-header__right {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: .25rem;
 }
 
 .nav-toggle {
@@ -454,26 +404,9 @@ audio { width: 100%; }
 }
 
 /* ── Search (header) ──────────────────────────────────────────────────────── */
-/* A labeled button with a hairline frame, so it reads as the one control in a
-   row of links. */
-.search-toggle {
-    display: flex;
-    align-items: center;
-    gap: .4rem;
-    padding: .3rem .6rem;
-    border: 1px solid var(--color-border-hover);
-    border-radius: var(--radius);
-    color: var(--color-text-soft);
-    font-family: var(--font-mono);
-    font-size: .78rem;
-    line-height: 1.4;
-    text-transform: lowercase;
-    text-decoration: none;
-    flex-shrink: 0;
-    transition: color .15s, border-color .15s;
-}
-.search-toggle:hover { color: var(--color-text); border-color: var(--color-link); }
-.search-toggle svg   { width: .8rem; height: .8rem; }
+/* The last of the nav's links, styled with them above. It sits outside the nav
+   so it stays in the header when the links fold into the menu. */
+.search-toggle { flex-shrink: 0; margin-right: -.7rem; }
 
 /* ── Main content area ────────────────────────────────────────────────────── */
 .site-main {
@@ -495,7 +428,7 @@ audio { width: 100%; }
 /* ── Post / page ──────────────────────────────────────────────────────────── */
 
 /* Everything an article or a page has after its header keeps to the measure, set
-   flush left under the block's title rather than centered in the grid. */
+   flush left under the block's title rather than centered on the page. */
 .post:not(.post--note) > :not(.post__header),
 .page > :not(.post__header) {
     max-width: var(--max-content);
@@ -507,13 +440,12 @@ audio { width: 100%; }
 }
 
 /* ── The article block ────────────────────────────────────────────────────────
-   An article opens on a solid block that runs the window's full width — the
-   same block its card is in the grid, so following a card reads as the card
-   growing to fill the page. A static page opens on the same block.
+   An article opens on a solid block that runs the window's full width. A static
+   page opens on the same block.
 
    The fill reaches the window's edges with a box-shadow spread and a clip-path
    that lets it out sideways only, so the header box itself stays in the main
-   column's flow: its contents line up with the grid and the page gets no
+   column's flow: its contents line up with the header and the page gets no
    horizontal overflow, which a 100vw box would give it under a scrollbar. */
 .post:not(.post--note) .post__header,
 .page .post__header {
@@ -535,7 +467,8 @@ audio { width: 100%; }
 }
 
 .post:not(.post--note) .post__kind,
-.page .post__kind { color: inherit; opacity: .9; }
+.page .post__kind,
+.post:not(.post--note) .post__meta { color: var(--color-slab-muted); }
 
 /* The title is the poster. Its size is stepped by its length, which the build
    writes as data-title-size (Post::titleSize()): a word or two is set huge, a
@@ -651,7 +584,7 @@ audio { width: 100%; }
 
 /* The bookmark symbol is drawn (Font Awesome) where ♺, ♥ and ↩ are typed — see
    Post::CONTEXT_ICONS. Sized in em and coloured by inheritance so it tracks
-   whatever line it lands on: the post page sets .78rem, a list card .8rem.
+   whatever line it lands on: the post page sets .78rem, a list 1rem.
    Cap height rather than em box, so it reads at the weight of the glyphs it
    stands among instead of towering over them. */
 .post__context-icon {
@@ -716,8 +649,7 @@ audio { width: 100%; }
    difference in one. */
 
 /* Micropub photo property (u-photo), shown above the post body. Never cropped
-   on the post's own page: the card is a teaser and can crop to a tidy grid,
-   but a reader who opened the post came to look at the pictures. So a row of
+   here or in a list: a reader came to look at the pictures. So a row of
    them shares one height and each takes width in proportion to its own shape —
    `--ar`, its width over height, which the template writes on the figure from
    the file's stored dimensions (ImageTag::aspectRatio()). A figure with no
@@ -748,12 +680,12 @@ audio { width: 100%; }
 /* Micropub video and audio (u-video, u-audio) — after the photos, above the
    body. A player is as wide as the column, whatever size the file is. */
 .post__media-list,
-.post-card__media {
+.entry__media {
     display: grid;
     gap: 1rem;
     margin-bottom: 2rem;
 }
-.post-card__media { margin-bottom: 1rem; }
+.entry__media { margin-bottom: 1rem; }
 .post__media { margin: 0; }
 .post__media video { width: 100%; }
 
@@ -775,8 +707,8 @@ audio { width: 100%; }
 }
 
 /* ── A note's own page ────────────────────────────────────────────────────────
-   A note has no title, so its words are the headline, and it opens as the same
-   card it was in the grid, scaled up: a panel at --max-note holding the label
+   A note has no title, so its words are the headline, and it opens as a
+   card: a panel at --max-note holding the label
    row, the body set large, and a foot with its terms and where else it went.
    Centered, unlike an article's body: there is no title above it to line up
    with, and a frame holds the middle of a wide window on its own.
@@ -841,27 +773,26 @@ audio { width: 100%; }
 .post--note > .post__content + .wm-submit__checkbox + .post__syndication { grid-column: 1 / -1; }
 
 /* A reply, like, repost or bookmark opens on what it answers, the way an article
-   opens on its title: a slab in sea glass, edge to edge across the top of the card and
+   opens on its title: a slab, edge to edge across the top of the card and
    ahead of the label row, where the markup has it after. */
 .post--note > .post__contexts {
     order: -1;
     margin: -2rem -2.5rem 1.75rem;
-    background: var(--color-context);
+    background: var(--color-slab);
     border: 0;
     border-radius: 0;
 }
 
 .post--note > .post__contexts .post__context {
     padding: 1.75rem 2.5rem 1.9rem;
-    color: color-mix(in srgb, var(--color-context-ink) 78%, var(--color-context));
+    color: var(--color-slab-muted);
 }
 
 .post--note > .post__contexts .post__context + .post__context {
-    border-top-color: color-mix(in srgb, var(--color-context-ink) 25%, var(--color-context));
+    border-top-color: color-mix(in srgb, var(--color-slab-muted) 30%, var(--color-slab));
 }
 
-.post--note > .post__contexts a { color: var(--color-context-ink); }
-/* No further fade: the label color is already as light as sea glass can carry. */
+.post--note > .post__contexts a { color: var(--color-slab-ink); }
 .post--note > .post__contexts .post__context-path { color: inherit; }
 
 .post--note > .post__contexts .post__context-host {
@@ -876,7 +807,7 @@ audio { width: 100%; }
 /* A photo post is the note card with its pictures across the top, edge to edge:
    pulled out of the padding on three sides and moved ahead of the label row,
    where the markup has them after it. One picture keeps the card at note
-   width; two or more widen it to the grid, as they span two columns there. */
+   width; two or more widen it to the full page. */
 /* Its first child has no top margin (a picture or its caption leads), so here
    the label row does keep the space. */
 .post--photo .post__header { margin-bottom: 1.6rem; }
@@ -1054,7 +985,7 @@ audio { width: 100%; }
 
 /* ── Beside an article ────────────────────────────────────────────────────────
    What the article is filed under and the ways to answer it. After the article
-   on a narrow window; on a wide one, a column on the grid's right edge that
+   on a narrow window; on a wide one, a column on the page's right edge that
    stays in view for the length of the piece.
    The body keeps its place under the title either way.
 
@@ -1459,395 +1390,143 @@ audio { width: 100%; }
 }
 
 /* ── Home intro (representative h-card) ───────────────────────────────────────
-   The first cell of the home page's grid, so the newest post starts beside it
-   rather than under it. Quiet: the header already says whose site this is, so
-   the greeting is a hello and not a headline. It wears the cards' frame and
-   padding to belong to the grid, but no fill: the page shows through, which is
-   what keeps it from reading as one more post. On a phone the frame goes. */
+   The head of the list on page one: the greeting runs straight into the bio as
+   one paragraph, with the social links under it and a rule before the first
+   post. Two paragraphs in the markup, because a parser wants the name and the
+   note apart. */
 .home-intro {
-    display: flex;
-    flex-direction: column;
-    gap: .6rem;
-    padding: 1.25rem 1.25rem 1.15rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
+    padding-bottom: 2.2rem;
+    margin-bottom: 2.7rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-soft);
 }
 
-.home-intro__hello {
-    font-family: var(--font-sans);
-    font-size: 1.4rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--color-text);
-    text-wrap: balance;
-}
+.home-intro__hello,
+.home-intro__note { display: inline; }
+.home-intro__about { display: contents; }
 
+.home-intro__hello { font-weight: 700; color: var(--color-text); }
 .home-intro__hello .p-name { color: inherit; text-decoration: none; }
 .home-intro__hello .p-name:hover { color: var(--color-link); }
 
-.home-intro__note {
-    font-size: 1rem;
-    line-height: 1.55;
-    color: var(--color-text-soft);
-    text-wrap: pretty;
-}
-
-/* The links that go somewhere sit on their own line under the bio, marks alone:
-   the network names are still in the markup — they are what names each link
-   for a screen reader — but clipped away. The padding gives each mark a hit
-   area taller than the glyph. */
 .home-intro__social {
-    margin-top: .9rem;
     display: flex;
-    align-items: center;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    gap: .2rem 1.35rem;
+    margin-top: .8rem;
 }
 
-.home-intro__social .social-link { padding: .3rem 0; }
-.home-intro__social .social-link svg {
-    width: 1rem;
-    height: 1rem;
-}
-
-/* Clipped, not display:none — the latter takes the name out of the accessibility
-   tree along with the layout, which would leave each link announced as nothing
-   but its URL. */
-.home-intro__social .social-link__name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    border: 0;
-    clip-path: inset(50%);
-    overflow: hidden;
-    white-space: nowrap;
+.home-intro__social .social-link {
+    gap: .45rem;
+    padding: .25rem 0;
+    font-size: .84rem;
+    color: var(--color-link);
 }
 
 /* ── Post list / index ────────────────────────────────────────────────────── */
-/* A grid of mixed sizes: three columns at the grid's width, two on a tablet,
-   one on a phone. Articles and multi-photo posts span two columns, notes and
-   single photos one. Cards in a row stretch to the tallest.
+/* One column, newest first, in the middle of the page. Shared by the home page,
+   the archives and the search results. */
+.post-list,
+.taxonomy-archive,
+.search-page {
+    max-width: var(--max-list);
+    margin-inline: auto;
+}
 
-   `dense` back-fills a hole left by a wide card with the next card that fits,
-   so the grid stays packed — at the cost of strict date order, which it can
-   bend by a card or two. That was seen and accepted in the 1.61.0 mockups. */
-.post-list {
+/* The date hangs in the left margin, so the posts share one edge and the dates
+   another. No frames and no rules between: the space does it. */
+.entry {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-flow: dense;
-    gap: .8rem;
-    align-items: stretch;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    column-gap: 1.9rem;
+    margin-bottom: 3.6rem;
 }
 
-/* The h-feed's name, for parsers only. As a grid item it took a cell of its
-   own and opened a hole at the top of every page; parsers read the markup,
-   not the layout, so it can leave the grid. */
-.post-list data.p-name { display: none; }
+.entry:last-child { margin-bottom: 0; }
 
-/* The h-feed inside the home page's grid. No box of its own, so its cards are
-   laid out in the same grid as the intro they follow. */
-.post-list__feed { display: contents; }
-
-/* ── Card family ──────────────────────────────────────────────────────────────
-   One frame, three weights. The kind is legible from the fill and the size:
-
-     --note     a dark panel, body in full, under a mono label row
-     --photo    the picture bleeds to the frame; caption and date beneath
-     --article  a solid block in --color-slab, two columns wide, with the
-                title sized by its length and set low over its excerpt
-
-   Padding lives on .post-card__inner, never on .post-card, so a photo can reach
-   the frame's edge without the other kinds losing their gutters. */
-
-.post-card {
-    position: relative;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    transition: border-color .12s ease, background-color .12s ease;
-}
-
-.post-card--wide { grid-column: span 2; }
-
-.post-card__inner {
-    display: flex;
-    flex-direction: column;
-    gap: .8rem;
-    padding: 1.25rem 1.25rem 1.15rem;
-    flex: 1;
-}
-
-.post-card:hover { border-color: var(--color-link); }
-
-/* The label row: when on the left, what kind (or how long) on the right, in
-   mono. Every card has one, and it is what makes the grid read as one system. */
-.post-card__label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: .75rem;
-    font-family: var(--font-mono);
-    font-size: .72rem;
+.entry__date {
+    justify-self: start;
+    align-self: start;
+    font-size: .86rem;
+    /* A note's own leading, so the date shares its first line. */
+    line-height: 1.6667rem;
     color: var(--color-muted);
+    text-decoration: none;
     white-space: nowrap;
 }
 
-.post-card__date { display: block; }
+.entry__date:hover { color: var(--color-link); text-decoration: underline; }
 
-.post-card__title {
-    font-family: var(--font-sans);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-}
+.entry__main { grid-column: 2; min-width: 0; }
 
-.post-card__title a {
-    color: inherit;
-    text-decoration: none;
-}
+/* An article's title is set larger than a note's first line, so its date drops
+   to meet it. */
+.entry--article .entry__date { line-height: 2.6rem; }
+/* Unless a context line comes first, which is a note's size again. */
+.entry--article:has(.entry__contexts) .entry__date { line-height: 1.6667rem; }
 
-/* Stretch the card's primary anchor over the whole card so the entire card is
-   one click target. Article cards use the title link; notes and photo posts use
-   the date link. */
-.post-card__title a::after,
-.post-card--note .post-card__date a::after,
-.post-card--photo .post-card__date a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-}
-
-/* Inline links inside a note body must sit above the stretched overlay so they
-   remain individually clickable; everything else falls through to the permalink. */
-.post-card__body a {
-    position: relative;
-    z-index: 1;
-}
-
-.post-card__excerpt {
-    font-family: var(--font-sans);
-}
-
-/* ── The article block ────────────────────────────────────────────────────────
-   The loudest thing in the grid, by being the one solid surface and the
-   biggest type rather than the brightest colour. The title sits low, so a long
-   one grows up into the block's empty top instead of pushing the excerpt out.
-   Under the pointer the block deepens a step. */
-.post-card--article {
-    background: var(--color-slab);
-    border-color: var(--color-slab);
-    color: var(--color-slab-ink);
-    min-height: 22rem;
-}
-
-.post-card--article:hover {
-    background: var(--color-slab-hover);
-    border-color: var(--color-slab-hover);
-}
-
-.post-card--article .post-card__inner {
-    padding: 1.75rem 1.9rem 1.6rem;
-    gap: 0;
-}
-
-.post-card--article .post-card__label { color: inherit; opacity: .9; }
-
-.post-card--article .post-card__title {
-    margin: auto 0 1rem;
-    font-size: clamp(3.4rem, 8vw, 6.4rem);
-    line-height: .9;
-    letter-spacing: -0.045em;
+.entry__title {
+    font-size: 1.89rem;
+    font-weight: 700;
+    line-height: 1.2;
     text-wrap: balance;
+    margin-bottom: .65rem;
 }
 
-.post-card--article[data-title-size="l"] .post-card__title { font-size: clamp(2.6rem, 5.4vw, 4.3rem); line-height: .94; letter-spacing: -0.035em; }
-.post-card--article[data-title-size="m"] .post-card__title { font-size: clamp(2.1rem, 4vw, 3.2rem);   line-height: 1;   letter-spacing: -0.025em; }
-.post-card--article[data-title-size="s"] .post-card__title { font-size: clamp(1.8rem, 3vw, 2.45rem);  line-height: 1.06; letter-spacing: -0.015em; }
+.entry__title a { color: inherit; text-decoration: none; }
+.entry__title a:hover { color: var(--color-link); }
 
-.post-card--article .post-card__excerpt {
-    font-size: 1.05rem;
-    line-height: 1.45;
-    font-weight: 500;
-    max-width: 38ch;
-}
+.entry__more { margin-top: .7rem; font-size: .94rem; }
 
-.post-card--article .post-card__photo--thumb { margin: 1.25rem 0 1.5rem; }
-.post-card--article .post-card__photo--thumb img { margin: 0; }
+.entry__body > :first-child { margin-top: 0; }
+.entry__body > :last-child  { margin-bottom: 0; }
 
-/* ── Note (titleless aside) — list cards ──────────────────────────────────── */
+/* What a reply, bookmark, like or repost is about, above the words. The site's
+   name is enough here; the post's own page gives the whole address. */
+.entry__contexts { margin-bottom: .5rem; color: var(--color-muted); }
+.entry__contexts a { font-weight: 700; overflow-wrap: anywhere; }
+.entry__contexts .post__context-path { display: none; }
 
-/* Notes share the .post-card frame with standard posts. The body element
-   replaces .post-card__excerpt and renders full Markdown via .prose. */
-.post-card__body {
-    color: var(--color-text-soft);
-    font-size: .92rem;
-    line-height: 1.6;
-    flex: 1;
-}
-
-.post-card__body > :first-child { margin-top: 0; }
-.post-card__body > :last-child  { margin-bottom: 0; }
-.post-card__body.prose > * + * { margin-top: .75em; margin-bottom: 0; }
-
-/* Micropub context line on list cards */
-.post-card__contexts {
-    margin: .35rem 0 0;
-}
-
-.post-card__contexts .post__context {
-    margin: 0 0 .2rem;
-    font-size: .8rem;
-    color: var(--color-muted);
-}
-
-.post-card__contexts .post__context a {
-    position: relative;
-    z-index: 1;
-    word-break: break-all;
-}
-
-/* On an article's block the line takes the block's ink: the page's muted and
-   link colors are drawn for a panel, and by day the link is nearly as dark as the block. */
-.post-card--article .post-card__contexts .post__context,
-.post-card--article .post-card__contexts .post__context a { color: inherit; }
-
-/* Micropub photos on list cards: notes show every photo, standard posts a
-   single thumbnail figure. */
-.post-card__photos {
-    display: grid;
-    gap: .75rem;
-    margin: .5rem 0;
-}
-
-.post-card__photo { margin: .5rem 0 0; }
-
-.post-card__photos .post-card__photo { margin: 0; }
-
-.post-card__photo img {
-    display: block;
-    width: 100%;
-    height: auto;
+/* A post's pictures, uncropped, in the rows its own page uses (.post__photos):
+   each takes width in proportion to its shape, so a row shares one height. They
+   stay in rows on a phone, where the post itself stacks them. */
+.entry__photos {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     border-radius: var(--radius);
+    overflow: hidden;
 }
 
-.post-card__photo--thumb img {
-    max-height: 240px;
-    object-fit: cover;
-    margin-bottom: 1.25rem;
-}
+.entry__photos + .entry__body { margin-top: .75rem; }
+.entry--photo .entry__body { color: var(--color-text-soft); font-size: .94rem; }
 
-.post-card--note .post-card__date a,
-.post-card--photo .post-card__date a {
-    color: inherit;
-    text-decoration: none;
-}
+.entry__photo-row { display: flex; gap: 3px; }
+.entry__photo { flex: var(--ar, 1) 1 0; min-width: 0; }
+.entry__photo img { width: 100%; background: var(--color-card-tint); }
 
-.post-card--note .post-card__date a:hover,
-.post-card--photo .post-card__date a:hover { color: var(--color-link); }
+/* A tall portrait on its own stops short of filling the window. */
+.entry__photos[data-count="1"] img { max-height: 44rem; object-fit: contain; }
 
-/* ── Photo post ───────────────────────────────────────────────────────────────
-   The gallery bleeds to the frame's top and sides, and the caption and the
-   date share the padded strip beneath it: caption left, date right. The card's
-   `overflow: hidden` clips the gallery to the frame's corner, so the gallery
-   carries none itself.
-
-   The strip has its own ground in both schemes, so the card re-points the
-   tokens its text reads rather than restating each rule that uses them. */
-
-.post-card--photo {
-    --color-surface:    var(--color-photo);
-    --color-border:     var(--color-photo);
-    --color-text:       var(--color-photo-ink);
-    --color-text-soft:  var(--color-photo-ink);
-    --color-muted:      var(--color-photo-muted);
-    --color-link:       var(--color-slab-ink);
-}
-
-.post-card--photo .post-card__inner {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    padding: .9rem 1.1rem 1rem;
-    gap: .25rem 1rem;
-    flex: 0 0 auto;
-}
-
-/* The gallery takes whatever height the row gives the card, so a two-up card
-   beside a long note fills its frame instead of leaving a gap under the caption. */
-.post-card--photo .post-card__gallery { flex: 1; min-height: 0; }
-
-.post-card__gallery {
-    display: grid;
-    gap: 2px;
-}
-
-.post-card__gallery[data-count="2"],
-.post-card__gallery[data-count="4"] {
-    grid-template-columns: 1fr 1fr;
-}
-
-.post-card__gallery[data-count="3"] {
-    grid-template-columns: 2fr 1fr;
-}
-
-/* In a 3-up, the first frame spans both rows so the lead image stays the lead. */
-.post-card__gallery[data-count="3"] img:first-child {
-    grid-row: span 2;
-}
-
-.post-card__gallery img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 740px;
-    object-fit: cover;
-    background: var(--color-card-tint);
-}
-
-/* A single image keeps its own proportions — cropping one photo to a fixed box
-   is a decision the photographer already made. */
-.post-card__gallery[data-count="1"] img {
-    height: auto;
-    object-fit: contain;
-}
-
-/* Five or more collapse to a uniform grid rather than growing new cases. */
-.post-card__gallery:not([data-count="1"]):not([data-count="2"]):not([data-count="3"]):not([data-count="4"]) {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.post-card__gallery:not([data-count="1"]) img { aspect-ratio: 1 / 1; }
-
-/* The caption is a line of the post's own words, so it reads at text strength,
-   if small — not as fine print. */
-.post-card--photo .post-card__body {
-    font-size: .92rem;
-    color: var(--color-text);
-    flex: 1 1 12rem;
-}
-
-/* A photo post can carry its picture two ways: attached u-photo rows, which
-   become the gallery above, or an image written inline in the body. Match them
-   as closely as the frame allows — full width of the caption block, no shadow —
-   so the two authoring routes produce one look. An inline image sits inside the
-   caption's padding rather than bleeding to the frame, so it keeps its own radius. */
-.post-card--photo .prose img:not(.gallery img) {
+/* A picture written into a note's body keeps to the column too. */
+.entry .prose img:not(.gallery img) {
     width: 100%;
     max-width: 100%;
-    /* Same ceiling the single-image gallery uses, so a tall portrait can't take
-       over the feed. contain rather than cover — the framing was the
-       photographer's decision, not the theme's. */
-    max-height: 520px;
+    max-height: 44rem;
     object-fit: contain;
-    margin: 0 0 .75rem;
+    margin: .75rem 0;
+}
+/* Opening the note, it starts level with the date. */
+.entry .prose > img:first-child:not(.gallery img),
+.entry .prose > :first-child > img:first-child:not(.gallery img) { margin-top: 0; }
+
+/* The picture an article leads with, cropped to a strip: it illustrates here. */
+.entry__thumb { margin-bottom: .75rem; }
+.entry__thumb img {
+    width: 100%;
+    max-height: 18rem;
+    object-fit: cover;
     border-radius: var(--radius);
-    box-shadow: none;
 }
 
 /* A photo post's caption on its permalink. It is the post's only words, so it
@@ -1860,10 +1539,7 @@ audio { width: 100%; }
 .post--photo .post__content > :first-child { margin-top: 0; }
 
 /* Standard posts let prose images bleed past the content column with negative
-   margins. Notes live inside a padded .post-card (lists) or a tighter single
-   layout, so that overflow breaks the frame — keep their images contained. */
-.post-card--note .prose img:not(.gallery img),
-.post-card--photo .prose img:not(.gallery img),
+   margins. A note's card has a frame to break, so its images stay inside. */
 .post.post--note .prose img:not(.gallery img) {
     width: 100%;
     max-width: 100%;
@@ -1875,24 +1551,20 @@ audio { width: 100%; }
 .post-list__empty {
     color: var(--color-muted);
     font-style: italic;
-    grid-column: 1 / -1;
 }
 
 /* ── Friend cards ─────────────────────────────────────────────────────────────
-   A blogroll entry, built *on* the .post-card frame rather than beside it: the
-   surface, border, radius, hover lift and stretched-anchor click target all come
-   from the rules above, so a friend card cannot drift from the feed's cards.
-   Only what a person has and a post does not is defined here.
+   A blogroll entry, and the last thing to wear the .post-card frame: posts gave
+   it up in 1.75.0, when the lists went to one column. The class names stay
+   because they are written into the friends page's own content.
 
    Three decisions worth keeping:
 
-   - **Two columns, always.** The feed runs one-up inside the 780px measure
-     because a post needs the measure; a friend needs a name and two addresses,
-     so this grid keeps both columns and folds at the same 640px breakpoint
-     .post-list uses — shared in the responsive block below, not restated.
+   - **Two columns.** A friend needs a name and two addresses, not a measure, so
+     the grid keeps both columns down to 640px.
    - **The domain is set in --font-mono.** On a page whose whole subject is
      where people live, the address is data rather than a subtitle, and it is
-     the one thing that tells a friend card from a post card at a glance. It is
+     the one thing that tells a friend card from any other panel at a glance. It is
      also the only new note in the design; everything else is borrowed.
    - **The face is a circle, on --radius's exclusion.** Reasoning is written
      above .site-header__avatar: a person is not a panel. Changing --radius must
@@ -1904,6 +1576,23 @@ audio { width: 100%; }
    rules the page is not merely unstyled, it is a column of full-bleed avatars
    with drop shadows. Deferring them would flash exactly that. */
 
+.post-card {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color .12s ease;
+}
+
+.post-card__inner {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
 .friend-list {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -1914,13 +1603,9 @@ audio { width: 100%; }
     padding: 0;
 }
 
-/* A friend card carries a name and two addresses, so it takes the note card's
-   tighter gutters rather than the article card's. Spacing between its two rows
-   is margin, not the inner's gap, because the footer has to bottom-align. */
-.post-card--friend .post-card__inner {
-    padding: 1.15rem 1.25rem;
-    gap: 0;
-}
+/* Spacing between the two rows is margin rather than a gap, because the footer
+   has to bottom-align. */
+.post-card--friend .post-card__inner { padding: 1.15rem 1.25rem; }
 
 /* Avatar, name and domain are one link, the way .site-header__avatar sits inside
    the home link — one lockup, one target. It also keeps the picture out of the
@@ -1935,8 +1620,8 @@ audio { width: 100%; }
     color: inherit;
 }
 
-/* Stretch that link over the whole card, matching .post-card__title a — but on
-   ::before, where the cards above use ::after. Inside .prose the ::after of an
+/* Stretch that link over the whole card, on ::before
+   rather than ::after. Inside .prose the ::after of an
    outbound link already belongs to the ↗ marker, and the two fought: the marker
    won on specificity, so the overlay's content became an arrow drawn at the
    card's top-left corner. Two pseudo-elements, no contest. */
@@ -2042,8 +1727,6 @@ audio { width: 100%; }
     border-bottom-color: currentColor;
 }
 
-/* A friend card is a panel inside a page's prose, so it is never wide and
-   keeps the note card's quiet frame rather than any of the grid's sizes. */
 .post-card--friend:hover { border-color: var(--color-link); }
 
 /* Living inside .prose ───────────────────────────────────────────────────────
@@ -2073,24 +1756,13 @@ audio { width: 100%; }
 .prose .friend-list .post-card--friend .friend-links a::after { content: none; }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
-@media (max-width: 960px) {
-    .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    /* In two columns a wide first card cannot sit beside the intro, and a later
-       post would be pulled up into the gap, above the newest one. So the intro
-       takes the whole row ahead of a wide card, and shares it otherwise. */
-    .home-intro:has(+ .post-list__feed > .post-card--wide:first-of-type) {
-        grid-column: 1 / -1;
-    }
-}
-
 @media (max-width: 640px) {
-    /* The friends grid folds where the feed's does. One breakpoint, so the two
-       card layouts can never disagree about what counts as a phone. */
-    .post-list,
     .friend-list { grid-template-columns: 1fr; }
-    .home-intro { padding: .2rem 0 1rem; border: 0; }
-    .post-card--wide { grid-column: auto; }
-    .post-card--article { min-height: 18rem; }
+
+    /* No margin to hang a date in: it goes above the post. */
+    .entry { grid-template-columns: minmax(0, 1fr); row-gap: .3rem; margin-bottom: 3rem; }
+    .entry__main { grid-column: 1; }
+    .entry .entry__date { line-height: 1.6667rem; }
 
     /* The note card goes to one column, so its terms and syndication row each
        take a line; only the first keeps the rule above it. */
@@ -2188,28 +1860,11 @@ audio { width: 100%; }
     .site-main:has(> .post:not(.post--note)),
     .site-main:has(> .page) { margin-top: 0; }
 
-    /* Narrow screens can't spare the gutters; hold the ratio between the kinds
-       rather than the absolute values. */
-    .post-card__inner { padding: 1.1rem; }
-    .post-card--article .post-card__inner { padding: 1.4rem 1.4rem 1.3rem; }
-    .post-card--photo .post-card__inner { padding: .85rem 1rem .95rem; }
-
     .post:not(.post--note) .post__header,
     .page .post__header { padding: 2.25rem 0 1.5rem; margin-bottom: 2.25rem; }
     .page .post__header { padding-bottom: 2.25rem; }
     .page--indexed > .post__header { margin-bottom: .75rem; }
     .post__title { margin-top: 1rem; margin-bottom: 1.5rem; }
-
-    /* A 3-up crop is unreadable at this width — stack every gallery in one column. */
-    .post-card__gallery { grid-template-columns: 1fr !important; }
-    .post-card__gallery[data-count="3"] img:first-child { grid-row: auto; }
-    .post-card__gallery img {
-        aspect-ratio: auto;
-        height: auto;
-        max-height: 340px;
-        object-fit: cover;
-    }
-    .post-card__gallery[data-count="1"] img { max-height: 420px; object-fit: contain; }
 }
 
 /* ── Search (overlay) ─────────────────────────────────────────────────────── */
@@ -2318,8 +1973,6 @@ audio { width: 100%; }
     letter-spacing: -0.035em;
     margin-bottom: 1.5rem;
 }
-.search-page__form { max-width: var(--max-content); }
-
 .search-page__form {
     display: flex;
     gap: .5rem;
@@ -2339,7 +1992,7 @@ audio { width: 100%; }
 }
 .search-page__form input[type="search"]:focus { border-color: var(--color-link); }
 /* color is --color-bg, not #fff, and the magnifier strokes with currentColor:
-   --color-link is a deep teal on paper but pale sea glass in dark mode, where
+   --color-link is a deep blue on paper but a pale one in dark mode, where
    white on it lands around 2:1. The page's own ground colour inverts with the theme
    and clears 5:1 both ways. */
 .search-page__form button {
@@ -2366,8 +2019,7 @@ audio { width: 100%; }
 .site-footer {
     border-top: 1px solid var(--color-chrome-border);
     padding: 1.4rem 0 2rem;
-    font-family: var(--font-mono);
-    font-size: .72rem;
+    font-size: .84rem;
     color: var(--color-muted);
     background: var(--color-chrome-bg);
 }
@@ -2399,7 +2051,7 @@ audio { width: 100%; }
     text-decoration: none;
 }
 
-.social-link svg { width: .9rem; height: .9rem; flex-shrink: 0; }
+.social-link svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 
 .social-link--feed:hover     { color: #f26522; }
 .social-link--mastodon:hover { color: #6364ff; }
@@ -2538,49 +2190,20 @@ audio { width: 100%; }
 }
 
 /* ── Pagination ───────────────────────────────────────────────────────────── */
+/* A side with nowhere to go is left out (partials/pagination.php). */
 .pagination {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    margin-top: 2.25rem;
-    font-family: var(--font-mono);
-    font-size: .78rem;
-    text-transform: lowercase;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+    justify-content: space-between;
+    max-width: var(--max-list);
+    margin: 3.6rem auto 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+    font-size: .89rem;
 }
 
 .pagination__info { color: var(--color-muted); }
-
-.pagination__prev,
-.pagination__next {
-    justify-self: start;
-    padding: .55rem .9rem;
-    border: 1px solid var(--color-border-hover);
-    border-radius: var(--radius);
-    color: var(--color-text-soft);
-    text-decoration: none;
-    transition: color .15s, background-color .15s, border-color .15s;
-}
-
-/* Older is the way most readers go from page one, so it is the filled one. */
-.pagination__next {
-    justify-self: end;
-    background: var(--color-link);
-    border-color: var(--color-link);
-    color: var(--color-bg);
-}
-
-.pagination__prev:hover { color: var(--color-text); border-color: var(--color-link); }
-.pagination__next:hover { background: var(--color-accent); border-color: var(--color-accent); }
-
-.pagination__prev--disabled,
-.pagination__next--disabled,
-.pagination__prev--disabled:hover,
-.pagination__next--disabled:hover {
-    background: none;
-    border-color: transparent;
-    color: var(--color-border-hover);
-    cursor: default;
-}
 
 /* ── Footnotes ────────────────────────────────────────────────────────────── */
 .footnotes {
@@ -2644,7 +2267,7 @@ audio { width: 100%; }
 .subscribe__input:focus { border-color: var(--color-link); }
 
 /* The label is --color-bg, not #fff: --color-link is a deep teal on paper but
-   pale sea glass in dark mode, where white text on it lands around 2:1 and is barely
+   a pale blue in dark mode, where white text on it lands around 2:1 and is barely
    readable. Taking the page's own ground colour inverts with the theme and clears
    5:1 both ways. .search-page__form button takes the same token for the same
    reason. */
@@ -2757,8 +2380,7 @@ audio { width: 100%; }
 /* ── Related posts ───────────────────────────────────────────────────────── */
 /* Below the critical marker: the foot of a post, never part of first paint.
 
-   Three panels across the grid, on the card surface — the same object as a note
-   card, because a pointer to another post is one. Thumbnails stay optional and
+   Three panels across the page, on the same surface as a note's card. Thumbnails stay optional and
    sit at the top of the panel when there is one. */
 .related-posts {
     margin-top: 3.5rem;
@@ -2822,8 +2444,7 @@ audio { width: 100%; }
     text-wrap: balance;
 }
 
-/* Stretch the permalink over the whole item, the same affordance .post-card
-   gives its title. Nothing else in the item is interactive. */
+/* Stretch the permalink over the whole item. Nothing else in the item is interactive. */
 .related-posts__link::after {
     content: "";
     position: absolute;
@@ -2927,13 +2548,8 @@ audio { width: 100%; }
     font-weight: 800;
     line-height: .9;
     letter-spacing: -0.05em;
-    color: var(--color-slab-ink);
+    color: var(--color-link);
     margin: 0 0 1.5rem;
-}
-
-/* The pale slab ink vanishes on paper; by day the number takes the slab itself. */
-@media (prefers-color-scheme: light) {
-    .error-page__code { color: var(--color-slab); }
 }
 
 .error-page__message {
@@ -3225,7 +2841,7 @@ audio { width: 100%; }
 }
 
 /* Under a note's card, centered with it and as wide. Not under two or more
-   photos, where the card fills the grid: there it keeps the measure, flush left. */
+   photos, where the card fills the page: there it keeps the measure, flush left. */
 .post--note ~ .webmentions { max-width: var(--max-note); margin-inline: auto; }
 .post--photo:has(.post__photos:not([data-count="1"])) ~ .webmentions { max-width: var(--max-content); margin-inline: 0; }
 

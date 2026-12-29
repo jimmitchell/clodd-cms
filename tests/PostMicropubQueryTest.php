@@ -310,7 +310,7 @@ final class PostMicropubQueryTest extends TempSiteTestCase
     {
         $root = __DIR__ . '/..';
         $this->assertStringContainsString('Post::mediaHtml($post->media)', (string) file_get_contents($root . '/templates/post.php'));
-        $this->assertStringContainsString('Post::mediaHtml($post->media)', (string) file_get_contents($root . '/templates/partials/post-card.php'));
+        $this->assertStringContainsString('Post::mediaHtml($post->media)', (string) file_get_contents($root . '/templates/partials/post-entry.php'));
         foreach (['Feed', 'RssFeed', 'JsonFeed'] as $feed) {
             $src = (string) file_get_contents($root . "/src/{$feed}.php");
             $this->assertSame(2, substr_count($src, 'Post::mediaHtml('), "{$feed}: the raw-row path and the hydrated one");

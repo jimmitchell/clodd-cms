@@ -10,6 +10,16 @@
     var COPY_ICON  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     var CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
+    // A list page writes "Dec 14" for a post from the year it was built in. One
+    // not rebuilt since New Year would leave last year's dates reading as this
+    // year's, so the year goes on here.
+    var thisYear = String(new Date().getFullYear());
+    document.querySelectorAll('.entry__date time[data-year]').forEach(function (time) {
+        if (time.dataset.year !== thisYear && time.textContent.indexOf(time.dataset.year) === -1) {
+            time.textContent += ', ' + time.dataset.year;
+        }
+    });
+
     document.querySelectorAll('.prose pre').forEach(function (pre) {
         // The copy button lives outside the scroll container so it stays fixed
         // at the top-right corner, which means the <pre> needs a positioned

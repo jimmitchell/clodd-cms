@@ -202,7 +202,7 @@ if (!function_exists('_e')) {
         <a href="/" class="site-header__title">
             <?php if ($headerAvatar !== ''): ?>
             <img class="site-header__avatar" src="<?= _e($headerAvatar) ?>" alt=""
-                 width="32" height="32" decoding="sync">
+                 width="36" height="36" decoding="sync">
             <?php endif; ?>
             <span><?= _e($siteTitle) ?></span>
         </a>
@@ -238,16 +238,7 @@ if (!function_exists('_e')) {
                 <?php endforeach; ?>
             </nav>
             <?php endif; ?>
-            <?php /* A labeled button since 1.61.0, not a bare glyph: the word is
-                     what names it now, so there is no aria-label to drift from it. */ ?>
-            <a href="<?= _e($siteUrl . '/search/') ?>" class="search-toggle" id="search-toggle">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                     stroke-linejoin="round" aria-hidden="true" focusable="false">
-                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                </svg>
-                <span>Search</span>
-            </a>
+            <a href="<?= _e($siteUrl . '/search/') ?>" class="search-toggle" id="search-toggle">Search</a>
             <?php /* Theme toggle, retired in 1.60.1 — see the note in <head>.
             <!-- All three glyphs ship in the markup; CSS shows the one matching
                  data-theme-pref. theme.js only refines the aria-label. -->

@@ -20,44 +20,27 @@ ob_start();
 <?php include __DIR__ . '/partials/home-intro.php'; ?>
 <?php endif; ?>
 
-<?php /* The intro shares the cards' grid but is not a post, so the h-feed is a
-         wrapper of its own around the cards alone. theme.css gives it no box. */ ?>
+<?php /* The intro heads the list but is not a post, so the h-feed is a wrapper
+         of its own around the entries alone. */ ?>
 <div class="post-list__feed h-feed">
     <data class="p-name" value="<?= htmlspecialchars($siteTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></data>
     <?php if (empty($posts)): ?>
     <p class="post-list__empty">Nothing published yet. Check back soon.</p>
     <?php else: ?>
 
-    <?php foreach ($posts as $cardIndex => $post): ?>
-    <?php /* Only the first card of page 1 is reliably above the fold; page 2
+    <?php foreach ($posts as $entryIndex => $post): ?>
+    <?php /* Only the first entry of page 1 is reliably above the fold; page 2
              onwards is reached by scrolling, so nothing there is the LCP. */ ?>
-    <?php $isLeadCard = ($cardIndex === 0 && $currentPage === 1); ?>
-    <?php include __DIR__ . '/partials/post-card.php'; ?>
+    <?php $isLeadEntry = ($entryIndex === 0 && $currentPage === 1); ?>
+    <?php include __DIR__ . '/partials/post-entry.php'; ?>
     <?php endforeach; ?>
 
     <?php endif; ?>
 </div>
 </div>
 
-<?php if ($totalPages > 1): ?>
-<nav class="pagination" aria-label="Pagination">
-    <?php if ($currentPage > 1): ?>
-    <a href="<?= $currentPage === 2 ? htmlspecialchars(rtrim($siteUrl, '/') . '/') : htmlspecialchars(rtrim($siteUrl, '/') . '/page/' . ($currentPage - 1) . '/') ?>"
-       class="pagination__prev" rel="prev">← Newer</a>
-    <?php else: ?>
-    <span class="pagination__prev pagination__prev--disabled">← Newer</span>
-    <?php endif; ?>
-
-    <span class="pagination__info">Page <?= $currentPage ?> of <?= $totalPages ?></span>
-
-    <?php if ($currentPage < $totalPages): ?>
-    <a href="<?= htmlspecialchars(rtrim($siteUrl, '/') . '/page/' . ($currentPage + 1) . '/') ?>"
-       class="pagination__next" rel="next">Older →</a>
-    <?php else: ?>
-    <span class="pagination__next pagination__next--disabled">Older →</span>
-    <?php endif; ?>
-</nav>
-<?php endif; ?>
+<?php $pageBase = rtrim($siteUrl, '/'); ?>
+<?php include __DIR__ . '/partials/pagination.php'; ?>
 <?php
 $bodyContent = ob_get_clean();
 
