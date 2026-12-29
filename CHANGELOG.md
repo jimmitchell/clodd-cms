@@ -20,7 +20,8 @@ No schema change. Every list page and social card changes, so run a full `php bi
 - **Articles in a list end with a "Keep reading" link**, and their titles are all one size there.
 - **The home intro** is one paragraph at the top of the column, with the social links named under it.
 - **The header** uses plain links in the site's own typeface. The blinking cursor, the boxed search button and the ring around the avatar are gone.
-- **The social cards** take the new dark background, title and label colors.
+- **The site is set in Inter again**, in place of DM Sans.
+- **The social cards** are drawn in Inter, with the new dark background, title and label colors.
 
 ---
 
