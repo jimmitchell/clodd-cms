@@ -510,6 +510,8 @@ class Builder
                 // 'standard' | 'aside' | 'photo' — the search page branches on
                 // this the same way the list templates do.
                 'kind'    => $post->post_kind,
+                // What the icon beside the date shows.
+                'type'    => $post->micropubType(),
             ];
             if ($post->isNote()) {
                 // noteText() rather than the raw body: a photo post's content is

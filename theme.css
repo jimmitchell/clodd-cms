@@ -104,7 +104,7 @@
        prose never goes past the measure; a list of posts, dates and all, and a
        note's card sit between the two. */
     --max-grid:         1180px;
-    --max-list:         42rem;
+    --max-list:         43rem;
     --max-content:      37rem;
     --max-note:         46rem;
     --max-wide:         var(--max-grid);
@@ -1437,18 +1437,20 @@ audio { width: 100%; }
    another. No frames and no rules between: the space does it. */
 .entry {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    column-gap: 1.9rem;
+    grid-template-columns: 6.8rem minmax(0, 1fr);
+    column-gap: 1.6rem;
     margin-bottom: 3.6rem;
 }
 
 .entry:last-child { margin-bottom: 0; }
 
 .entry__date {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
     justify-self: start;
     align-self: start;
     font-size: .86rem;
-    font-weight: 700;
     /* A note's own leading, so the date shares its first line. */
     line-height: 1.6667rem;
     color: var(--color-muted);
@@ -1457,6 +1459,9 @@ audio { width: 100%; }
 }
 
 .entry__date:hover { color: var(--color-link); text-decoration: underline; }
+
+/* What kind of post it is (partials/post-type-icons.php). */
+.entry__type { width: .95rem; height: .95rem; flex-shrink: 0; }
 
 .entry__main { grid-column: 2; min-width: 0; }
 
@@ -1486,7 +1491,9 @@ audio { width: 100%; }
    name is enough here; the post's own page gives the whole address. */
 .entry__contexts { margin-bottom: .5rem; color: var(--color-muted); }
 .entry__contexts a { font-weight: 700; overflow-wrap: anywhere; }
-.entry__contexts .post__context-path { display: none; }
+/* Its symbol goes too: the icon by the date already says which kind this is. */
+.entry__contexts .post__context-path,
+.entry__contexts .post__context > [aria-hidden] { display: none; }
 
 /* A post's pictures, uncropped, in the rows its own page uses (.post__photos):
    each takes width in proportion to its shape, so a row shares one height. They

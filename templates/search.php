@@ -72,6 +72,7 @@ ob_start();
             // rows in the index, so a photo post renders as its caption.
             var months   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
             var thisYear = String(new Date().getFullYear());
+            var typeIcons = <?= json_encode(require __DIR__ . '/partials/post-type-icons.php', JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?>;
             function shortDate(iso) {
                 var p = iso.split('-');
                 return months[p[1] - 1] + ' ' + Number(p[2]) + (p[0] === thisYear ? '' : ', ' + p[0]);
@@ -85,7 +86,7 @@ ob_start();
                          : 'article';
                 var url  = escHtml(item.url);
                 var date = item.date
-                    ? '<a class="entry__date" href="' + url + '"><time datetime="' + escHtml(item.date) + '">'
+                    ? '<a class="entry__date" href="' + url + '">' + (typeIcons[item.type] || '') + '<time datetime="' + escHtml(item.date) + '">'
                       + escHtml(shortDate(item.date)) + '</time></a>'
                     : '';
                 var main = kind !== 'article'

@@ -1202,6 +1202,21 @@ PHP);
         );
     }
 
+    /** A type with no icon fails silently: the date just stands alone. */
+    public function testEveryPostTypeHasAnIconInTheList(): void
+    {
+        $icons = require dirname(__DIR__) . '/templates/partials/post-type-icons.php';
+        $this->assertSame([], array_diff(\CMS\Post::MICROPUB_TYPES, array_keys($icons)));
+
+        $this->publishedPost('titled', '2026-01-01 09:00:00');
+        $this->config['paths']['templates'] = dirname(__DIR__) . '/templates';
+        (new Builder($this->config, $this->db))->buildIndex();
+        $this->assertStringContainsString(
+            $icons['article'] . '<time',
+            (string) file_get_contents($this->outputPath('index.html'))
+        );
+    }
+
     /** First, middle and last pages each offer only the directions they have. */
     public function testPaginationLeavesOutADirectionWithNowhereToGo(): void
     {

@@ -42,6 +42,7 @@ $entryDate = $post->published_at
     : '';
 $isPhoto   = $post->isPhoto();
 $isNote    = $post->isNote();
+$typeIcons = $typeIcons ?? require __DIR__ . '/post-type-icons.php';
 $entryKind = $isPhoto ? 'photo' : ($post->isAside() ? 'note' : 'article');
 ?>
 <article class="entry h-entry entry--<?= $entryKind ?>">
@@ -49,7 +50,7 @@ $entryKind = $isPhoto ? 'photo' : ($post->isAside() ? 'note' : 'article');
     <?php /* A note has no title, so its date is the permalink a parser reads.
              An article's title is, and the date only links there as well. */ ?>
     <?php if ($entryDate !== ''): ?>
-    <a class="entry__date<?= $isNote ? ' u-url' : '' ?>" href="<?= Helpers::e($entryUrl) ?>"><time class="dt-published" datetime="<?= $entryIso ?>" data-year="<?= $entryYear ?>"><?= $entryDate ?></time></a>
+    <a class="entry__date<?= $isNote ? ' u-url' : '' ?>" href="<?= Helpers::e($entryUrl) ?>"><?= $typeIcons[$post->micropubType()] ?? '' ?><time class="dt-published" datetime="<?= $entryIso ?>" data-year="<?= $entryYear ?>"><?= $entryDate ?></time></a>
     <?php endif; ?>
 
     <div class="entry__main">
