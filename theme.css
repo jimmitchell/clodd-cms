@@ -118,8 +118,8 @@
 
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
-       for it to drift. Mono sets the header's links and the small
-       labels on a post's own page, as well as code; Inter sets everything else. */
+       for it to drift. Mono sets the header's links, the dates in a
+       list and the small labels on a post's own page, as well as code; Inter sets everything else. */
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
@@ -1442,8 +1442,8 @@ audio { width: 100%; }
    another. No frames and no rules between: the space does it. */
 .entry {
     display: grid;
-    grid-template-columns: 6.8rem minmax(0, 1fr);
-    column-gap: 1.6rem;
+    grid-template-columns: 7.1rem minmax(0, 1fr);
+    column-gap: 1.3rem;
     margin-bottom: 3.6rem;
 }
 
@@ -1455,7 +1455,8 @@ audio { width: 100%; }
     gap: .45rem;
     justify-self: start;
     align-self: start;
-    font-size: .86rem;
+    font-family: var(--font-mono);
+    font-size: .78rem;
     /* A note's own leading, so the date shares its first line. */
     line-height: 1.6667rem;
     color: var(--color-muted);

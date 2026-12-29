@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.75.2] — 2026-12-29
+
+No schema change. Only the stylesheet changes, so `php bin/build.php --css` is enough.
+
+### Changed
+
+- **The dates in a list of posts are set in the monospace typeface**, matching the header's links.
+
+---
+
 ## [1.75.1] — 2026-12-29
 
 No schema change. Only the stylesheet changes, so `php bin/build.php --css` is enough.
