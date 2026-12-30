@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.75.4] — 2026-12-29
+
+No schema change. Run `composer install`, then a full `php bin/build.php`.
+
+### Security
+
+- **`league/commonmark` 2.12.2 and `nette/utils` 4.1.7** clear two published advisories. Neither was reachable here: one is in an extension this project does not load, the other in functions nothing calls.
+
+### Fixed
+
+- **An apostrophe right after a link** curls the right way, as in `[@sod](…)'s`.
+- **Footnotes no longer carry `role="doc-endnote"`**, which is deprecated because it is not valid inside a list.
+
+---
+
 ## [1.75.3] — 2026-12-29
 
 No schema change and no rebuild. Only the nginx config changes: carry the edits to `nginx.conf.example` over to your own server config, then reload nginx.
