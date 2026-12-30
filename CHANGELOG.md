@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.75.3] — 2026-12-29
+
+No schema change and no rebuild. Only the nginx config changes: carry the edits to `nginx.conf.example` over to your own server config, then reload nginx.
+
+### Fixed
+
+- **HSTS is sent on every page.** The header was set once for the whole server, but nginx drops inherited headers in any `location` that sets its own, so the home page, posts, feeds and admin went out without it. It is now repeated in each of those blocks, and a test checks that it stays there.
+
+### Changed
+
+- **HSTS no longer includes `preload`.** Add it back only if you mean to submit your domain to the browsers' preload list, which is slow to leave.
+- **nginx no longer reports its version**, in the `Server` header or on its error pages.
+
+### Removed
+
+- **The `X-XSS-Protection` header**, which browsers have dropped. The Content-Security-Policy does that job.
+
+---
+
 ## [1.75.2] — 2026-12-29
 
 No schema change. Only the stylesheet changes, so `php bin/build.php --css` is enough.

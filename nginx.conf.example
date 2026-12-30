@@ -12,12 +12,14 @@ limit_req_zone $binary_remote_addr zone=subscribe:10m rate=1r/m;
 server {
     listen 80;
     server_name example.com www.example.com;
+    server_tokens off;
     return 301 https://$host$request_uri;
 }
 
 server {
     listen 443 ssl http2;
     server_name example.com www.example.com;
+    server_tokens off;
 
     root /var/www/cms;
     index index.html;
@@ -32,8 +34,10 @@ server {
     ssl_dhparam         /etc/letsencrypt/ssl-dhparams.pem;
 
     # HSTS — tells browsers to only connect via HTTPS for 2 years.
-    # Remove includeSubDomains/preload if this domain has HTTP-only subdomains.
-    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+    # Remove includeSubDomains if this domain has HTTP-only subdomains.
+    # Repeated in every location below that sets a header of its own, because
+    # nginx drops inherited headers there. Change one, change them all.
+    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
 
     # ── Performance: compression + file cache ────────────────────────────────
     # Gzip text content. Brotli would compress ~15-20% better but requires
@@ -105,6 +109,7 @@ server {
         fastcgi_param  SCRIPT_FILENAME $document_root/track.php;
         fastcgi_param  HTTPS           on;
 
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Cache-Control          "no-store" always;
     }
@@ -121,6 +126,7 @@ server {
         fastcgi_param  SCRIPT_FILENAME $document_root/subscribe.php;
         fastcgi_param  HTTPS           on;
 
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Content-Type-Options "nosniff" always;
         add_header Cache-Control          "no-store" always;
     }
@@ -138,6 +144,7 @@ server {
         fastcgi_param  HTTP_AUTHORIZATION $http_authorization;
         fastcgi_param  HTTPS              on;
 
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Content-Type-Options "nosniff"  always;
         add_header Cache-Control          "no-store" always;
     }
@@ -159,6 +166,7 @@ server {
         fastcgi_param  HTTP_AUTHORIZATION $http_authorization;
         fastcgi_param  HTTPS              on;
 
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Content-Type-Options "nosniff"  always;
         add_header Cache-Control          "no-store" always;
     }
@@ -170,6 +178,7 @@ server {
     location /media/ {
         alias /var/www/cms/content/media/;
         expires 30d;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public, immutable"  always;
         add_header X-Content-Type-Options "nosniff"            always;
         add_header X-Frame-Options        "SAMEORIGIN"         always;
@@ -190,6 +199,7 @@ server {
     # *replacement* face ships under a new name rather than by waiting this out.
     location /fonts/ {
         expires 1y;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public, immutable"  always;
         add_header X-Content-Type-Options "nosniff"            always;
         add_header X-Frame-Options        "SAMEORIGIN"         always;
@@ -202,6 +212,7 @@ server {
     # once the 7d window expires.
     location ~* ^/(theme[^/]*\.(css|js)|webmentions\.js|favicon\.(svg|ico))$ {
         expires 7d;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public, must-revalidate" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
@@ -211,6 +222,7 @@ server {
     # wins cleanly over /admin/ and any future regex locations.
     location ^~ /admin/assets/ {
         expires 7d;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public, must-revalidate" always;
         add_header X-Content-Type-Options "nosniff" always;
     }
@@ -223,6 +235,7 @@ server {
         fastcgi_pass   unix:/run/php/php8.3-fpm.sock;
         fastcgi_param  SCRIPT_FILENAME $document_root/admin/api.php;
         fastcgi_param  HTTPS           on;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Content-Type-Options "nosniff"                          always;
         add_header X-Frame-Options        "DENY"                             always;
         add_header Referrer-Policy        "strict-origin-when-cross-origin"  always;
@@ -243,9 +256,9 @@ server {
         fastcgi_param  HTTPS           on;
         fastcgi_read_timeout 3600s;
         fastcgi_send_timeout 3600s;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header X-Frame-Options          "SAMEORIGIN"    always;
         add_header X-Content-Type-Options   "nosniff"       always;
-        add_header X-XSS-Protection         "1; mode=block" always;
         add_header Referrer-Policy          "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy       "geolocation=()" always;
         add_header Content-Security-Policy  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
@@ -262,9 +275,9 @@ server {
             fastcgi_param  HTTPS           on; # tells PHP $_SERVER['HTTPS'] is set → Secure cookie flag
             # Permissive CSP for admin: EasyMDE and PHP templates use inline
             # styles and scripts extensively.
+            add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
             add_header X-Frame-Options          "SAMEORIGIN"    always;
             add_header X-Content-Type-Options   "nosniff"       always;
-            add_header X-XSS-Protection         "1; mode=block" always;
             add_header Referrer-Policy          "strict-origin-when-cross-origin" always;
             add_header Permissions-Policy       "geolocation=()" always;
             add_header Content-Security-Policy  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
@@ -288,10 +301,10 @@ server {
         rewrite "^/([0-9]{4}/[0-9]{2}/[0-9]{2}/.+\.[^/]+)$" /posts/$1 break;
         rewrite ^/(.+?)/?$ /posts/$1/index.html break;
         expires 1h;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public"        always;
         add_header X-Frame-Options        "SAMEORIGIN"    always;
         add_header X-Content-Type-Options "nosniff"       always;
-        add_header X-XSS-Protection       "1; mode=block" always;
         add_header Referrer-Policy        "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy     "geolocation=()" always;
         add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://tinylytics.app https://www.googletagmanager.com https://platform.twitter.com https://www.instagram.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://tinylytics.app https://webmention.io https://www.google-analytics.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://gist.github.com https://www.instagram.com https://platform.twitter.com https://www.linkedin.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
@@ -316,10 +329,10 @@ server {
     location / {
         try_files $uri $uri/ $uri/index.html @page;
         expires 1h;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public"        always;
         add_header X-Frame-Options        "SAMEORIGIN"    always;
         add_header X-Content-Type-Options "nosniff"       always;
-        add_header X-XSS-Protection       "1; mode=block" always;
         add_header Referrer-Policy        "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy     "geolocation=()" always;
         # 'unsafe-inline' required for the inline <script> block in base.php.
@@ -333,10 +346,10 @@ server {
     location @page {
         rewrite ^/(.+?)/?$ /pages/$1/index.html break;
         expires 1h;
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Cache-Control          "public"        always;
         add_header X-Frame-Options        "SAMEORIGIN"    always;
         add_header X-Content-Type-Options "nosniff"       always;
-        add_header X-XSS-Protection       "1; mode=block" always;
         add_header Referrer-Policy        "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy     "geolocation=()" always;
         add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://tinylytics.app https://www.googletagmanager.com https://platform.twitter.com https://www.instagram.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://tinylytics.app https://webmention.io https://www.google-analytics.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://gist.github.com https://www.instagram.com https://platform.twitter.com https://www.linkedin.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'" always;
@@ -344,11 +357,13 @@ server {
 
     # ── Feed ──────────────────────────────────────────────────────────────────
     location = /feed.xml {
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Content-Type           "application/atom+xml; charset=utf-8";
         add_header X-Content-Type-Options "nosniff" always;
     }
 
     location = /feed.rss {
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains" always;
         add_header Content-Type           "application/rss+xml; charset=utf-8";
         add_header X-Content-Type-Options "nosniff" always;
     }
