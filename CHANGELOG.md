@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.3] — 2026-12-31
+
+No schema change. Run a full `php bin/build.php`.
+
+### Changed
+
+- **Corners are a little softer.** Photos, cards, tags, buttons and form fields go from a 2px radius to 4px, and the keyboard focus ring now follows the same setting. Avatars are still circles.
+- **Code blocks have rounded corners too.** They were square before. Quotes still are.
+
+---
+
 ## [1.76.2] — 2026-12-31
 
 No schema change. Run a full `php bin/build.php`.
