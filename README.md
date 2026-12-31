@@ -289,6 +289,7 @@ The post editor toolbar includes embed buttons (YouTube, Vimeo, GitHub Gist, Mas
 - Instagram and X/Twitter inject their respective embed scripts (`embed.js`, `widgets.js`). If a page has multiple embeds of the same type, the script is deduplicated automatically. Both degrade gracefully to a plain link if the script fails to load.
 - LinkedIn embeds require the post's URN, which you can find in the `<iframe src>` shown by LinkedIn's "Embed this post" feature.
 - Shortcodes work in both posts and pages.
+- In the feeds, galleries become plain pictures, videos keep their player with a link under it, other embeds become a link, and `[subscribe]` is left out.
 
 ### Image Galleries
 

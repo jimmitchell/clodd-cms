@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace CMS;
 
+use League\CommonMark\Extension\Footnote\FootnoteExtension;
 use League\CommonMark\GithubFlavoredMarkdownConverter;
 
 /**
@@ -27,12 +28,30 @@ final class FeedMarkdown
 {
     private static ?GithubFlavoredMarkdownConverter $converter = null;
 
-    public static function converter(): GithubFlavoredMarkdownConverter
+    /**
+     * A post body as it goes into a feed entry: Markdown, then shortcodes in
+     * their feed form. All three feeds go through here, so none can leave a
+     * shortcode as literal text.
+     */
+    public static function body(string $markdown, ShortcodeRenderer $shortcodes, string $siteUrl): string
     {
-        return self::$converter ??= new GithubFlavoredMarkdownConverter([
-            'html_input'         => 'allow',
-            'allow_unsafe_links' => false, // as Builder sets it for the page itself
-        ]);
+        return $shortcodes->renderForFeed(self::converter()->convert($markdown)->getContent(), $siteUrl);
+    }
+
+    private static function converter(): GithubFlavoredMarkdownConverter
+    {
+        if (self::$converter === null) {
+            $converter = new GithubFlavoredMarkdownConverter([
+                'html_input'         => 'allow',
+                'allow_unsafe_links' => false, // as Builder sets it for the page itself
+            ]);
+            // Not part of GFM. Builder adds it for the page, and without it here
+            // a post's footnotes reach feed readers as literal "[^1]" text.
+            $converter->getEnvironment()->addExtension(new FootnoteExtension());
+            self::$converter = $converter;
+        }
+
+        return self::$converter;
     }
 
     /**

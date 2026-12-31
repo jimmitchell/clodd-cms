@@ -1520,7 +1520,7 @@ class Builder
 
         $this->criticalCss = @file_get_contents($this->outputDir . '/theme.critical.css') ?: '';
 
-        $this->feedGenerator    = new FeedGenerator($this->db, $this->settings);
+        $this->feedGenerator    = new FeedGenerator($this->db, $this->settings, $this->shortcodes);
         $this->sitemapGenerator = new SitemapGenerator($this->db, $this->settings);
         $this->ogImageGenerator = new OgImageGenerator(
             $this->outputDir,

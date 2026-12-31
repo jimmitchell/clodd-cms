@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace CMS;
 
-use League\CommonMark\GithubFlavoredMarkdownConverter;
-
 class JsonFeed
 {
     private Database                        $db;
     private array                           $settings;
-    private GithubFlavoredMarkdownConverter $converter;
+    private ShortcodeRenderer $shortcodes;
 
-    public function __construct(Database $db, array $settings)
+    public function __construct(Database $db, array $settings, ShortcodeRenderer $shortcodes)
     {
         $this->db        = $db;
         $this->settings  = $settings;
-        $this->converter = FeedMarkdown::converter();
+        $this->shortcodes = $shortcodes;
     }
 
     /**
@@ -65,7 +63,7 @@ class JsonFeed
                      . Post::storedFeaturedHtml($post['featured_image_url'] ?? null, (string) ($post['featured_image_alt'] ?? ''), $siteUrl)
                      . Post::photosHtml($photos, $siteUrl)
                      . Post::mediaHtml($mediaById[(int) $post['id']] ?? [], $siteUrl)
-                     . $this->converter->convert(Post::contentForRender((string) $post['content'], $post['featured_image_url'] ?? null))->getContent()
+                     . FeedMarkdown::body(Post::contentForRender((string) $post['content'], $post['featured_image_url'] ?? null), $this->shortcodes, $siteUrl)
                      . Post::photoCaptionHtml($post['post_kind'] ?? null, $post['excerpt'] ?? null)
                      . FeedMarkdown::trackingPixel($this->settings, '/' . Post::datePath($post['published_at'], $post['slug'], $this->settings['timezone'] ?? '') . '/');
             $isNote  = Post::isNoteKind($post['post_kind'] ?? null);
@@ -150,7 +148,7 @@ class JsonFeed
                      . Post::storedFeaturedHtml($post->featured_image_url, $post->featured_image_alt, $siteUrl)
                      . Post::photosHtml($post->photos, $siteUrl)
                      . Post::mediaHtml($post->media, $siteUrl)
-                     . $this->converter->convert($post->renderableContent())->getContent()
+                     . FeedMarkdown::body($post->renderableContent(), $this->shortcodes, $siteUrl)
                      . Post::photoCaptionHtml($post->post_kind, $post->excerpt)
                      . FeedMarkdown::trackingPixel($this->settings, '/' . Post::datePath($post->published_at, $post->slug, $this->settings['timezone'] ?? '') . '/');
 

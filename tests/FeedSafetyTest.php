@@ -9,6 +9,7 @@ use CMS\FeedGenerator;
 use CMS\Helpers;
 use CMS\Page;
 use CMS\Post;
+use CMS\ShortcodeRenderer;
 
 /**
  * One awkward post must not break a feed, forge an entry in it, or stop the
@@ -21,6 +22,15 @@ final class FeedSafetyTest extends TempSiteTestCase
         parent::setUp();
         $this->db->upsertSetting('site_url', 'https://example.test');
         $this->db->upsertSetting('site_title', 'Example');
+    }
+
+    private function feeds(): FeedGenerator
+    {
+        return new FeedGenerator(
+            $this->db,
+            $this->db->getAllSettings(),
+            new ShortcodeRenderer($this->db, $this->root . '/content/media')
+        );
     }
 
     /** @return array<string,array{string}> */
@@ -39,7 +49,7 @@ final class FeedSafetyTest extends TempSiteTestCase
     public function testEveryFeedStaysWellFormedWithOneEntryPerPost(string $body): void
     {
         $post  = $this->publishedPost('awkward', title: "Title \x08here", content: $body);
-        $feeds = new FeedGenerator($this->db, $this->db->getAllSettings());
+        $feeds = $this->feeds();
         $term  = ['id' => 1, 'name' => "Term \x08\xC3\x28", 'slug' => 'term'];
 
         $sets = [
@@ -60,11 +70,86 @@ final class FeedSafetyTest extends TempSiteTestCase
     public function testFeedsDropTheLinkSchemesThePageDrops(): void
     {
         $this->publishedPost('link', content: '[x](javascript:alert(1)) [y](https://example.com/)');
-        $feeds = new FeedGenerator($this->db, $this->db->getAllSettings());
+        $feeds = $this->feeds();
 
         foreach ([$feeds->atom(), $feeds->rss(), $feeds->json()] as $feed) {
             $this->assertStringNotContainsString('javascript:', $feed);
             $this->assertStringContainsString('https://example.com/', $feed);
+        }
+    }
+
+    public function testEveryFeedRendersFootnotes(): void
+    {
+        $post  = $this->publishedPost('notes', content: "| App |\n| --- |\n| Mail [^1] |\n\n[^1]: Why I use it.");
+        $feeds = $this->feeds();
+        $term  = ['id' => 1, 'name' => 'Term', 'slug' => 'term'];
+
+        $sets = [
+            ['feed.xml' => $feeds->atom(), 'feed.rss' => $feeds->rss(), 'feed.json' => $feeds->json()],
+            $feeds->forTerm('tag', $term, [$post]),
+        ];
+
+        foreach ($sets as $set) {
+            foreach (['feed.xml', 'feed.rss', 'feed.json'] as $file) {
+                $html = $file === 'feed.json'
+                    ? json_decode($set[$file], true)['items'][0]['content_html']
+                    : $set[$file];
+                $this->assertStringNotContainsString('[^1]', $html, $file);
+                $this->assertStringContainsString('href="#fn:1"', $html, $file);
+                $this->assertStringContainsString('id="fn:1"', $html, $file);
+            }
+        }
+    }
+
+    public function testEveryFeedExpandsShortcodesWithoutScriptsOrRelativeUrls(): void
+    {
+        $id = $this->db->insert('media', [
+            'filename'      => 'pic_1234abcd.jpg',
+            'original_name' => 'pic.jpg',
+            'mime_type'     => 'image/jpeg',
+            'size'          => 1,
+        ]);
+        $post = $this->publishedPost('embeds', content: implode("\n\n", [
+            '[youtube id="dQw4w9WgXcQ"]',
+            '[youtube id="bad"]',
+            '[vimeo id="123456789"]',
+            '[gist url="https://gist.github.com/user/abc123"]',
+            '[mastodon url="https://mastodon.social/@user/123456789"]',
+            '[instagram url="https://www.instagram.com/p/ABC123/"]',
+            '[tweet url="https://x.com/user/status/123456789"]',
+            '[linkedin urn="urn:li:share:1234567890"]',
+            '[gallery ids="' . $id . '"]',
+            '[subscribe]',
+            '[unknown thing]',
+        ]));
+        $feeds = $this->feeds();
+        $term  = ['id' => 1, 'name' => 'Term', 'slug' => 'term'];
+
+        $sets = [
+            ['feed.xml' => $feeds->atom(), 'feed.rss' => $feeds->rss(), 'feed.json' => $feeds->json()],
+            $feeds->forTerm('tag', $term, [$post]),
+        ];
+
+        foreach ($sets as $set) {
+            $set['feed.json'] = json_decode($set['feed.json'], true)['items'][0]['content_html'];
+            foreach ($set as $file => $html) {
+                foreach ([
+                    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+                    'href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"',
+                    'href="https://vimeo.com/123456789"',
+                    'href="https://gist.github.com/user/abc123"',
+                    'href="https://mastodon.social/@user/123456789"',
+                    'href="https://www.instagram.com/p/ABC123/"',
+                    'href="https://x.com/user/status/123456789"',
+                    'href="https://www.linkedin.com/feed/update/urn:li:share:1234567890"',
+                    'src="https://example.test/media/pic_1234abcd.jpg"',
+                    '[unknown thing]',
+                ] as $expected) {
+                    $this->assertStringContainsString($expected, $html, $file);
+                }
+                $this->assertSame(1, substr_count($html, 'Watch on YouTube'), $file);
+                $this->assertDoesNotMatchRegularExpression('/<script|<form|="\/media|\[(youtube|gallery|subscribe)/', $html, $file);
+            }
         }
     }
 

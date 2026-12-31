@@ -26,31 +26,18 @@ class ShortcodeRenderer
 
     public function render(string $html): string
     {
-        // CommonMark wraps a bare shortcode paragraph in <p>…</p>.
-        // SmartPunctExtension may convert ASCII " to Unicode curly quotes,
-        // so parseShortcodeAttrs() handles both forms.
-        $result = (string) preg_replace_callback(
-            '/<p>\s*\[([a-z][a-z0-9_-]*)([^\]]*)\]\s*<\/p>/iu',
-            function (array $m): string {
-                $tag   = strtolower($m[1]);
-                $attrs = $this->parseShortcodeAttrs($m[2]);
-                return match ($tag) {
-                    'gallery'   => $this->renderGallery(
-                                       array_filter(array_map('intval', explode(',', $attrs['ids'] ?? '')))
-                                   ),
-                    'youtube'   => $this->renderYouTube($attrs),
-                    'vimeo'     => $this->renderVimeo($attrs),
-                    'gist'      => $this->renderGist($attrs),
-                    'mastodon'  => $this->renderMastodon($attrs),
-                    'instagram' => $this->renderInstagram($attrs),
-                    'tweet'     => $this->renderTweet($attrs),
-                    'linkedin'  => $this->renderLinkedIn($attrs),
-                    'subscribe' => $this->renderSubscribe(),
-                    default     => $m[0], // unknown tag — leave as-is
-                };
-            },
-            $html
-        );
+        $result = $this->expand($html, fn(string $tag, array $attrs): ?string => match ($tag) {
+            'gallery'   => $this->renderGallery($this->galleryIds($attrs)),
+            'youtube'   => $this->renderYouTube($attrs),
+            'vimeo'     => $this->renderVimeo($attrs),
+            'gist'      => $this->renderGist($attrs),
+            'mastodon'  => $this->renderMastodon($attrs),
+            'instagram' => $this->renderInstagram($attrs),
+            'tweet'     => $this->renderTweet($attrs),
+            'linkedin'  => $this->renderLinkedIn($attrs),
+            'subscribe' => $this->renderSubscribe(),
+            default     => null,
+        });
 
         // Deduplicate external embed scripts that may appear multiple times
         // when several embeds of the same type are on one page.
@@ -66,6 +53,73 @@ class ShortcodeRenderer
         }
 
         return $result;
+    }
+
+    /**
+     * The same shortcodes, for a feed entry. A reader strips scripts, often
+     * strips iframes, has none of our CSS, and may not resolve a relative URL.
+     * So a gallery is plain pictures at absolute URLs, a video keeps its player
+     * with a link beneath it, and every other embed is a link. The signup form
+     * is dropped: it cannot be submitted from a reader.
+     *
+     * Validation stays in the page renderers: whatever they refuse is dropped
+     * here too.
+     */
+    public function renderForFeed(string $html, string $siteUrl): string
+    {
+        return $this->expand($html, function (string $tag, array $attrs) use ($siteUrl): ?string {
+            $id  = trim($attrs['id'] ?? '');
+            $url = trim($attrs['url'] ?? '');
+
+            // [the page's markup, link target, link text, whether to keep the player]
+            $embed = match ($tag) {
+                'youtube'   => [$this->renderYouTube($attrs), 'https://www.youtube.com/watch?v=' . $id, 'Watch on YouTube', true],
+                'vimeo'     => [$this->renderVimeo($attrs), 'https://vimeo.com/' . $id, 'Watch on Vimeo', true],
+                'gist'      => [$this->renderGist($attrs), $url, 'View the gist on GitHub', false],
+                'mastodon'  => [$this->renderMastodon($attrs), $url, 'View on Mastodon', false],
+                'instagram' => [$this->renderInstagram($attrs), $url, 'View on Instagram', false],
+                'tweet'     => [$this->renderTweet($attrs), $url, 'View on X / Twitter', false],
+                'linkedin'  => [$this->renderLinkedIn($attrs), 'https://www.linkedin.com/feed/update/' . trim($attrs['urn'] ?? ''), 'View on LinkedIn', false],
+                default     => null,
+            };
+
+            if ($embed !== null) {
+                [$markup, $href, $text, $keepPlayer] = $embed;
+                return $markup === ''
+                    ? ''
+                    : ($keepPlayer ? $markup : '') . '<p><a href="' . Helpers::e($href) . '">' . $text . '</a></p>' . "\n";
+            }
+
+            return match ($tag) {
+                'gallery'   => $this->renderFeedGallery($this->galleryIds($attrs), $siteUrl),
+                'subscribe' => '',
+                default     => null,
+            };
+        });
+    }
+
+    /**
+     * Replace each shortcode paragraph with what $renderTag returns for it.
+     * Null means an unknown tag, which is left as it was written.
+     *
+     * @param callable(string, array<string,string>): ?string $renderTag
+     */
+    private function expand(string $html, callable $renderTag): string
+    {
+        // CommonMark wraps a bare shortcode paragraph in <p>…</p>.
+        // SmartPunctExtension may convert ASCII " to Unicode curly quotes,
+        // so parseShortcodeAttrs() handles both forms.
+        return preg_replace_callback(
+            '/<p>\s*\[([a-z][a-z0-9_-]*)([^\]]*)\]\s*<\/p>/iu',
+            fn(array $m): string => $renderTag(strtolower($m[1]), $this->parseShortcodeAttrs($m[2])) ?? $m[0],
+            $html
+        ) ?? $html;
+    }
+
+    /** @return int[] */
+    private function galleryIds(array $attrs): array
+    {
+        return array_filter(array_map('intval', explode(',', $attrs['ids'] ?? '')));
     }
 
     /**
@@ -92,13 +146,15 @@ class ShortcodeRenderer
      * Parse shortcode attribute string into a key→value array.
      * Handles both ASCII quotes and Unicode curly/smart quotes produced
      * by SmartPunctExtension (", ", ', ').
+     * Entities are decoded first: the feeds convert without SmartPunct, so
+     * their quotes arrive as &quot;. Every value is escaped again on output.
      */
     private function parseShortcodeAttrs(string $attrStr): array
     {
         $attrs = [];
         preg_match_all(
             '/([a-z][a-z0-9_-]*)\s*=\s*[\x{201C}\x{201D}\x{2018}\x{2019}"\'](.*?)[\x{201C}\x{201D}\x{2018}\x{2019}"\']/iu',
-            $attrStr,
+            html_entity_decode($attrStr, ENT_QUOTES | ENT_HTML5, 'UTF-8'),
             $matches,
             PREG_SET_ORDER
         );
@@ -250,17 +306,8 @@ class ShortcodeRenderer
      */
     private function renderGallery(array $ids): string
     {
-        if (empty($ids)) {
-            return '';
-        }
-
-        $media = new Media($this->db, $this->mediaDir);
-        $items = array_values(array_filter(
-            $media->findByIds($ids),
-            fn($i) => Media::isImage($i['mime_type'])
-        ));
-
-        $n = count($items);
+        $items = $this->galleryItems($ids);
+        $n     = count($items);
         if ($n === 0) {
             return '';
         }
@@ -269,6 +316,35 @@ class ShortcodeRenderer
         foreach ($this->chunkCounts($n) as $size) {
             $chunk = array_splice($items, 0, $size);
             $html .= $this->renderGalleryChunk($chunk);
+        }
+        return $html;
+    }
+
+    /**
+     * The images a gallery names, in its order.
+     *
+     * @param int[] $ids
+     * @return list<array<string,mixed>>
+     */
+    private function galleryItems(array $ids): array
+    {
+        if (empty($ids)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            (new Media($this->db, $this->mediaDir))->findByIds($ids),
+            fn($i) => Media::isImage($i['mime_type'])
+        ));
+    }
+
+    /** @param int[] $ids */
+    private function renderFeedGallery(array $ids, string $siteUrl): string
+    {
+        $html = '';
+        foreach ($this->galleryItems($ids) as $item) {
+            $src   = rtrim($siteUrl, '/') . '/media/' . rawurlencode($item['filename']);
+            $html .= '<figure><img src="' . Helpers::e($src) . '" alt="' . Helpers::e($item['original_name']) . '"></figure>' . "\n";
         }
         return $html;
     }

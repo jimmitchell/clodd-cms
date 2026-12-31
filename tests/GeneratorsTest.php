@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace CMS\Tests;
 
 use CMS\FeedGenerator;
+use CMS\ShortcodeRenderer;
 use CMS\OgImageGenerator;
 use CMS\Page;
 use CMS\SitemapGenerator;
@@ -66,7 +67,7 @@ final class GeneratorsTest extends TempSiteTestCase
         $post = $this->publishedPost('in-the-term');
         $term = ['id' => 1, 'name' => 'Things', 'slug' => 'things'];
 
-        $feeds = (new FeedGenerator($this->db, $this->db->getAllSettings()))
+        $feeds = (new FeedGenerator($this->db, $this->db->getAllSettings(), new ShortcodeRenderer($this->db, $this->root . '/content/media')))
             ->forTerm('category', $term, [$post]);
 
         $this->assertSame(array_values(FeedGenerator::FILES), array_keys($feeds));

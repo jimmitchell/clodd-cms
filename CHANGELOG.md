@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.2] — 2026-12-31
+
+No schema change. Run a full `php bin/build.php`.
+
+### Fixed
+
+- **Footnotes work in the feeds.** The Atom, RSS and JSON feeds, and the category and tag feeds, printed `[^1]` as plain text and ran the notes together at the end. They now carry the same linked footnotes as the post page.
+- **Shortcodes work in the feeds.** A `[gallery]` or `[youtube]` used to show up there as plain text. Galleries are now plain pictures, YouTube and Vimeo keep their player with a link under it, and the other embeds become a link. The `[subscribe]` form is left out.
+
+---
+
 ## [1.76.1] — 2026-12-31
 
 No schema change. Run a full `php bin/build.php`.

@@ -13,7 +13,7 @@ namespace CMS;
  * else the build produces.
  *
  * The three format classes are constructed once here rather than per call:
- * they hold the settings and the shared FeedMarkdown converter and nothing
+ * they hold the settings and the shared shortcode renderer and nothing
  * else, so one set serves the site feeds and every term. Builder constructs a
  * new FeedGenerator whenever it reloads settings, which is what keeps them
  * current.
@@ -35,11 +35,11 @@ class FeedGenerator
     private JsonFeed $json;
     private RssFeed  $rss;
 
-    public function __construct(Database $db, array $settings)
+    public function __construct(Database $db, array $settings, ShortcodeRenderer $shortcodes)
     {
-        $this->atom = new Feed($db, $settings);
-        $this->json = new JsonFeed($db, $settings);
-        $this->rss  = new RssFeed($db, $settings);
+        $this->atom = new Feed($db, $settings, $shortcodes);
+        $this->json = new JsonFeed($db, $settings, $shortcodes);
+        $this->rss  = new RssFeed($db, $settings, $shortcodes);
     }
 
     /** The site's Atom 1.0 feed. */
