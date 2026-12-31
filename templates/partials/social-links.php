@@ -19,9 +19,9 @@
  *   $socialNames — true to write each network's name into the link as text (home
  *                  page only; the footer names its links with aria-label). The
  *                  name then labels the link, so aria-label is dropped rather
- *                  than saying it twice. The home page clips the text away in
- *                  CSS and shows the marks alone — it is there to be read aloud,
- *                  not looked at.
+ *                  than saying it twice. On a phone the home page clips the
+ *                  text away in CSS and shows the marks alone, so the name is
+ *                  still read aloud.
  *
  * The options are read once and unset, so an earlier include cannot leak its
  * settings into a later one.

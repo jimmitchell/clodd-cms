@@ -1394,6 +1394,29 @@ audio { width: 100%; }
     color: var(--color-link);
 }
 
+/* On a phone the marks stand alone. The names are clipped, not display: none,
+   because they are what a screen reader calls each link. Each mark gets a
+   44px target, pulled left so the first one lines up with the text. */
+@media (max-width: 600px) {
+    .home-intro__social { gap: 0 .25rem; margin: .4rem 0 -.5rem -.75rem; }
+    .home-intro__social .social-link {
+        position: relative;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+    }
+    .home-intro__social .social-link svg { width: 1.25rem; height: 1.25rem; }
+    .home-intro__social .social-link__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
 /* ── Post list / index ────────────────────────────────────────────────────── */
 /* One column, newest first, in the middle of the page. Shared by the home page,
    the archives and the search results. */

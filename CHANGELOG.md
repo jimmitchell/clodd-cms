@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.1] — 2026-12-31
+
+No schema change. Run a full `php bin/build.php`.
+
+### Changed
+
+- **The social links in the home page intro are icons only on phones.** The icons are a little larger there and easier to tap, and screen readers still read each name.
+
+---
+
 ## [1.76.0] — 2026-12-30
 
 No schema change. Run a full `php bin/build.php`.
