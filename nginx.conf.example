@@ -190,10 +190,11 @@ server {
     }
 
     # ── Web fonts ─────────────────────────────────────────────────────────────
-    # The two Inter .woff2 files theme.css asks for. `fonts/og` stays in the
-    # denied regex above — the card's static cut is drawn server-side and has no
-    # business being downloadable — and a regex location wins over this prefix
-    # one, so that deny still applies inside this directory.
+    # The theme uses the reader's system font, so this serves none today; it is
+    # here for a theme that adds one. `fonts/og` stays in the denied regex above
+    # — the social card's font is read server-side and has no business being
+    # downloadable — and a regex location wins over this prefix one, so that
+    # deny still applies inside this directory.
     #
     # Immutable for a year: the filenames are not fingerprinted, so a
     # *replacement* face ships under a new name rather than by waiting this out.

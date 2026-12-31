@@ -19,15 +19,13 @@ use RuntimeException;
  * social preview — usually the first thing anyone sees of a post — looks like
  * the page it opens.
  *
- * The type is the site's too, again: `theme.css` loads Inter, and the static
- * cut of it is pinned in `fonts/og/` as og-regular/og-bold. That is what the
- * pin is for — GD needs a real file and cannot read the variable `.woff2` the
- * pages download, so the family has to arrive here as a second copy rather than
- * as the same asset. Keep the two in step: a card set in a face the page does
- * not use is the one kind of mismatch nobody here will see.
+ * The type is not the site's, on purpose. The pages are set in `system-ui`,
+ * which resolves in the reader's browser; GD draws here and needs a real file.
+ * So the card is set in Inter, the free face closest to the SF Pro an Apple
+ * reader sees, pinned in `fonts/og/` as og-regular/og-bold.
  *
- * Pinned rather than resolved from the host, which is what 1.32.0 did while the
- * pages were on `system-ui`: that made the card's face a property of the
+ * Pinned rather than resolved from the host, which is what 1.32.0 did when the
+ * pages were last on `system-ui`: that made the card's face a property of the
  * machine, where a rebuilt server or a missing apt package quietly restyles
  * every card. SYSTEM_FONTS survives only as the fallback if the pin goes
  * missing, and nothing here is tuned to a named face regardless — the title's

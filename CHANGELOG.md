@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.0] — 2026-12-30
+
+No schema change. Run a full `php bin/build.php`.
+
+### Changed
+
+- **The site is set in the reader's system font**: SF Pro on Apple devices, Segoe UI on Windows, Roboto on Android. Pages no longer download or preload a web font.
+- **Large titles are spaced a little looser**, because SF Pro already sets tight at those sizes.
+- **Post titles are smaller on wide screens.** The shortest titles stop at 6rem instead of 9rem, and the three longer steps come down with them. Phones are unchanged.
+- **Social cards stay in Inter**, which is close to SF Pro. They have not changed, so none are redrawn.
+
+### Removed
+
+- **`fonts/InterVariable.woff2` and `fonts/InterVariable-Italic.woff2`.** If your Custom CSS names `'Inter'`, add your own copy.
+
+---
+
 ## [1.75.4] — 2026-12-29
 
 No schema change. Run `composer install`, then a full `php bin/build.php`.

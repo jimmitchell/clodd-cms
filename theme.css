@@ -1,51 +1,18 @@
 /* ── Clodd CMS — Public Theme ─────────────────────────────────────────────── */
 
-/* ── Inter — self-hosted variable font (rsms/inter, OFL license) ─────────────
-   Sets everything on the site: UI, prose, and headings, and the OG card the
-   server draws is set in the static cut of the same family — a shared link and
-   the page it opens are the one typeface.
+/* ── Type ────────────────────────────────────────────────────────────────────
+   The site is set in the reader's own system face: SF Pro on Apple devices,
+   Segoe UI on Windows, Roboto on Android. Nothing is downloaded, so there is no
+   @font-face here and no preload in `templates/base.php`.
 
-   Self-hosted rather than linked from a CDN: every CSP in the repo is
-   `font-src 'self'`, so the CDN would mean loosening the policy in three nginx
-   configs and putting a third-party request in front of first paint. The files
-   are built from the upstream Inter 4.1 variable fonts with the weight axis
-   clamped to 200–800, the optical-size axis pinned at 14 (the text cut), and
-   hinting stripped. The subset is Latin-1 + Latin Extended-A plus punctuation
-   and arrows, not the full latin-ext range DM Sans shipped: Inter's coverage
-   there is three times the size, and the wider cut came to 105 KB on the
-   preloaded critical path against 49 KB for this one. Every character outside
-   it in the published archive is an emoji, which no text face draws anyway.
+   The OG card cannot follow it, because the server draws that and needs a real
+   file. It stays in the Inter pinned in `fonts/og/`, which is close to SF Pro.
 
-   Two things follow from the swap back off the system stack, and both are
-   load-bearing:
+   The rules below mostly ask for 400 or 700. That is a design decision, not a
+   limit of the family, so ask for another weight only deliberately.
 
-   • **The face is downloaded, so it must not block paint.** `font-display:
-     swap` on both cuts, and `templates/base.php` preloads the roman — and only
-     the roman, which sets essentially every glyph on a page. That preload's
-     URL has to stay character-for-character identical to the `src` below, or
-     the browser fetches the file twice.
-
-   • **The weight axis is live again, and the rules below still ask for 400 or
-     700.** That is now a design decision rather than a limit of the family:
-     1.26.0 flattened the ten rules that asked for 500 or 600 because GT
-     Walsheim shipped as two static cuts, and the flatter UI outlived it. Ask
-     for 500 here and you will get 500 — so only ask deliberately. */
-
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/InterVariable.woff2') format('woff2');
-    font-weight: 200 800;
-    font-style:  normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Inter';
-    src: url('/fonts/InterVariable-Italic.woff2') format('woff2');
-    font-weight: 200 800;
-    font-style:  italic;
-    font-display: swap;
-}
+   Large type is tracked only lightly. SF Pro tightens itself as it grows, and
+   the tighter values Inter took made letters collide in a big title. */
 
 /* Reset */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -119,8 +86,8 @@
     /* The type stacks, named once. Every rule below reaches for these rather
        than repeating the list — eight copies of the sans stack is eight places
        for it to drift. Mono sets the header's links, the dates in a
-       list and the small labels on a post's own page, as well as code; Inter sets everything else. */
-    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       list and the small labels on a post's own page, as well as code; the system sans sets everything else. */
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'SF Mono', 'SFMono-Regular', ui-monospace, Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
@@ -171,10 +138,9 @@ html { font-size: 18px; scroll-behavior: smooth; overflow-y: scroll; }
 
 
 /* 30px on the 18px root. Leading is set against the x-height rather than the
-   em, and Inter sets a tall one — .546em, taller than DM Sans's .504 and far
-   from Walsheim's .461, which is the face the short-lived 1.5556 was tuned
-   for. A taller x-height wants more leading, never less, so this holds. Keep
-   it a whole pixel at the root size: 1.6667 is 30/18. */
+   em, and the system faces all set a tall one, a little over half an em. A
+   taller x-height wants more leading, never less. Keep it a whole pixel at the
+   root size: 1.6667 is 30/18. */
 body {
     font-family: var(--font-sans);
     line-height: 1.6667;
@@ -191,8 +157,8 @@ body {
 
 /* .site-main { flex: 1; width: 100%; } */
 
-/* Headings run tighter than body copy — Inter is spaced for text sizes and
-   sets loose above them. Uppercase micro-labels (.webmentions__title and friends) set their own
+/* Headings run tighter than body copy, which would look loose at their size.
+   Uppercase micro-labels (.webmentions__title and friends) set their own
    positive tracking and keep it, since class beats element. */
 h1, h2, h3, h4, h5, h6 { letter-spacing: -0.02em; }
 
@@ -481,17 +447,17 @@ audio { width: 100%; }
    step loosens the leading and tracking a little as the type comes down, and
    narrows the measure so a long title breaks into even lines. */
 .post__title {
-    font-size: clamp(4rem, 11vw, 9rem);
+    font-size: clamp(4rem, 11vw, 6rem);
     font-weight: 800;
     line-height: .86;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.03em;
     margin: 1.5rem 0 2.25rem -0.05em;
     text-wrap: balance;
 }
 
-.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 7.3vw, 5.8rem); line-height: .92; letter-spacing: -0.04em;  max-width: 14ch; }
-.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 5.2vw, 4.3rem); line-height: .98; letter-spacing: -0.032em; max-width: 17ch; }
-.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 3.8vw, 3.2rem); line-height: 1.04; letter-spacing: -0.022em; max-width: 22ch; }
+.post__header[data-title-size="l"] .post__title { font-size: clamp(2.8rem, 7.3vw, 4.8rem); line-height: .92; letter-spacing: -0.022em; max-width: 14ch; }
+.post__header[data-title-size="m"] .post__title { font-size: clamp(2.3rem, 5.2vw, 3.7rem); line-height: .98; letter-spacing: -0.018em; max-width: 17ch; }
+.post__header[data-title-size="s"] .post__title { font-size: clamp(1.9rem, 3.8vw, 2.9rem); line-height: 1.04; letter-spacing: -0.014em; max-width: 22ch; }
 
 /* Nothing follows a page's title in its block, so the block's own padding is
    all the room beneath it, and it matches the padding above. */
@@ -803,7 +769,7 @@ audio { width: 100%; }
 .post--note > .post__contexts .post__context-host {
     font-size: clamp(1.9rem, 5vw, 3rem);
     line-height: 1;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
 }
 
 /* With pictures as well, they stay on top and the slab sits against them. */
@@ -1984,7 +1950,7 @@ audio { width: 100%; }
 .search-page__title {
     font-size: clamp(2.4rem, 6vw, 4rem);
     line-height: .95;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
     margin-bottom: 1.5rem;
 }
 .search-page__form {
@@ -2561,7 +2527,7 @@ audio { width: 100%; }
     font-size: clamp(6rem, 18vw, 11rem);
     font-weight: 800;
     line-height: .9;
-    letter-spacing: -0.05em;
+    letter-spacing: -0.03em;
     color: var(--color-link);
     margin: 0 0 1.5rem;
 }
@@ -3012,7 +2978,7 @@ audio { width: 100%; }
     font-size: clamp(2.4rem, 6vw, 4rem);
     font-weight: 700;
     line-height: .95;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
     margin: 0 0 .75rem;
 }
 

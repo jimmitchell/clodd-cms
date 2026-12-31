@@ -71,8 +71,8 @@ A lightweight, static-output CMS written in PHP, inspired by Kirby. Content is a
 ├── data/                   ← BLOCKED: Nginx denies all access
 │   └── cms.db              ← SQLite database
 │
-├── fonts/                  ← Inter .woff2, the site's typeface (public)
-│   └── og/                 ← the static cut of it, drawn by OgImage (denied
+├── fonts/
+│   └── og/                 ← Inter, drawn by OgImage on the social card (denied
 │                              by nginx — server-side only)
 │
 ├── src/                    ← BLOCKED: Nginx denies all access
@@ -548,7 +548,7 @@ Features added after the initial build phases:
 | 404 Not Found page template | `templates/404.php` |
 | Probabilistic DB cleanup | `admin/bootstrap.php` |
 | Self-hosted Font Awesome (admin) | `admin/assets/font-awesome.min.css`, `admin/assets/fonts/` |
-| Self-hosted Inter public typeface (`--font-sans`) | `theme.css`, `fonts/`, `templates/base.php` |
+| System font on public pages (`--font-sans`) | `theme.css` |
 | CSP + security headers | `nginx.conf.example`, `docker/nginx.conf` |
 | Pages at `/pages/{slug}/` via Nginx | `src/Builder.php`, `nginx.conf.example` |
 | `theme.min.css` auto-generation | `src/Builder.php`, `admin/bootstrap.php` |
