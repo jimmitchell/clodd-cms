@@ -212,6 +212,13 @@ class Post
         return $this->title !== '' ? 'article' : 'note';
     }
 
+    /** micropubType() as a reader sees it. Video and audio are not editor types. */
+    public function typeLabel(): string
+    {
+        $type = $this->micropubType();
+        return self::EDITOR_TYPES[$type] ?? ucfirst($type);
+    }
+
     /**
      * This post's `category` values as Micropub sees them: one flat list of
      * category *and* tag names, categories first.

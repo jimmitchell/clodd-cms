@@ -92,7 +92,7 @@ final class HeadingAnchorsTest extends TempSiteTestCase
         $page = $this->buildPageFrom('Intro.');
 
         $this->assertStringContainsString('<header class="post__header" data-title-size="xl">', $page);
-        $this->assertStringContainsString('<p class="post__kind">page</p>', $page);
+        $this->assertStringContainsString('<p class="post__kind">Page</p>', $page);
         $this->assertStringNotContainsString('post__meta', $page);
     }
 

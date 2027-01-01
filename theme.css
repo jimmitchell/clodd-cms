@@ -231,8 +231,7 @@ audio { width: 100%; }
     flex-shrink: 0;
 }
 
-/* Plain links in mono, like the labels on a post's own page. The page titles are
-   written in title case; the lowercase is the theme's, not the content's. */
+/* Plain links in mono, like the labels on a post's own page. */
 .site-nav {
     display: flex;
     gap: .25rem;
@@ -247,7 +246,6 @@ audio { width: 100%; }
     font-family: var(--font-mono);
     font-size: .78rem;
     line-height: 1.4;
-    text-transform: lowercase;
     padding: .5rem .7rem;
 }
 
@@ -434,7 +432,6 @@ audio { width: 100%; }
     font-family: var(--font-mono);
     font-size: .72rem;
     color: var(--color-muted);
-    text-transform: lowercase;
 }
 
 .post:not(.post--note) .post__kind,
@@ -515,7 +512,6 @@ audio { width: 100%; }
     font-family: var(--font-mono);
     font-size: .78rem;
     line-height: 1.5;
-    text-transform: lowercase;
     color: var(--color-muted);
 }
 
@@ -526,7 +522,6 @@ audio { width: 100%; }
     margin-top: .35rem;
     color: var(--color-text);
     text-decoration: none;
-    text-transform: none;
     overflow-wrap: anywhere;
 }
 
@@ -820,7 +815,6 @@ audio { width: 100%; }
     font-size: .72rem;
     font-weight: 400;
     line-height: 1.4;
-    text-transform: lowercase;
     text-decoration: none;
     transition: color .15s, border-color .15s, background-color .15s;
 }
@@ -861,7 +855,6 @@ audio { width: 100%; }
     font-family: var(--font-mono);
     font-size: .78rem;
     color: var(--color-muted);
-    text-transform: lowercase;
 }
 
 .post__syndication a {
@@ -979,7 +972,6 @@ audio { width: 100%; }
     font-family: var(--font-mono);
     font-size: .72rem;
     color: var(--color-muted);
-    text-transform: lowercase;
 }
 
 /* The pills set the row height, not the body's leading, so a second row sits as
@@ -1957,7 +1949,6 @@ audio { width: 100%; }
     margin-top: .7rem;
     font-family: var(--font-mono);
     font-size: .72rem;
-    text-transform: lowercase;
     color: var(--color-muted);
 }
 .search-overlay__hint span { margin: 0 .35em; }
@@ -2023,7 +2014,9 @@ audio { width: 100%; }
 .site-footer {
     border-top: 1px solid var(--color-chrome-border);
     padding: 1.4rem 0 2rem;
-    font-size: .84rem;
+    /* The header links' face and size. */
+    font-family: var(--font-mono);
+    font-size: .78rem;
     color: var(--color-muted);
     background: var(--color-chrome-bg);
 }
@@ -2400,7 +2393,6 @@ audio { width: 100%; }
     font-size: .72rem;
     font-weight: 400;
     letter-spacing: 0;
-    text-transform: lowercase;
     color: var(--color-muted);
 }
 
@@ -2993,7 +2985,6 @@ audio { width: 100%; }
 .taxonomy-archive__type {
     font-family: var(--font-mono);
     font-size: .72rem;
-    text-transform: lowercase;
     color: var(--color-muted);
     margin: 0 0 .5rem;
 }

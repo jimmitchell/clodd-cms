@@ -24,7 +24,7 @@ ob_start();
     <?php /* The block an article opens on (post.php), without its meta row: a
              page is reference, so who, when and how long are not worth a line. */ ?>
     <header class="post__header" data-title-size="<?= CMS\Post::titleSizeFor($page->title) ?>">
-        <p class="post__kind">page</p>
+        <p class="post__kind">Page</p>
         <h1 class="post__title"><?= Helpers::e($page->title) ?></h1>
     </header>
 

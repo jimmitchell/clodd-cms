@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.4] — 2027-01-01
+
+No schema change. Run a full `php bin/build.php`.
+
+### Changed
+
+- **Labels are no longer forced to lowercase.** The header links, tags and categories, post labels, side column, syndication links and search hint now appear as they are written. The post type above a title is capitalized to match: "Article", "RSVP", "Page".
+- **The footer's copyright line is set in the monospace typeface**, at the same size as the header links.
+
+---
+
 ## [1.76.3] — 2026-12-31
 
 No schema change. Run a full `php bin/build.php`.

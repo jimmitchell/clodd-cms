@@ -82,7 +82,7 @@ ob_start();
              the whole article becomes. */ ?>
     <header class="post__header"<?= $isNote ? '' : ' data-title-size="' . $post->titleSize() . '"' ?>>
         <?php if (!$isNote): ?>
-        <p class="post__kind"><?= Helpers::e($post->micropubType()) ?></p>
+        <p class="post__kind"><?= Helpers::e($post->typeLabel()) ?></p>
         <h1 class="post__title p-name"><?= htmlspecialchars($post->title, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></h1>
         <?php endif; ?>
         <div class="post__meta">
@@ -101,7 +101,7 @@ ob_start();
             <?php endif; ?>
             <?php endif; ?>
             <?php if ($isNote): ?>
-            <span class="post__kind"><?= Helpers::e($post->micropubType()) ?></span>
+            <span class="post__kind"><?= Helpers::e($post->typeLabel()) ?></span>
             <?php endif; ?>
         </div>
     </header>
