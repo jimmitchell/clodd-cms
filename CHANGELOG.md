@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.76.5] — 2027-01-01
+
+No schema change. Run a full `php bin/build.php`.
+
+### Changed
+
+- **The social links in the home page intro are gray**, the same color as the dates in the post list, instead of link blue. Each still takes its network's color on hover.
+
+---
+
 ## [1.76.4] — 2027-01-01
 
 No schema change. Run a full `php bin/build.php`.
