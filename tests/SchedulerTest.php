@@ -83,7 +83,7 @@ final class SchedulerTest extends TempSiteTestCase
 
     public function testAPostScheduledForLaterIsLeftAlone(): void
     {
-        $post = $this->makeScheduledPost('not-yet', '2027-01-01 09:00:00');
+        $post = $this->makeScheduledPost('not-yet', '2099-01-01 09:00:00');
 
         $this->assertSame([], $this->scheduler->run());
 
@@ -97,7 +97,7 @@ final class SchedulerTest extends TempSiteTestCase
 
     public function testNothingDueRebuildsNothing(): void
     {
-        $this->makeScheduledPost('not-yet', '2027-01-01 09:00:00');
+        $this->makeScheduledPost('not-yet', '2099-01-01 09:00:00');
 
         $this->scheduler->run();
 
@@ -198,7 +198,7 @@ final class SchedulerTest extends TempSiteTestCase
     /** Nothing due still refreshes the beat, so the check is not repeated. */
     public function testTickWritesTheHeartbeatEvenWithNothingDue(): void
     {
-        $this->makeScheduledPost('not-yet', '2027-01-01 09:00:00');
+        $this->makeScheduledPost('not-yet', '2099-01-01 09:00:00');
 
         $this->assertSame([], $this->scheduler->tick());
         $this->assertLessThan(5, $this->scheduler->heartbeatAgeSeconds());
@@ -246,7 +246,7 @@ final class SchedulerTest extends TempSiteTestCase
             'no scheduled posts means a quiet runner is not news'
         );
 
-        $this->makeScheduledPost('waiting', '2027-01-01 09:00:00');
+        $this->makeScheduledPost('waiting', '2099-01-01 09:00:00');
         $this->db->upsertSetting(Scheduler::HEARTBEAT_KEY, $old);
 
         $this->assertTrue($this->scheduler->heartbeatIsStale());
